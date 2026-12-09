@@ -1,0 +1,49 @@
+{
+  "venue": "Nasdaq Stock Market",
+  "data_mode": "HISTORICAL_FIXED_SAMPLE",
+  "protocol": "TotalView-ITCH 5.0",
+  "protocol_spec": "https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHSpecification_5.0.pdf",
+  "time_zone": "America/New_York",
+  "requested_date": "2019-07-30",
+  "actual_date": "2019-07-30",
+  "symbol": "AAPL",
+  "window_et": [
+    "09:31:00",
+    "09:31:05"
+  ],
+  "source_url": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/07302019.NASDAQ_ITCH50.gz",
+  "fetched_at": "2026-12-09T15:04:04+00:00",
+  "observed_gzip_bytes": 268435456,
+  "archive_content_length": 3662140094,
+  "archive_length_matches": false,
+  "raw_sha256": "88f632e699cfc5971f5439a566ea67b3b76d117794b7167812569b44f51d8fba",
+  "speed": "1",
+  "scenarios_requested": 8,
+  "units": {
+    "price_x10000": "USD x 10000",
+    "shares": "whole equity shares",
+    "notional_x10000": "USD x 10000",
+    "java_trading_system_price": "USD cents, exact conversion only"
+  },
+  "identity": "file_ordinal is the physical ITCH frame number; tracking number is not a sequence",
+  "unknown": "archive does not provide receive time or transport sequence; stored as JSON null",
+  "filter": "one stock locate, warm up visible book from file start, emit [start, end), A/F/X/D/U/E/C/P/Q/B",
+  "code": {
+    "market-replay-lab": {
+      "revision": "7cebef8ee22a53c54b0bafcf8cd058c98d24a320",
+      "tracked_changes": false
+    },
+    "java-trading-system": {
+      "revision": "a8cf834b35047cc1f771d87a7342c91be9c3b483",
+      "tracked_changes": false
+    },
+    "boot_jar_sha256": "fbf1735497d9cb32fc17eaf9953b41fdc319cd30f2edaf3472522f7f184fbf9e"
+  },
+  "continuity": "BOUNDED_FILE_PREFIX_REACHED_EXCLUSIVE_END",
+  "normalized_sha256": {
+    "opening.tsv": "f8f8ba196f6eacfa20dbeea6614748e0864f5d727d963443656103ec48ba22d7",
+    "events.jsonl": "d5cb9efd31fe45704c17c50ca8e666878f475f5a75428cb5e24fdcf72a687ad3",
+    "depth.json": "db97339fd311eea1f1c24c7775d11d2cfc739e11c69705d06c7a89b975e53732",
+    "trades.csv": "91540a0fbbd5dde06091a2ba43379d7794b663bbe6de7697b324c23dc277f761"
+  }
+}

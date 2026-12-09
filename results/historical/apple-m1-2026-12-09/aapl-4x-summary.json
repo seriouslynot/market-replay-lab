@@ -1,0 +1,145 @@
+{
+  "data": {
+    "requested_date": "2019-07-30",
+    "actual_date": "2019-07-30",
+    "venue": "Nasdaq Stock Market",
+    "window_et": [
+      "09:31:00",
+      "09:31:05"
+    ],
+    "symbol": "AAPL",
+    "data_mode": "HISTORICAL_FIXED_SAMPLE",
+    "speed": "4"
+  },
+  "input": {
+    "frames_scanned": 13254736,
+    "symbol_locate": 14,
+    "warmup_book_events": 39549,
+    "input_events": 471,
+    "effective_events": 471,
+    "skipped_events": 0,
+    "duplicates": 0,
+    "errors": 0,
+    "terminal_event_ns": 34265000086424
+  },
+  "message_types": {
+    "A": 197,
+    "D": 114,
+    "F": 2,
+    "U": 52,
+    "P": 14,
+    "E": 92
+  },
+  "A": {
+    "status": "PASS",
+    "counts": {
+      "PASS": 471,
+      "MISMATCH": 0,
+      "DATA_GAP": 0,
+      "UNSUPPORTED": 0,
+      "INSUFFICIENT_OBSERVABILITY": 0
+    },
+    "total": 471,
+    "comparable": 471,
+    "coverage": {
+      "comparable": 471,
+      "eligible_input": 471
+    },
+    "first_difference": null,
+    "exclusions": {}
+  },
+  "B": {
+    "status": "PASS",
+    "counts": {
+      "PASS": 8,
+      "MISMATCH": 0,
+      "DATA_GAP": 0,
+      "UNSUPPORTED": 0,
+      "INSUFFICIENT_OBSERVABILITY": 0
+    },
+    "total": 8,
+    "comparable": 8,
+    "coverage": {
+      "comparable": 8,
+      "eligible_input": 8
+    },
+    "first_difference": null,
+    "exclusions": {
+      "not_a_displayed_add": 272,
+      "eligible_add_outside_sample": 191
+    },
+    "evidence": {
+      "forced_process_stop": true,
+      "reopened_same_journal": true,
+      "reconciliation_anomalies": 0
+    }
+  },
+  "C": {
+    "status": "INSUFFICIENT_OBSERVABILITY",
+    "counts": {
+      "PASS": 0,
+      "MISMATCH": 0,
+      "DATA_GAP": 0,
+      "UNSUPPORTED": 0,
+      "INSUFFICIENT_OBSERVABILITY": 106
+    },
+    "total": 106,
+    "comparable": 0,
+    "coverage": {
+      "comparable": 0,
+      "eligible_input": 106
+    },
+    "first_difference": null,
+    "exclusions": {
+      "non_displayed_order_inputs_unknown": 14,
+      "visible_maker_original_taker_unknown": 92
+    }
+  },
+  "performance": {
+    "path": "scheduled synthetic scenario to final cancel acknowledgement; serial local HTTP, EngineService queue, matching, ledger, append and GROUP force, including scenario setup and checks",
+    "sample_count": 8,
+    "p99_ns": 118376596,
+    "scenarios": [
+      {
+        "file_ordinal": 13146067,
+        "dispatch_lag_ns": 31835,
+        "scheduled_to_final_cancel_ack_ns": 90005335
+      },
+      {
+        "file_ordinal": 13170039,
+        "dispatch_lag_ns": 4042498,
+        "scheduled_to_final_cancel_ack_ns": 47773248
+      },
+      {
+        "file_ordinal": 13170321,
+        "dispatch_lag_ns": 56179022,
+        "scheduled_to_final_cancel_ack_ns": 100871813
+      },
+      {
+        "file_ordinal": 13174809,
+        "dispatch_lag_ns": 77702471,
+        "scheduled_to_final_cancel_ack_ns": 118376596
+      },
+      {
+        "file_ordinal": 13182653,
+        "dispatch_lag_ns": 46632302,
+        "scheduled_to_final_cancel_ack_ns": 85313385
+      },
+      {
+        "file_ordinal": 13207715,
+        "dispatch_lag_ns": 5040926,
+        "scheduled_to_final_cancel_ack_ns": 72480134
+      },
+      {
+        "file_ordinal": 13217126,
+        "dispatch_lag_ns": 5033189,
+        "scheduled_to_final_cancel_ack_ns": 56599106
+      },
+      {
+        "file_ordinal": 13232449,
+        "dispatch_lag_ns": 5040547,
+        "scheduled_to_final_cancel_ack_ns": 74251338
+      }
+    ]
+  }
+}

@@ -78,6 +78,8 @@ Rows count disseminated gross share volume from E, printable C, P and Q messages
 
 See [peak chart](results/historical/nasdaq-peaks.png), [per-second data](results/historical/activity.csv), [symbol volume](results/historical/symbols.csv) and [timed replay](results/historical/peak-replay.csv).
 
+The [December 2026 Apple M1 run](results/historical/apple-m1-2026-12-09) repeats the one-second replay, compares all three trials with the Apple M5 record, and includes the AAPL acceptance results.
+
 ### Coinbase live BTC-USD
 
 On December 9, 2026, a 90-second public matches capture returned 1,172 trades. A public REST Level 3 snapshot contained 102,136 orders. The optional target used the matching engine at revision `ec68922`.
