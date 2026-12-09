@@ -46,6 +46,17 @@ if ($LASTEXITCODE -ne 0) { throw 'Stock acceptance failed. Inspect data\aapl-1x\
 
 A fresh output directory contains `manifest.json`, `opening.tsv`, `events.jsonl`, `depth.json`, `trades.csv`, `report.json` and the local application's journal. Change `--speed 1` to `--speed 4` and use another output directory for an accelerated repeat. A successful process exit requires A and B to pass. It can still report C as `INSUFFICIENT_OBSERVABILITY`. The stock path uses only the Python standard library. Charting and the older Coinbase recorder use `requirements.txt`.
 
+## Alpaca IEX trade and quote tape
+
+Use an Alpaca Paper account with the IEX feed. Supply `APCA_API_KEY_ID` and `APCA_API_SECRET_KEY` through the local environment. Keep raw market data and credentials outside version control.
+
+```powershell
+py -3 .\src\alpaca_iex.py --symbol AAPL --date 2026-12-08 --start 09:30 --end 09:35 `
+  --raw-dir .\data\alpaca-aapl-raw --output .\data\alpaca-aapl-replay
+```
+
+Omit `--start` and `--end` for the default 09:30–16:00 Eastern window. Select the actual closing time for early-close sessions. The downloader requests only stock trade and quote endpoints, preserves raw pages and aligns events by nanosecond timestamp. The result is an ordered local market-event tape and source report. IEX quote sizes retain the source lot unit. The tape contains trades and top-of-book quotes and supports feed and load-shape testing. Exchange order IDs and depth are unavailable through these endpoints. The ITCH runner above remains the integration test for `java-trading-system`.
+
 ## Recorded runs
 
 ### Nasdaq historical opening peak

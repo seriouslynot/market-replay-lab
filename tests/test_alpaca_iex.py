@@ -1,0 +1,70 @@
+from datetime import date, time
+from decimal import Decimal
+from http.client import IncompleteRead
+from io import BytesIO
+import gzip
+import json
+from pathlib import Path
+import sys
+from tempfile import TemporaryDirectory
+import unittest
+from unittest.mock import patch
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from alpaca_iex import boundaries, collect, normalized, read_page, timestamp_ns, utc
+
+
+class AlpacaIexTest(unittest.TestCase):
+    def test_market_time_and_source_precision(self):
+        lower, upper = boundaries(date(2026, 12, 8), time(9, 30), time(16))
+        self.assertEqual(utc(lower), "2026-12-08T14:30:00.000000000Z")
+        self.assertEqual(utc(upper - 1), "2026-12-08T20:59:59.999999999Z")
+        row = {"t": "2026-12-08T14:30:00.123456789Z", "p": Decimal("19.0625"),
+               "s": 2, "x": "V", "i": 44, "c": []}
+        event = normalized("trades", row)
+        self.assertEqual(event["time_ns"] - lower, 123456789)
+        self.assertEqual(event["price"], "19.0625")
+        self.assertEqual(event["venue"], "V")
+        self.assertEqual(timestamp_ns("2026-12-08T14:30:00Z"), lower)
+
+    def test_truncated_transport_retries(self):
+        class Opener:
+            def __init__(self):
+                self.calls = 0
+            def open(self, *_args, **_kwargs):
+                self.calls += 1
+                if self.calls == 1:
+                    raise IncompleteRead(b"partial")
+                return BytesIO(b'{"trades":{}}')
+        connection = Opener()
+        with patch("alpaca_iex.sleep"):
+            self.assertEqual(read_page(object(), connection), b'{"trades":{}}')
+        self.assertEqual(connection.calls, 2)
+
+    def test_combines_routes_by_nanosecond_and_stops_on_a_failed_slice(self):
+        def fixture(route, symbol, start, stop, headers, target, page_size):
+            row = {"t": utc(start + (9 if route == "trades" else 2)), "c": [], "z": "C"}
+            if route == "trades":
+                row.update(p=Decimal("19.0625"), s=1, x="V", i=9)
+            else:
+                row.update(bp=Decimal("19.06"), ap=Decimal("19.07"), bs=2, **{"as":3}, bx="V", ax="V")
+            return [normalized(route, row)], {"route":route,"pages":1}
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            with patch("alpaca_iex.download_slice", side_effect=fixture):
+                summary = collect("AAPL",date(2026,12,8),time(9,30),time(9,35),
+                                  root/"raw",root/"out",("fake-paper","fake-secret"))
+            self.assertEqual(summary["status"],"PASS")
+            with gzip.open(root/"out/events.jsonl.gz","rt") as replay:
+                events = [json.loads(line) for line in replay]
+            self.assertEqual([row["event"] for row in events], ["quote","trade"])
+            self.assertEqual(events[0]["bid_size_lots"],2)
+            with patch("alpaca_iex.download_slice", side_effect=IncompleteRead(b"partial")):
+                failed = collect("AAPL",date(2026,12,8),time(9,30),time(9,35),
+                                 root/"other-raw",root/"other-out",("fake-paper","fake-secret"))
+            self.assertEqual(failed["status"],"INCOMPLETE")
+            self.assertFalse((root/"other-out/events.jsonl.gz").exists())
+
+
+if __name__ == "__main__":
+    unittest.main()
