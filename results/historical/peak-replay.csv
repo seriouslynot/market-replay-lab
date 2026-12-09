@@ -1,0 +1,4 @@
+trial,start_et,window_ms,selected_symbols,active_symbols,planned,offered_by_deadline,applied_by_deadline,backlog_at_deadline,drain_ms,offer_p99_ms,apply_p99_ms,book_invariants
+1,09:30:00,1000,1000,1000,75925,75925,75924,1,0.026,0.137,0.364,pass
+2,09:30:00,1000,1000,1000,75925,75925,75924,1,0.040,0.167,0.435,pass
+3,09:30:00,1000,1000,1000,75925,75925,75924,1,0.034,0.150,0.366,pass

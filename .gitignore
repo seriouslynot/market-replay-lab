@@ -1,0 +1,7 @@
+.build/
+.venv/
+__pycache__/
+*.class
+*.jsonl
+*.gz
+.DS_Store

@@ -1,0 +1,22 @@
+{
+  "source": "Coinbase Exchange public matches + pre-window Level 3 REST snapshot",
+  "product": "BTC-USD",
+  "capture_seconds": 90,
+  "start_trade_utc": "2026-12-09T06:02:28.465456Z",
+  "last_trade_utc": "2026-12-09T06:04:03.841607Z",
+  "snapshot_sequence": 141513798478,
+  "snapshot_orders": 102136,
+  "engine_revision": "ec68922",
+  "counts": {
+    "received_matches": 1172,
+    "at_or_before_snapshot": 18,
+    "duplicate_trades": 0,
+    "maker_missing_from_snapshot": 1066,
+    "unsupported_precision": 0,
+    "snapshot_size_insufficient": 2,
+    "unsupported_engine_limits": 3,
+    "compared": 83,
+    "equal": 76,
+    "different": 7
+  }
+}

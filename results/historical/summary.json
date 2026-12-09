@@ -1,0 +1,39 @@
+{
+  "date": "2019-07-30",
+  "cohort": 1000,
+  "bucket_seconds": 1.0,
+  "window_start_et": "09:25:00",
+  "window_end_et": "10:00:00",
+  "reported_shares": 89859223,
+  "cross_shares": 11708004,
+  "visible_book_updates": 12730045,
+  "trade_prints": 614297,
+  "trade_break_messages": 0,
+  "peak_updates": {
+    "time_et": "09:30",
+    "reported_shares": "11465923",
+    "cross_shares": "11133705",
+    "trade_prints": "3228",
+    "book_updates": "75925",
+    "active_book_symbols": "1000",
+    "trade_break_messages": "0"
+  },
+  "peak_shares": {
+    "time_et": "09:30",
+    "reported_shares": "11465923",
+    "cross_shares": "11133705",
+    "trade_prints": "3228",
+    "book_updates": "75925",
+    "active_book_symbols": "1000",
+    "trade_break_messages": "0"
+  },
+  "peak_active_symbols": {
+    "time_et": "09:30",
+    "reported_shares": "11465923",
+    "cross_shares": "11133705",
+    "trade_prints": "3228",
+    "book_updates": "75925",
+    "active_book_symbols": "1000",
+    "trade_break_messages": "0"
+  }
+}
