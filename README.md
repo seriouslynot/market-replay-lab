@@ -2,6 +2,50 @@
 
 Profile historical market load and turn observable live trades into repeatable matching checks. This repository runs its Nasdaq pipeline without any trading application dependency. The optional Java matching adapter connects to an engine supplied by the caller.
 
+## Current path · one-stock Nasdaq acceptance
+
+The acceptance runner exports a five-second AAPL window, rechecks the visible order life cycle and drives a fresh local `java-trading-system` instance. See [the data-source audit and acceptance limits](market-replay.md). The 1,000-stock opening profile and Coinbase capture farther down are separate measurements.
+
+### Windows PowerShell
+
+Use JDK 21 on PATH, Python 3.9+ and two local checkouts. Start in the parent directory of `market-replay-lab` and `java-trading-system`.
+
+```powershell
+$Engine = (Resolve-Path .\java-trading-system).Path
+$Lab = (Resolve-Path .\market-replay-lab).Path
+
+Push-Location $Engine
+.\gradlew.bat clean check :app:bootJar
+if ($LASTEXITCODE -ne 0) { throw 'java-trading-system build or tests failed' }
+$Jar = (Get-ChildItem .\app\build\libs\*-SNAPSHOT.jar |
+  Where-Object { $_.Name -notlike '*-plain.jar' } | Select-Object -First 1).FullName
+Pop-Location
+
+Set-Location $Lab
+New-Item -ItemType Directory -Force .build, data | Out-Null
+javac -d .build src/ItchHistory.java src/ItchPeak.java src/ItchWindow.java
+if ($LASTEXITCODE -ne 0) { throw 'market-replay-lab Java build failed' }
+py -3 -m unittest discover -s tests -v
+if ($LASTEXITCODE -ne 0) { throw 'market-replay-lab tests failed' }
+
+$Url = 'https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/07302019.NASDAQ_ITCH50.gz'
+$Raw = Join-Path $Lab 'data\07302019-prefix-256m.gz'
+$Fetched = (Get-Date).ToUniversalTime().ToString("yyyy-MM-ddTHH:mm:ss'Z'")
+curl.exe --fail --location --retry 2 --range 0-268435455 --dump-header "$Raw.headers" --output $Raw $Url
+if ($LASTEXITCODE -ne 0 -or (Get-Item $Raw).Length -ne 268435456 -or
+    -not (Select-String -Path "$Raw.headers" -Pattern 'Content-Range:\s+bytes 0-268435455/3662140094')) {
+  throw 'Expected an exact byte-zero prefix of the official Nasdaq archive'
+}
+
+py -3 .\src\stock_acceptance.py --raw $Raw --source-url $Url --fetched-at $Fetched `
+  --archive-bytes 3662140094 --requested-date 2019-07-30 --symbol AAPL `
+  --start 09:31:00 --end 09:31:05 --speed 1 --scenarios 8 `
+  --classes .build --engine-repo $Engine --boot-jar $Jar --output .\data\aapl-1x
+if ($LASTEXITCODE -ne 0) { throw 'Stock acceptance failed. Inspect data\aapl-1x\report.json' }
+```
+
+A fresh output directory contains `manifest.json`, `opening.tsv`, `events.jsonl`, `depth.json`, `trades.csv`, `report.json` and the local application's journal. Change `--speed 1` to `--speed 4` and use another output directory for an accelerated repeat. A successful process exit requires A and B to pass. It can still report C as `INSUFFICIENT_OBSERVABILITY`. The stock path uses only the Python standard library. Charting and the older Coinbase recorder use `requirements.txt`.
+
 ## Recorded runs
 
 ### Nasdaq historical opening peak

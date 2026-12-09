@@ -11,6 +11,7 @@ import unittest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 from coinbase_verify import prepare
+from stock_acceptance import load_opening, verify_book
 
 
 def number(row, start, width, value):
@@ -75,6 +76,67 @@ class MarketReplayTest(unittest.TestCase):
             with result.open() as data:
                 row = next(csv.DictReader(data))
             self.assertEqual((row["planned"], row["active_symbols"], row["book_invariants"]), ("2", "1", "pass"))
+
+    def test_itch_stock_tape_matches_fixed_price_and_order_expectations(self):
+        start = (9 * 3600 + 31 * 60) * 1_000_000_000
+        add = record("A", 36, 1, start - 1)
+        add[19] = ord("S")
+        for position, width, value in [(11, 8, 902), (20, 4, 100), (32, 4, 123400)]:
+            number(add, position, width, value)
+
+        def event(kind, length, offset, fields):
+            row = record(kind, length, 1, start + offset)
+            for position, width, value in fields:
+                number(row, position, width, value)
+            return row
+
+        tape = [directory(1, "TEST", "C"), add,
+                event("E", 31, 1000, [(11, 8, 902), (19, 4, 30), (23, 8, 41)]),
+                event("X", 23, 2000, [(11, 8, 902), (19, 4, 8)]),
+                event("U", 35, 3000, [(11, 8, 902), (19, 8, 903), (27, 4, 90), (31, 4, 124900)]),
+                event("C", 36, 4000, [(11, 8, 903), (19, 4, 10), (23, 8, 42),
+                                     (31, 1, ord("Y")), (32, 4, 124950)]),
+                event("D", 19, 5000, [(11, 8, 903)]),
+                event("P", 44, 6000, [(20, 4, 3), (32, 4, 234567), (36, 8, 43)]),
+                event("Q", 40, 7000, [(11, 8, 432), (27, 4, 123999), (31, 8, 44), (39, 1, ord("O"))]),
+                event("B", 19, 8000, [(11, 8, 43)]),
+                record("S", 12, 0, start + 1_000_000_000)]
+        with tempfile.TemporaryDirectory() as name:
+            root = Path(name)
+            archive = root / "stock.gz"
+            with gzip.open(archive, "wb") as source:
+                for row in tape:
+                    source.write(len(row).to_bytes(2, "big") + row)
+            java = os.environ.get("JAVA", "java")
+            classes = os.environ.get("REPLAY_CLASSES", str(ROOT / ".build"))
+            command = [java, "-cp", classes, "ItchWindow", str(archive), name,
+                       "TEST", "09:31:00", "09:31:01"]
+            subprocess.run(command, check=True, capture_output=True, text=True)
+            events = [json.loads(row) for row in (root / "events.jsonl").read_text().splitlines()]
+            self.assertEqual([events[i]["trade_price_x10000"] for i in (0, 3, 5, 6)],
+                             [123400, 124950, 234567, 123999])
+            self.assertEqual([events[i]["after"]["remaining_shares"] for i in (0, 1, 2, 3)],
+                             [70, 62, 90, 80])
+            self.assertEqual(events[2]["replacement_ref"], "903")
+            self.assertIsNone(events[5]["order_ref"])
+            self.assertIsNone(events[5]["transport_sequence"])
+            self.assertIsNone(events[5]["receive_ns_utc"])
+            opening = load_opening(root / "opening.tsv")
+            outcome = verify_book(opening, events, start, start + 1_000_000_000, root / "trades.csv")
+            self.assertEqual(outcome["status"], "PASS")
+            self.assertEqual(outcome["counts"]["PASS"], 7)
+            self.assertEqual(outcome["counts"]["UNSUPPORTED"], 1)
+            events[0]["after"]["remaining_shares"] = 999
+            outcome = verify_book(opening, events, start, start + 1_000_000_000, root / "trades.csv")
+            self.assertEqual(outcome["status"], "MISMATCH")
+            self.assertEqual(outcome["first_difference"]["source_event"]["file_ordinal"], 3)
+            self.assertEqual(outcome["first_difference"]["expected"]["remaining_shares"], 70)
+            with gzip.open(archive, "wb") as source:
+                for row in tape[:-1]:
+                    source.write(len(row).to_bytes(2, "big") + row)
+            failed = subprocess.run(command, capture_output=True, text=True)
+            self.assertNotEqual(failed.returncode, 0)
+            self.assertIn("DATA_GAP", failed.stderr)
 
     def test_live_comparison_uses_snapshot_price_and_holds_out_trade_price(self):
         book = {"sequence": 100, "asks": [["101.25", "0.001", "maker"]], "bids": []}
