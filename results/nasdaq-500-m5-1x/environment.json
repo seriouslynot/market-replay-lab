@@ -1,0 +1,41 @@
+{
+  "machine": "Apple M5, 16 GB RAM, 10 logical processors",
+  "java": "Temurin 21.0.2",
+  "jvm_heap": "-Xms512m -Xmx3g",
+  "engine_source_revision": "722649ff42e5304c108896aea205bae5838a4475",
+  "engine_core_jar_sha256": "7eee1173a17a8070f7cd412d1b24715af08a4defbf00edd7d4f21a58260f48fd",
+  "driver_sha256": "c9f147e91b0fe7638de303c1837b8103762dfd2f2e10b4fa96a77cf71b416ee9",
+  "data": {
+    "events": 1087998,
+    "symbols": 500,
+    "max_events_per_symbol": 144372,
+    "duration_ns": 300000000000,
+    "source_tape_sha256": "f71b148ddfbe65a79e6bd3dba5eeab91b17e20a82d880c3e4b999bd4123e0574",
+    "schedule_sha256": "1636248df0a0d19099f3a7a255a09e0acc0d6bae1de9357e8c67c27f8ae84b36",
+    "peak_second": 2,
+    "peak_second_events": 50370,
+    "source_date": "2026-12-09",
+    "source_start_utc": "2026-12-09T14:30:00.000000000Z",
+    "source_end_exclusive_utc": "2026-12-09T14:35:00.000000000Z",
+    "source_feed": "Alpaca historical US equity SIP trades"
+  },
+  "run_configuration": {
+    "speed_multiplier": 1,
+    "source_inputs_per_scenario": 1,
+    "fixed_price_in_cents": 10000,
+    "synthetic_quantity": 1,
+    "timed_path": [
+      "nanosecond schedule dispatch",
+      "bounded writer queues",
+      "one TradingCore and GROUP journal per symbol",
+      "durable completion"
+    ],
+    "outside_time_measurement": [
+      "source archive decoding and schedule preparation",
+      "account seeding",
+      "final journal read and reconciliation"
+    ]
+  },
+  "published_driver_sha256": "103dc1b1508fd5f943fd37ee9af28cf6191ece29b22cc74ece2729d86e429f94",
+  "driver_publication_note": "The published driver removes two unused reporting counters after measurement. Scheduling, queueing, execution, persistence, and reported metrics are unchanged."
+}

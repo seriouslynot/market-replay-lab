@@ -1,0 +1,7 @@
+{"duration_seconds":300.000,"books":500,"writer_threads":8,"queue_capacity_per_writer":32768,"group_target_ms":50.0,
+ "max_events_per_group":256,"source_events":1087998,"accepted_events":1086951,"rejected_events":1047,"synthetic_orders":2173902,
+ "durable_by_window_end":1086808,"durable_p99_ms":9119.931,"offer_p99_ms":0.818,"max_source_time_backlog":60111,
+ "window_drain_ms":84.010,"group_forces":143158,"journal_bytes":161354743,"reconciliation_anomalies":0,
+ "peak":{"source_second":2,"source_events":50370,"offered_before_second_end":50370,"accepted_events":50370,
+ "durable_before_second_end":5068,"durable_p99_ms":8186.038,"tail_after_second_ms":8658.394},
+ "path":"one Java TradingCore and GROUP FileJournal per symbol, fixed-price one-unit synthetic maker plus IOC, in-process without HTTP"}
