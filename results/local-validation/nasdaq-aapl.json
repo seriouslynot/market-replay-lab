@@ -1,0 +1,163 @@
+{
+  "manifest": {
+    "venue": "Nasdaq Stock Market",
+    "data_mode": "HISTORICAL_FIXED_SAMPLE",
+    "protocol": "TotalView-ITCH 5.0",
+    "protocol_spec": "https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHSpecification_5.0.pdf",
+    "time_zone": "America/New_York",
+    "requested_date": "2019-07-30",
+    "actual_date": "2019-07-30",
+    "symbol": "AAPL",
+    "window_et": [
+      "09:31:00",
+      "09:31:05"
+    ],
+    "source_url": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/07302019.NASDAQ_ITCH50.gz",
+    "fetched_at": "2026-12-09T05:59:09+00:00",
+    "observed_gzip_bytes": 268435456,
+    "archive_content_length": 3662140094,
+    "archive_length_matches": false,
+    "raw_sha256": "88f632e699cfc5971f5439a566ea67b3b76d117794b7167812569b44f51d8fba",
+    "speed": "1",
+    "scenarios_requested": 8,
+    "units": {
+      "price_x10000": "USD x 10000",
+      "shares": "whole equity shares",
+      "notional_x10000": "USD x 10000",
+      "java_trading_system_price": "USD cents, exact conversion only"
+    },
+    "identity": "file_ordinal is the physical ITCH frame number; tracking number is not a sequence",
+    "unknown": "archive does not provide receive time or transport sequence; stored as JSON null",
+    "filter": "one stock locate, warm up visible book from file start, emit [start, end), A/F/X/D/U/E/C/P/Q/B",
+    "code": {
+      "market-replay-lab": {
+        "revision": "7614775f6912097d4d60888373f2547ad202d784",
+        "tracked_changes": true
+      },
+      "java-trading-system": {
+        "revision": "0567029aaf891e977bc17f7678ba77b87e7bdb59",
+        "tracked_changes": true
+      },
+      "boot_jar_sha256": "d10f270dd8ae84b31ff8c3bfe970c527258f88a0c419c5bde8606058e19a6e1b"
+    },
+    "continuity": "BOUNDED_FILE_PREFIX_REACHED_EXCLUSIVE_END",
+    "normalized_sha256": {
+      "opening.tsv": "f8f8ba196f6eacfa20dbeea6614748e0864f5d727d963443656103ec48ba22d7",
+      "events.jsonl": "d5cb9efd31fe45704c17c50ca8e666878f475f5a75428cb5e24fdcf72a687ad3",
+      "depth.json": "db97339fd311eea1f1c24c7775d11d2cfc739e11c69705d06c7a89b975e53732",
+      "trades.csv": "91540a0fbbd5dde06091a2ba43379d7794b663bbe6de7697b324c23dc277f761"
+    }
+  },
+  "input": {
+    "frames_scanned": 13254736,
+    "symbol_locate": 14,
+    "warmup_book_events": 39549,
+    "input_events": 471,
+    "effective_events": 471,
+    "skipped_events": 0,
+    "duplicates": 0,
+    "errors": 0,
+    "terminal_event_ns": 34265000086424
+  },
+  "A": {
+    "status": "PASS",
+    "counts": {
+      "PASS": 471,
+      "MISMATCH": 0,
+      "DATA_GAP": 0,
+      "UNSUPPORTED": 0,
+      "INSUFFICIENT_OBSERVABILITY": 0
+    },
+    "coverage": {
+      "comparable": 471,
+      "eligible_input": 471
+    },
+    "first_difference": null
+  },
+  "B": {
+    "status": "PASS",
+    "counts": {
+      "PASS": 8,
+      "MISMATCH": 0,
+      "DATA_GAP": 0,
+      "UNSUPPORTED": 0,
+      "INSUFFICIENT_OBSERVABILITY": 0
+    },
+    "coverage": {
+      "comparable": 8,
+      "eligible_input": 8
+    },
+    "first_difference": null
+  },
+  "B_recovery": {
+    "forced_process_stop": true,
+    "reopened_same_journal": true,
+    "reconciliation_anomalies": 0
+  },
+  "C": {
+    "status": "INSUFFICIENT_OBSERVABILITY",
+    "counts": {
+      "PASS": 0,
+      "MISMATCH": 0,
+      "DATA_GAP": 0,
+      "UNSUPPORTED": 0,
+      "INSUFFICIENT_OBSERVABILITY": 106
+    },
+    "coverage": {
+      "comparable": 0,
+      "eligible_input": 106
+    },
+    "exclusions": {
+      "non_displayed_order_inputs_unknown": 14,
+      "visible_maker_original_taker_unknown": 92
+    }
+  },
+  "performance": {
+    "path": "scheduled synthetic scenario to final cancel acknowledgement; serial local HTTP, EngineService queue, matching, ledger, append and GROUP force, including scenario setup and checks",
+    "sample_count": 8,
+    "max_ns": 104410004,
+    "p99_ns": null,
+    "scenarios": [
+      {
+        "file_ordinal": 13146067,
+        "dispatch_lag_ns": 89299,
+        "scheduled_to_final_cancel_ack_ns": 80807674
+      },
+      {
+        "file_ordinal": 13170039,
+        "dispatch_lag_ns": 4639032,
+        "scheduled_to_final_cancel_ack_ns": 60888365
+      },
+      {
+        "file_ordinal": 13170321,
+        "dispatch_lag_ns": 58994670,
+        "scheduled_to_final_cancel_ack_ns": 104410004
+      },
+      {
+        "file_ordinal": 13174809,
+        "dispatch_lag_ns": 5017924,
+        "scheduled_to_final_cancel_ack_ns": 48595215
+      },
+      {
+        "file_ordinal": 13182653,
+        "dispatch_lag_ns": 5035749,
+        "scheduled_to_final_cancel_ack_ns": 67278624
+      },
+      {
+        "file_ordinal": 13207715,
+        "dispatch_lag_ns": 5036285,
+        "scheduled_to_final_cancel_ack_ns": 75845369
+      },
+      {
+        "file_ordinal": 13217126,
+        "dispatch_lag_ns": 4411925,
+        "scheduled_to_final_cancel_ack_ns": 60574634
+      },
+      {
+        "file_ordinal": 13232449,
+        "dispatch_lag_ns": 4506563,
+        "scheduled_to_final_cancel_ack_ns": 68317480
+      }
+    ]
+  }
+}

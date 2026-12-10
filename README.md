@@ -25,6 +25,7 @@ Set-Location $Lab
 New-Item -ItemType Directory -Force .build, data | Out-Null
 javac -d .build src/ItchHistory.java src/ItchPeak.java src/ItchWindow.java
 if ($LASTEXITCODE -ne 0) { throw 'market-replay-lab Java build failed' }
+$env:JAVA_TRADING_BOOT_JAR = $Jar
 py -3 -m unittest discover -s tests -v
 if ($LASTEXITCODE -ne 0) { throw 'market-replay-lab tests failed' }
 
@@ -44,7 +45,18 @@ py -3 .\src\stock_acceptance.py --raw $Raw --source-url $Url --fetched-at $Fetch
 if ($LASTEXITCODE -ne 0) { throw 'Stock acceptance failed. Inspect data\aapl-1x\report.json' }
 ```
 
-A fresh output directory contains `manifest.json`, `opening.tsv`, `events.jsonl`, `depth.json`, `trades.csv`, `report.json` and the local application's journal. Change `--speed 1` to `--speed 4` and use another output directory for an accelerated repeat. A successful process exit requires A and B to pass. It can still report C as `INSUFFICIENT_OBSERVABILITY`. The stock path uses only the Python standard library. Charting and the older Coinbase recorder use `requirements.txt`.
+A fresh output directory contains `manifest.json`, `opening.tsv`, `events.jsonl`, `depth.json`, `trades.csv`, `report.json` and the local application's journal. Change `--speed 1` to `--speed 4` and use another output directory for an accelerated repeat. A successful process exit requires A and B to pass. It can still report C as `INSUFFICIENT_OBSERVABILITY`. The B report gives the maximum observed delay of the small, serial scenario sample. An invalid Java info response is retained alongside the report for diagnosis. The stock path uses only the Python standard library. Charting and the older Coinbase recorder use `requirements.txt`.
+
+The test suite uses `JAVA_TRADING_BOOT_JAR` to run a fixed synthetic B scenario through a fresh local HTTP app and reopen the same journal. Without the variable this one integration test is skipped. Tests for malformed responses do not require the app. The B fixture is separate from the official ITCH experiment.
+
+### Fixed HTTP load
+
+Use a separate output directory to measure the actual order HTTP endpoint with a fixed synthetic place workload. The default sends 120 requests per second for 10 seconds, alternating crossing buys and sells. The report records successful acknowledgements, queue samples, outcomes, confirmation delay and same-journal restart checks. Repeat with the same rate, duration, machine and journal strategy for comparisons.
+
+```powershell
+py -3 .\src\stock_http_load.py --engine-repo $Engine --boot-jar $Jar `
+  --rate 120 --seconds 10 --output .\data\http-120rps
+```
 
 ## Alpaca IEX trade and quote tape
 
@@ -57,7 +69,11 @@ py -3 .\src\alpaca_iex.py --symbol AAPL --date 2026-12-08 --start 09:30 --end 09
 
 Omit `--start` and `--end` for the default 09:30–16:00 Eastern window. Select the actual closing time for early-close sessions. The downloader requests only stock trade and quote endpoints, preserves raw pages and aligns events by nanosecond timestamp. The result is an ordered local market-event tape and source report. IEX quote sizes retain the source lot unit. The tape contains trades and top-of-book quotes and supports feed and load-shape testing. Exchange order IDs and depth are unavailable through these endpoints. The ITCH runner above remains the integration test for `java-trading-system`.
 
+An incomplete run records the failed route, time slice, response file and error. Rerun the same command with `--resume` and the original directories to verify and reuse completed raw slices from an `INCOMPLETE` report. Missing, failed or corrupted slices are downloaded from their start. The normalized tape is published only when both routes pass.
+
 ## Recorded runs
+
+See [local validation runs](results/local-validation/README.md) for the fixed HTTP baseline, Nasdaq AAPL acceptance, IEX offline rebuild, and Binance archive and peak measurements.
 
 ### Nasdaq historical opening peak
 
@@ -96,7 +112,7 @@ Use Java 21 and Python 3.9 or later. Keep source archives and raw live captures 
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 mkdir -p .build
-javac -d .build src/ItchHistory.java src/ItchPeak.java
+javac -d .build src/ItchHistory.java src/ItchPeak.java src/ItchWindow.java
 python3 -m unittest discover -s tests -v
 ```
 

@@ -7,7 +7,6 @@ from datetime import date, datetime, time as daytime
 from decimal import Decimal, InvalidOperation
 import hashlib
 import json
-import math
 from pathlib import Path
 import re
 import socket
@@ -28,6 +27,13 @@ class Difference(Exception):
     def __init__(self, step, expected, actual, context):
         super().__init__(step)
         self.details = dict(step=step, expected=expected, actual=actual, **context)
+
+
+class EndpointResponseError(ValueError):
+    def __init__(self, path, reason, response_file, error_type):
+        super().__init__(reason)
+        self.details = {"step": "decode or validate Java response", "endpoint": path,
+                        "reason": reason, "response_file": str(response_file), "error_type": error_type}
 
 
 def expect(step, expected, actual, context):
@@ -185,14 +191,28 @@ def shadow(events):
 
 
 class TradingEndpoint:
-    def __init__(self, port):
+    def __init__(self, port, directory, label):
         self.base = f"http://127.0.0.1:{port}"
+        self.response_file = directory / f"{label}-invalid-response.json"
 
     def request(self, path, method="GET", data=None):
         headers = {"Content-Type": "application/json", "X-Admin-Token": "local-stock-acceptance"}
         body = None if data is None else json.dumps(data).encode("utf-8")
         with urlopen(Request(self.base + path, body, method=method, headers=headers), timeout=10) as response:
-            return json.load(response)
+            raw = response.read()
+        try:
+            payload = json.loads(raw)
+        except (json.JSONDecodeError, UnicodeDecodeError) as problem:
+            self.response_file.write_bytes(raw)
+            raise EndpointResponseError(path, str(problem), self.response_file, type(problem).__name__) from problem
+        if path == "/api/info" and (
+            not isinstance(payload, dict) or not isinstance(payload.get("symbol"), str)
+            or any(type(payload.get(key)) is not int for key in ("priceScale", "cashScale"))
+        ):
+            self.response_file.write_bytes(raw)
+            raise EndpointResponseError(path, "Expected symbol (string), priceScale and cashScale (integers)",
+                                        self.response_file, "UnexpectedShape")
+        return payload
 
     def accounts(self):
         return {row["accountId"]: row for row in self.request("/api/accounts")}
@@ -203,7 +223,7 @@ def process(java, jar, symbol, directory, label):
     with socket.socket() as local:
         local.bind(("127.0.0.1", 0))
         port = local.getsockname()[1]
-    endpoint = TradingEndpoint(port)
+    endpoint = TradingEndpoint(port, directory, label)
     command = [java, "-jar", str(jar), "--server.address=127.0.0.1", f"--server.port={port}",
                f"--trading.symbol={symbol}", f"--trading.journal-path={directory / 'engine.log'}",
                "--trading.journal-fsync=GROUP", "--trading.admin-token=local-stock-acceptance",
@@ -381,16 +401,19 @@ def run_trading(args, events, start):
     except Difference as problem:
         counts["MISMATCH"] += 1
         first = problem.details
+    except EndpointResponseError as problem:
+        counts["DATA_GAP"] += 1
+        first = problem.details
     except (URLError, OSError, RuntimeError) as problem:
         counts["DATA_GAP"] += 1
         first = {"step": "test process or HTTP", "reason": str(problem), "completed": len(finished)}
     result = report(counts, first, excluded)
     result["evidence"] = {"scenarios": finished, "forced_process_stop": first is None,
                           "reopened_same_journal": first is None, "reconciliation_anomalies": 0 if first is None else None}
-    observed = sorted(row["scheduled_to_final_cancel_ack_ns"] for row in schedule)
+    observed = [row["scheduled_to_final_cancel_ack_ns"] for row in schedule]
     performance = {"path": "scheduled synthetic scenario to final cancel acknowledgement; serial local HTTP, "
                    "EngineService queue, matching, ledger, append and GROUP force, including scenario setup and checks",
-                   "sample_count": len(observed), "p99_ns": observed[math.ceil(len(observed) * .99) - 1] if observed else None,
+                   "sample_count": len(observed), "max_ns": max(observed, default=None), "p99_ns": None,
                    "scenarios": schedule}
     return result, performance
 

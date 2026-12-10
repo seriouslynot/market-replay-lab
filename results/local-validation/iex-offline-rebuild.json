@@ -1,0 +1,14 @@
+{
+  "status": "PASS",
+  "data_date": "2026-12-08",
+  "feed": "iex",
+  "symbol": "AAPL",
+  "verified_raw_slices": 14,
+  "rows": {
+    "trades": 19555,
+    "quotes": 303242
+  },
+  "original_uncompressed_sha256": "7f4595bc070406a55ef30f8ac9f3ebb8ecd14501543e44cb2ae2f5a29d9acac1",
+  "rebuilt_uncompressed_sha256": "7f4595bc070406a55ef30f8ac9f3ebb8ecd14501543e44cb2ae2f5a29d9acac1",
+  "network_requests": 0
+}

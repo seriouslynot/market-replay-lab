@@ -65,6 +65,53 @@ class AlpacaIexTest(unittest.TestCase):
             self.assertEqual(failed["status"],"INCOMPLETE")
             self.assertFalse((root/"other-out/events.jsonl.gz").exists())
 
+    def test_reports_malformed_trade_and_quote_without_publishing_a_tape(self):
+        pages = {"trades": {"AAPL": [{"t": "2026-12-08T14:30:00Z"}]},
+                 "quotes": {"AAPL": [{"t": "2026-12-08T14:30:00Z", "bp": 19, "bs": 2,
+                                     "bx": "V", "ap": 20, "ax": "V"}]}}
+        def response(request, _opener):
+            route = "trades" if "/trades?" in request.full_url else "quotes"
+            return json.dumps({route: pages[route]}).encode()
+
+        with TemporaryDirectory() as directory, patch("alpaca_iex.read_page", side_effect=response):
+            root = Path(directory)
+            result = collect("AAPL", date(2026, 12, 8), time(9, 30), time(9, 35),
+                             root / "raw", root / "out", ("fake-paper", "fake-secret"))
+            self.assertEqual(json.loads((root / "out/report.json").read_text()), result)
+            self.assertEqual(result["status"], "INCOMPLETE")
+            self.assertFalse((root / "out/events.jsonl.gz").exists())
+            for error, field in zip(result["errors"], ("p", "as")):
+                self.assertEqual(error["type"], "MarketDataContractError")
+                self.assertEqual(error["stage"], "decode_or_validate")
+                self.assertIn(f"field '{field}'", error["reason"])
+                self.assertTrue(Path(error["raw_file"]).is_file())
+
+    def test_resume_reuses_completed_slice_and_refetches_failed_route(self):
+        trade = {"t": "2026-12-08T14:30:00Z", "p": 19, "s": 2, "x": "V", "i": 7}
+        quote = {"t": "2026-12-08T14:30:00Z", "bp": 19, "bs": 2, "bx": "V", "ap": 20, "as": 3, "ax": "V"}
+        calls = []
+        def response(request, _opener):
+            route = "trades" if "/trades?" in request.full_url else "quotes"
+            calls.append(route)
+            if route == "quotes" and calls.count("quotes") == 1:
+                raise IncompleteRead(b"partial")
+            return json.dumps({route: {"AAPL": [trade if route == "trades" else quote]}}).encode()
+
+        with TemporaryDirectory() as directory, patch("alpaca_iex.read_page", side_effect=response):
+            root = Path(directory)
+            args = ("AAPL", date(2026, 12, 8), time(9, 30), time(9, 35),
+                    root / "raw", root / "out", ("fake-paper", "fake-secret"))
+            failed = collect(*args)
+            self.assertEqual(failed["status"], "INCOMPLETE")
+            self.assertEqual(len(failed["slices"]), 1)
+            complete = collect(*args, resume=True)
+            self.assertEqual(complete["status"], "PASS")
+            self.assertEqual(calls.count("trades"), 1)
+            self.assertEqual(calls.count("quotes"), 2)
+            self.assertTrue(complete["slices"][0]["reused"])
+            self.assertEqual(failed["slices"][0]["sha256"], complete["slices"][0]["sha256"])
+            self.assertEqual([complete[route]["rows"] for route in ("trades", "quotes")], [1, 1])
+
 
 if __name__ == "__main__":
     unittest.main()

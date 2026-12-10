@@ -1,0 +1,116 @@
+{
+  "scope": "one-second historical peak, original microsecond schedule (1x)",
+  "workload": "one synthetic maker plus one synthetic IOC taker (one integer test lot each) per observed trade; observed price used as input",
+  "network_and_admission": "three Java TradingCore instances and one journal per symbol in one JVM; excludes HTTP and EngineService",
+  "hardware": "Apple M5, 16 GB RAM; Java 21, Java heap cap 1 GiB",
+  "peak": {
+    "start_utc": "2026-12-08T08:18:06+00:00",
+    "trades": 4127,
+    "by_symbol": {
+      "BTCUSDT": 3357,
+      "ETHUSDT": 597,
+      "SOLUSDT": 173
+    },
+    "quote_volume_usdt": "3588602.9329446"
+  },
+  "engine_revision": "0567029aaf891e977bc17f7678ba77b87e7bdb59",
+  "core_jar_sha256": "7eee1173a17a8070f7cd412d1b24715af08a4defbf00edd7d4f21a58260f48fd",
+  "peak_tape_sha256": "f7a914b76762e3183a70c57bded3894f74d183788df7b523f375ca7f0528ea98",
+  "median_durable_by_deadline": 4127,
+  "median_durable_p99_ms": 35.79,
+  "trials": [
+    {
+      "planned_source_events": 4127,
+      "synthetic_order_commands": 8254,
+      "offered_by_deadline": 4127,
+      "durable_by_deadline": 4124,
+      "accepted_backlog_at_deadline": 3,
+      "rejected": 0,
+      "drain_ms": 0.349,
+      "offer_p99_ms": 5.105,
+      "durable_p99_ms": 30.18,
+      "group_flushes": 164,
+      "journal_bytes": 651711,
+      "reconciliation_anomalies": 0,
+      "engine_path": "TradingCore + ledger + local FileJournal GROUP; one book per symbol",
+      "group_max_source_scenarios": 256,
+      "group_target_ms": 2.0,
+      "per_symbol": {
+        "BTCUSDT": {
+          "scenarios": 3357,
+          "flushes": 84
+        },
+        "ETHUSDT": {
+          "scenarios": 597,
+          "flushes": 53
+        },
+        "SOLUSDT": {
+          "scenarios": 173,
+          "flushes": 27
+        }
+      }
+    },
+    {
+      "planned_source_events": 4127,
+      "synthetic_order_commands": 8254,
+      "offered_by_deadline": 4127,
+      "durable_by_deadline": 4127,
+      "accepted_backlog_at_deadline": 0,
+      "rejected": 0,
+      "drain_ms": 0.0,
+      "offer_p99_ms": 5.054,
+      "durable_p99_ms": 35.79,
+      "group_flushes": 162,
+      "journal_bytes": 651711,
+      "reconciliation_anomalies": 0,
+      "engine_path": "TradingCore + ledger + local FileJournal GROUP; one book per symbol",
+      "group_max_source_scenarios": 256,
+      "group_target_ms": 2.0,
+      "per_symbol": {
+        "BTCUSDT": {
+          "scenarios": 3357,
+          "flushes": 83
+        },
+        "ETHUSDT": {
+          "scenarios": 597,
+          "flushes": 53
+        },
+        "SOLUSDT": {
+          "scenarios": 173,
+          "flushes": 26
+        }
+      }
+    },
+    {
+      "planned_source_events": 4127,
+      "synthetic_order_commands": 8254,
+      "offered_by_deadline": 4127,
+      "durable_by_deadline": 4127,
+      "accepted_backlog_at_deadline": 0,
+      "rejected": 0,
+      "drain_ms": 0.0,
+      "offer_p99_ms": 4.86,
+      "durable_p99_ms": 39.13,
+      "group_flushes": 155,
+      "journal_bytes": 651711,
+      "reconciliation_anomalies": 0,
+      "engine_path": "TradingCore + ledger + local FileJournal GROUP; one book per symbol",
+      "group_max_source_scenarios": 256,
+      "group_target_ms": 2.0,
+      "per_symbol": {
+        "BTCUSDT": {
+          "scenarios": 3357,
+          "flushes": 81
+        },
+        "ETHUSDT": {
+          "scenarios": 597,
+          "flushes": 48
+        },
+        "SOLUSDT": {
+          "scenarios": 173,
+          "flushes": 26
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,226 @@
+{
+  "path": "local HTTP -> EngineService -> matching, ledger, GROUP journal -> acknowledgement",
+  "workload": "SYNTHETIC_FIXED_ARRIVAL: alternating one-share sell and buy at $1.00",
+  "rate_per_second": 120,
+  "duration_seconds": 10,
+  "protection": {
+    "rateLimitEnabled": true,
+    "queueLimitEnabled": true,
+    "cancelPriorityEnabled": true,
+    "queueCapacity": 2000,
+    "rateLimitBurst": 500,
+    "rateLimitPerSecond": 1000
+  },
+  "platform": "macOS-27.0-arm64-arm-64bit-Mach-O",
+  "boot_jar_sha256": "d10f270dd8ae84b31ff8c3bfe970c527258f88a0c419c5bde8606058e19a6e1b",
+  "driver_sha256": "965a6bba09939a726562686d8015b1a573e63be5ac39b2a7820808323716d2dc",
+  "code": {
+    "market-replay-lab": {
+      "revision": "7614775f6912097d4d60888373f2547ad202d784",
+      "tracked_changes": true
+    },
+    "java-trading-system": {
+      "revision": "0567029aaf891e977bc17f7678ba77b87e7bdb59",
+      "tracked_changes": true
+    }
+  },
+  "sent": 1200,
+  "http_responses": 1200,
+  "succeeded": 1200,
+  "rejected": 0,
+  "server_timeouts": 0,
+  "client_timeouts": 0,
+  "transport_errors": 0,
+  "outcomes": {
+    "SUCCESS": 1200
+  },
+  "committed_journal_records": 1200,
+  "accepted_p99_http_ns": 8662875,
+  "accepted_p99_scheduled_to_ack_ns": 10686000,
+  "dispatch_lag_p99_ns": 2139500,
+  "queue_max_sampled_depth": 0,
+  "queue_depth_after_drain": 0,
+  "queue_samples": [
+    {
+      "elapsed_ns": 1908833,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 258181750,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 515187250,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 771277750,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 1028172791,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 1284002250,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 1536801666,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 1792694416,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 2045233125,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 2299903250,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 2558371666,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 2813963333,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 3070498458,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 3322462208,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 3575276958,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 3833328750,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 4090329666,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 4346985750,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 4600275666,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 4853083750,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 5111539666,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 5367073041,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 5620612583,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 5878179416,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 6131366833,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 6382685166,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 6635638625,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 6891979625,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 7148218583,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 7403998333,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 7658050958,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 7914339000,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 8171008125,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 8427947791,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 8680174000,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 8936115083,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 9192405041,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 9444728250,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 9701590708,
+      "depth": 0
+    },
+    {
+      "elapsed_ns": 9958308000,
+      "depth": 0
+    }
+  ],
+  "balances_delta": {
+    "A": {
+      "cashAvailable": 60000,
+      "cashFrozen": 0,
+      "positionAvailable": -600,
+      "positionFrozen": 0
+    },
+    "B": {
+      "cashAvailable": -60000,
+      "cashFrozen": 0,
+      "positionAvailable": 600,
+      "positionFrozen": 0
+    }
+  },
+  "all_fills_expected_balances": true,
+  "same_state_after_restart": true,
+  "reconciliation_anomalies": {
+    "before": [],
+    "after": []
+  },
+  "status": "PASS"
+}

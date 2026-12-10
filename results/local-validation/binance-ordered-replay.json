@@ -1,0 +1,29 @@
+{
+  "mode": "unslept full-day chronological market-event replay",
+  "window_utc": [
+    "2026-12-08T00:00:00+00:00",
+    "2026-12-09T00:00:00+00:00"
+  ],
+  "events_applied": 6445847,
+  "elapsed_seconds": 8.094,
+  "events_applied_per_second": 796376.3,
+  "event_clock": "exchange timestamp in microseconds",
+  "equal_timestamp_order": "instrument identifier followed by trade id",
+  "canonical_event_sha256": "f7fe71c26bfe0a1801ff033caea239c5ac46a094f9763208b2904d7d7862df7b",
+  "state": {
+    "BTCUSDT": {
+      "trades": 4378037,
+      "last_price": "47328.08"
+    },
+    "ETHUSDT": {
+      "trades": 1567600,
+      "last_price": "1429.18"
+    },
+    "SOLUSDT": {
+      "trades": 500210,
+      "last_price": "59.7"
+    }
+  },
+  "comparison": "per-symbol row counts and final trades match the full-day archive profile",
+  "engine_endpoint": "none; this run measures archive decoding and market-state application only"
+}
