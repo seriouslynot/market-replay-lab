@@ -49,6 +49,9 @@ public final class ItchHistory {
             input.readFully(bytes, 0, length);
             char type = (char) bytes[0];
             int expected = switch (type) {
+                case 'S' -> 12;
+                case 'H' -> 25;
+                case 'I' -> 50;
                 case 'R' -> 39;
                 case 'A' -> 36;
                 case 'F' -> 40;

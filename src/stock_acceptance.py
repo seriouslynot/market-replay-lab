@@ -116,7 +116,7 @@ def verify_book(opening, events, start, end, trades_path):
     with trades_path.open("w", newline="", encoding="utf-8") as tape:
         writer = csv.writer(tape, lineterminator="\n")
         writer.writerow(["file_ordinal", "event_ns_et", "message", "order_ref", "match_ref", "maker_side",
-                         "price_x10000", "shares", "notional_x10000", "price_basis", "printable"])
+                         "price_x10000", "shares", "notional_x10000", "price_basis", "printable", "cross_type"])
         for event in events:
             ref, kind = event["order_ref"], event["message"]
             before = opening.get(ref)
@@ -164,7 +164,8 @@ def verify_book(opening, events, start, end, trades_path):
                     expect("execution price", derived, event["trade_price_x10000"], context)
                     expect("price basis", "resting_order" if kind == "E" else "wire", event["price_basis"], context)
                     writer.writerow([ordinal, stamp, kind, ref, match, before["side"] if before else None,
-                                     derived, qty, derived * qty, event["price_basis"], event["printable"]])
+                                     derived, qty, derived * qty, event["price_basis"], event["printable"],
+                                     event.get("cross_type")])
                 counts["PASS"] += 1
             except (Difference, TypeError) as problem:
                 counts["MISMATCH"] += 1

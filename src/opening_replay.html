@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nasdaq 开盘回放</title>
+<style>
+:root {
+  color-scheme: dark; font: 14px/1.5 "Inter", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --bg: #0b101a; --card: #121b2a; --raised: #182438; --edge: #26364d;
+  --ink: #edf5ff; --soft: #afbed4; --cyan: #60deea; --gold: #fbc875; --violet: #a799fa;
+  --bid: #75e0b9; --ask: #fa96a7;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink); font-variant-numeric: tabular-nums }
+main { width: min(1450px, 100%); padding: 28px clamp(15px, 3vw, 40px); margin: auto }
+header, .heading, .controls, .range, .caption { display: flex; justify-content: space-between; align-items: center; gap: 12px }
+header { align-items: end; margin-bottom: 21px; flex-wrap: wrap }
+h1, h2, h3, p { margin: 0 }
+h1 { font-size: clamp(29px, 5vw, 45px); letter-spacing: -.04em; line-height: 1.12; margin: 5px 0 }
+h2 { font-size: 17px }
+h3 { font-size: 14px }
+.source, .label, .caption, small { color: var(--soft) }
+.source { font-size: 13px }
+a { color: inherit }
+button, select { border: 1px solid var(--edge); border-radius: 8px; background: var(--raised); color: var(--ink); padding: 7px 11px; font: inherit }
+button { cursor: pointer }
+button:hover { border-color: var(--cyan) }
+button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px }
+#play { background: var(--cyan); color: #0c1827; font-weight: 700; min-width: 64px }
+#phase { color: var(--cyan) }
+#clock { font: 650 20px ui-monospace, monospace; overflow-wrap: anywhere }
+.console, .panel { border: 1px solid var(--edge); border-radius: 13px; background: var(--card); padding: 16px }
+.console { margin-bottom: 15px }
+.controls { flex-wrap: wrap; justify-content: flex-start }
+.controls label { display: flex; gap: 7px; align-items: center }
+.range { margin-top: 9px }
+.range input { flex: 1; min-width: 80px; accent-color: var(--cyan) }
+.layout { display: grid; grid-template-columns: minmax(0, 1.07fr) minmax(0, .93fr); gap: 15px }
+.stack { display: grid; gap: 15px; align-content: start; min-width: 0 }
+.panel h2 { margin-bottom: 10px }
+.signals { display: grid; grid-template-columns: 1fr 1fr; gap: 12px }
+.signal { padding: 10px; background: var(--raised); border-radius: 9px; overflow-wrap: anywhere }
+.signal strong { display: block; margin-top: 4px }
+.signal:last-child strong { color: var(--gold) }
+.book { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 2vw, 22px); margin-top: 15px }
+.book h3 { color: var(--bid); margin-bottom: 4px }
+.book section:last-child h3 { color: var(--ask) }
+table { border-collapse: collapse; width: 100%; text-align: right }
+th, td { padding: 4px 5px }
+th { color: var(--soft); font-weight: 500; font-size: 12px }
+th:first-child, td:first-child { text-align: left }
+tbody tr { background: linear-gradient(to left, #75e0b925 var(--size), transparent var(--size)) }
+#asks tr { background: linear-gradient(to left, #fa96a725 var(--size), transparent var(--size)) }
+#activity p { padding: 5px 0; display: flex; gap: 8px; align-items: baseline }
+#activity p + p { border-top: 1px solid var(--edge) }
+#activity time { color: var(--soft); font-family: ui-monospace, monospace }
+#activity span { overflow-wrap: anywhere }
+.chart { margin-top: 13px }
+.chart h3 span { margin-left: 7px; color: var(--soft); font-size: 12px; font-weight: 400 }
+.chart output { font-weight: 700 }
+canvas { display: block; width: 100%; height: 94px; margin-top: 5px; cursor: crosshair }
+.caption { font-size: 12px; flex-wrap: wrap }
+#bucket { color: var(--cyan) }
+@media (max-width: 840px) { .layout { grid-template-columns: 1fr } }
+@media (max-width: 395px) { .book, .signals { grid-template-columns: 1fr } #clock { font-size: 17px } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div>
+    <p class="source" id="source"></p>
+    <h1><span id="symbol"></span> 开盘回放</h1>
+    <p class="source"><a id="archive" rel="noreferrer">Nasdaq TotalView-ITCH 5.0 历史样本</a></p>
+  </div>
+  <div><p id="phase"></p><time id="clock"></time></div>
+</header>
+<section class="console" aria-label="回放控制">
+  <div class="controls">
+    <button id="play" type="button">播放</button>
+    <button id="reset" type="button">回到盘前</button>
+    <button id="jump" type="button">跳到开盘竞价</button>
+    <label>速度 <select id="speed"><option value=".25">0.25×</option><option value="1" selected>1×</option><option value="4">4×</option><option value="20">20×</option></select></label>
+  </div>
+  <div class="range"><small id="start"></small><input id="seek" type="range" min="0" step="1" aria-label="回放时间"><small id="end"></small></div>
+</section>
+<div class="layout">
+  <div class="stack">
+    <section class="panel">
+      <div class="heading"><h2>Nasdaq 公开盘口</h2><small id="trading"></small></div>
+      <div class="signals">
+        <div class="signal"><span class="label">盘前失衡指示（NOII）</span><strong id="imbalance">—</strong><small id="imbalance-detail"></small></div>
+        <div class="signal"><span class="label">开盘集合竞价</span><strong id="cross">—</strong><small id="cross-detail"></small></div>
+      </div>
+      <div class="book">
+        <section><h3>买盘</h3><table aria-label="买盘前五档"><thead><tr><th>价格</th><th>股数</th><th>单数</th></tr></thead><tbody id="bids"></tbody></table></section>
+        <section><h3>卖盘</h3><table aria-label="卖盘前五档"><thead><tr><th>价格</th><th>股数</th><th>单数</th></tr></thead><tbody id="asks"></tbody></table></section>
+      </div>
+    </section>
+    <section class="panel"><h2>最近消息</h2><div id="activity"></div></section>
+  </div>
+  <section class="panel" aria-label="每秒行情指标">
+    <div class="heading">
+      <h2>开盘峰值</h2>
+      <label><select id="scope" aria-label="图表范围"><option value="open">开盘前后</option><option value="all">整个窗口</option></select></label>
+    </div>
+    <p class="caption"><span>每秒一柱 · 点击图表定位</span><time id="bucket"></time></p>
+    <div class="chart">
+      <div class="heading"><h3>竞价成交量 <span>股／秒</span></h3><output id="auction-value"></output></div>
+      <canvas id="auction-chart" role="img" aria-label="竞价成交量每秒柱状图"></canvas><div class="caption"><span id="auction-range"></span><span id="auction-peak"></span></div>
+    </div>
+    <div class="chart">
+      <div class="heading"><h3>连续成交量 <span>股／秒</span></h3><output id="trade-value"></output></div>
+      <canvas id="trade-chart" role="img" aria-label="连续成交量每秒柱状图"></canvas><div class="caption"><span id="trade-range"></span><span id="trade-peak"></span></div>
+    </div>
+    <div class="chart">
+      <div class="heading"><h3>盘口更新量 <span>条／秒</span></h3><output id="book-value"></output></div>
+      <canvas id="book-chart" role="img" aria-label="盘口更新量每秒柱状图"></canvas><div class="caption"><span id="book-range"></span><span id="book-peak"></span></div>
+    </div>
+  </section>
+</div>
+</main>
+<script id="itch-tape" type="application/json">__ITCH_TAPE__</script>
+<script>
+"use strict";
+const data = JSON.parse(document.getElementById("itch-tape").textContent);
+const byId = id => document.getElementById(id);
+const text = (id, value) => { byId(id).textContent = value; };
+const NS = 1e9;
+const events = data.events;
+const start = data.start_ns_et;
+const end = data.end_ns_et;
+const crossResult = data.summary.opening_crosses[0]?.event;
+const regularStart = events.find(row => row.message === "S" && row.system_event === "Q");
+const openTime = crossResult?.event_ns_et ?? regularStart?.event_ns_et ?? start;
+const number = new Intl.NumberFormat("zh-CN");
+const shares = value => number.format(value);
+const money = value => value > 0 ? "$" + (value / 10000).toFixed(value % 100 === 0 ? 2 : 4) : "—";
+const side = { B: "买方", S: "卖方", N: "无失衡", O: "无法计算", P: "暂停" };
+const action = { H: "停牌", P: "暂停", Q: "仅报价", T: "可交易" };
+const captions = { A: "新增挂单", F: "新增挂单", X: "减量撤单", D: "移除订单", U: "替换订单", E: "成交扣减", C: "成交扣减", P: "成交回报", Q: "集合竞价回报", I: "竞价失衡指示", H: "个股交易状态", S: "市场时段" };
+function clock(ns, detailed = false) {
+  const second = Math.floor(ns / NS);
+  const fields = [Math.floor(second / 3600), Math.floor(second / 60) % 60, second % 60];
+  const hhmmss = fields.map(value => String(value).padStart(2, "0")).join(":");
+  return detailed ? hhmmss + "." + String(ns % NS).padStart(9, "0") : hhmmss;
+}
+
+const checkpoints = [];
+let state = data.initial;
+for (const [index, row] of events.entries()) {
+  const change = {};
+  if (row.depth) change.depth = row.depth;
+  if (row.message === "S") change.system = row;
+  if (row.message === "H") change.trading = row;
+  if (row.message === "I" && row.cross_type === "O") change.imbalance = row;
+  if (row.message === "Q" && row.cross_type === "O") change.opening_cross = row;
+  if (Object.keys(change).length) state = { ...state, ...change };
+  checkpoints[index] = state;
+}
+
+function lastAt(stamp) {
+  let low = 0;
+  let high = events.length;
+  while (low < high) {
+    const index = (low + high) >>> 1;
+    if (events[index].event_ns_et <= stamp) low = index + 1;
+    else high = index;
+  }
+  return low - 1;
+}
+
+function drawBook(id, levels) {
+  const max = Math.max(1, ...levels.map(level => level[1]));
+  const rows = levels.map(([price, size, orders]) => {
+    const row = document.createElement("tr");
+    row.style.setProperty("--size", size / max * 100 + "%");
+    for (const value of [money(price), shares(size), shares(orders)]) {
+      const cell = document.createElement("td");
+      cell.textContent = value;
+      row.append(cell);
+    }
+    return row;
+  });
+  byId(id).replaceChildren(...rows);
+}
+
+const charts = [
+  ["auction", "auction_shares", "#fbc875", "股"],
+  ["trade", "continuous_shares", "#60deea", "股"],
+  ["book", "book_updates", "#a799fa", "条"],
+];
+let position = openTime;
+let chartStart = 0;
+let chartEnd = data.seconds.length;
+let displayedIndex = -2;
+let displayedState;
+
+function chartRange() {
+  const openingSecond = Math.floor((openTime - start) / NS);
+  chartStart = byId("scope").value === "all" ? 0 : Math.max(0, openingSecond - 5);
+  chartEnd = byId("scope").value === "all" ? data.seconds.length : Math.min(data.seconds.length, openingSecond + 6);
+}
+function drawCharts() {
+  const active = Math.floor((position - start) / NS);
+  text("bucket", clock(start + active * NS) + " ET");
+  const visible = data.seconds.slice(chartStart, chartEnd);
+  for (const [id, key, color, unit] of charts) {
+    const canvas = byId(id + "-chart");
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    const ratio = window.devicePixelRatio || 1;
+    if (canvas.width !== Math.round(w * ratio) || canvas.height !== Math.round(h * ratio)) {
+      canvas.width = Math.round(w * ratio);
+      canvas.height = Math.round(h * ratio);
+    }
+    const ctx = canvas.getContext("2d");
+    ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    ctx.clearRect(0, 0, w, h);
+    const max = Math.max(1, ...visible.map(bucket => bucket[key]));
+    const column = w / visible.length;
+    const height = h - 5;
+    ctx.fillStyle = "#26364d";
+    for (const fraction of [1, .5, 0]) ctx.fillRect(0, 3 + height * fraction, w, 1);
+    for (const [offset, bucket] of visible.entries()) {
+      const selected = offset + chartStart === active;
+      const x = offset * column;
+      if (selected) {
+        ctx.fillStyle = "#edf5ff20";
+        ctx.fillRect(x, 0, column, h);
+      }
+      const value = bucket[key];
+      if (!value) continue;
+      const bar = Math.max(1, value / max * height);
+      ctx.fillStyle = color;
+      ctx.fillRect(x + (column > 4 ? 1 : 0), h - 2 - bar, Math.max(1, column - (column > 4 ? 2 : 0)), bar);
+    }
+    const peak = visible.reduce((best, item) => item[key] > best[key] ? item : best);
+    text(id + "-value", shares(data.seconds[active][key]) + " " + unit);
+    text(id + "-range", clock(visible[0].time_ns_et) + "–" + clock(visible.at(-1).time_ns_et + NS));
+    text(id + "-peak", "峰值 " + shares(peak[key]) + " " + unit + " · " + clock(peak.time_ns_et));
+  }
+}
+
+function draw(stamp) {
+  const prior = Math.floor((position - start) / NS);
+  position = Math.max(start, Math.min(end - 1, Math.floor(stamp)));
+  const index = lastAt(position);
+  const current = checkpoints[index] ?? data.initial;
+  byId("seek").value = Math.floor((position - start) / 1e6);
+  byId("seek").setAttribute("aria-valuetext", clock(position, true) + " ET");
+  text("clock", clock(position, true) + " ET");
+  if (displayedState !== current) {
+    const market = current.system?.system_event;
+    const security = current.trading?.trading_state;
+    const cross = current.opening_cross;
+    const noii = current.imbalance;
+    let phase = { O: "行情会话已开始", S: "盘前交易", Q: "常规时段 · 等待个股竞价回报", M: "盘后交易", E: "交易已结束", C: "行情会话已结束" }[market] ?? "时段未知";
+    if (market === "Q" && cross) phase = "常规交易时段";
+    if (security && security !== "T") phase = action[security];
+    text("phase", phase);
+    text("trading", security ? "个股状态 · " + action[security] : "个股状态未知");
+    text("imbalance", noii ? money(noii.imbalance.reference_price_x10000) + " · 可配对 " + shares(noii.imbalance.paired_shares) + " 股" : "等待盘前指示");
+    text("imbalance-detail", noii ? side[noii.imbalance.direction] + " · " + shares(noii.imbalance.shares) + " 股 · " + clock(noii.event_ns_et) : "");
+    text("cross", cross ? (cross.source_shares ? money(cross.trade_price_x10000) + " · " + shares(cross.source_shares) + " 股" : "已完成 · 零成交") : "等待个股竞价回报");
+    text("cross-detail", cross ? clock(cross.event_ns_et, true) + " · #" + cross.match_ref : "");
+    if (displayedState?.depth !== current.depth) {
+      drawBook("bids", current.depth.bids);
+      drawBook("asks", current.depth.asks);
+    }
+    displayedState = current;
+  }
+  if (displayedIndex !== index) {
+    const history = events.slice(Math.max(0, index - 4), index + 1).reverse();
+    const rows = history.map(row => {
+      const item = document.createElement("p");
+      const time = document.createElement("time");
+      time.textContent = clock(row.event_ns_et, true).slice(0, 12);
+      const description = document.createElement("span");
+      const kind = row.message;
+      const variant = row.cross_type || row.system_event || row.trading_state;
+      const qty = row.source_shares == null ? "" : " · " + shares(row.source_shares) + " 股";
+      const ref = row.replacement_ref || row.order_ref || row.match_ref;
+      description.textContent = (captions[kind] || kind) + " " + kind + (variant ? "/" + variant : "") + qty + (ref ? " · #" + ref : "");
+      item.append(time, description);
+      return item;
+    });
+    byId("activity").replaceChildren(...rows);
+    displayedIndex = index;
+  }
+  if (prior !== Math.floor((position - start) / NS)) drawCharts();
+}
+
+let frameId = null;
+let previousTick = null;
+function pause() {
+  if (frameId !== null) cancelAnimationFrame(frameId);
+  frameId = previousTick = null;
+  text("play", "播放");
+}
+function tick(time) {
+  if (previousTick !== null) draw(position + (time - previousTick) * 1e6 * Number(byId("speed").value));
+  previousTick = time;
+  if (position < end - 1) frameId = requestAnimationFrame(tick);
+  else pause();
+}
+function seek(stamp) { pause(); draw(stamp); }
+
+text("symbol", data.source.symbol);
+text("source", data.source.date + " · 纽约时间 · 历史数据");
+text("start", clock(start));
+text("end", clock(end));
+byId("archive").href = data.source.url;
+byId("seek").max = (end - start) / 1e6;
+byId("seek").addEventListener("input", event => seek(start + Number(event.target.value) * 1e6));
+byId("reset").addEventListener("click", () => seek(start));
+byId("jump").disabled = !crossResult;
+byId("jump").addEventListener("click", () => {
+  byId("scope").value = "open";
+  chartRange();
+  seek(openTime);
+  drawCharts();
+});
+byId("play").addEventListener("click", () => {
+  if (frameId !== null) { pause(); return; }
+  if (position >= end - 1) draw(start);
+  text("play", "暂停");
+  frameId = requestAnimationFrame(tick);
+});
+byId("scope").addEventListener("change", () => { chartRange(); drawCharts(); });
+for (const [id] of charts) {
+  byId(id + "-chart").addEventListener("click", event => {
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const fraction = Math.max(0, Math.min(.99999, (event.clientX - bounds.left) / bounds.width));
+    const second = chartStart + Math.floor(fraction * (chartEnd - chartStart));
+    const stamp = data.seconds[second].time_ns_et;
+    seek(openTime >= stamp && openTime < stamp + NS ? openTime : stamp);
+  });
+}
+chartRange();
+draw(position);
+drawCharts();
+new ResizeObserver(drawCharts).observe(byId("auction-chart"));
+</script>
+</body>
+</html>
