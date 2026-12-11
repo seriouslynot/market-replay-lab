@@ -2,6 +2,37 @@
 
 The input is the complete Nasdaq TotalView-ITCH session for December 10, 2025. The runner reads all directory entries and delivers each symbol's ordered visible book updates to its own `MatchingEngine`. The reference-order probe compares locally selected makers with the exchange's observable records. The engine build is `2ae1ee0`. The host is an Apple M5 with four performance cores, six efficiency cores and 16 GiB of memory. Decompression and matching use CPU threads.
 
+## Completed full-session run
+
+The weighted run reached the Nasdaq end-of-messages frame and validated the gzip decoder's exit. An independent audit agreed on the complete number of source frames, stock locates and book updates, including the book-update count for every source second.
+
+| Measurement | Observed |
+| --- | ---: |
+| Source frames consumed and session verified | 846,781,990 |
+| Directory locates | 12,114 |
+| Source book-update messages | 833,317,160 |
+| Java place / cancel / modify / IOC calls | 805,348,333 / 506,268,994 / 13,249,352 / 15,953,991 |
+| Comparable E records | 15,953,991 / 16,480,163 visible E+C (96.81%) |
+| Maker comparisons matched / different | 15,953,991 / 0 |
+| Ending books matched / uncomparable / mismatched | 12,114 / 0 / 0 |
+| Replay wall time | 50 min 36.06 s |
+| Average source book updates / wall second | 274,473 |
+| Exchange-clock book-update peak | 1,752,467 at 16:00:02 ET |
+| Java CPU time / average busy Java cores | 13831.85 s / 4.56 |
+| Highest sampled Java used heap | 7.73 GiB |
+| Peak footprint reported by macOS time | 8.33 GiB |
+| Process tree user + system CPU / average busy cores | 14,093.61 s / 4.64 |
+
+The report status is **PASS**. 7,139,570 non-displayed P prints and 24,350 auction Q prints are reported separately.
+
+Skipped E probes include 39 crossed books, 0 non-trading states and 0 affected by engine limits. The adapter performed 189,245 terminal-cache reseeds and quarantined 0 symbols.
+
+![Source order-book peaks and wall-clock matching progress](m5-full-session.png)
+
+In the completed run, the reader spent 2,628.85 seconds waiting for workers to recycle input batches, about 86.6% of the matching wall time. The busiest worker by update count processed 120.14 million updates and the lightest processed 96.23 million, a 1.25× ratio. The reader still spent roughly 823.30 seconds waiting on its most constrained worker. The matching path averaged 4.64 busy CPU cores across the process tree, including decompression. These observations motivate measuring the cost of each symbol and moving from fixed worker ownership to more virtual shards.
+
+[Full matching report](full-session.json) · [Independent source-count audit](full-session-audit.json) · [Wall-clock run log](full-session.log) · [Market-time updates by second](source-seconds.csv) · [Input manifest](manifest.json)
+
 ## What the first run showed
 
 The initial full-session job used eight fixed modulo partitions, six rapidgzip threads and a 2,000-terminal-order reseed threshold per symbol. At 364.060 seconds it had scanned 160,000,000 frames and routed 156,812,447 order-book updates. The job was stopped before the end of the archive at 443.92 seconds of process elapsed time, after collecting diagnostics. Those times describe an incomplete run.

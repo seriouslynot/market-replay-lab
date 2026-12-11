@@ -1,0 +1,16 @@
+{
+  "source_frames_match_prior_audit": true,
+  "source_order_book_updates_match_prior_audit": true,
+  "source_symbol_count_matches_prior_audit": true,
+  "all_86400_source_second_update_totals_match_prior_audit": true,
+  "average_source_book_updates_per_wall_second": 274472.87052659574,
+  "java_cpu_seconds": 13831.851372,
+  "equivalent_busy_java_cores": 4.555849960860127,
+  "process_tree_user_seconds": 6269.95,
+  "process_tree_system_seconds": 7823.66,
+  "process_wrapper_real_seconds": 3036.82,
+  "process_tree_equivalent_busy_cores": 4.640910557754493,
+  "maximum_resident_bytes_reported_by_time": 5204328448,
+  "peak_footprint_bytes_reported_by_time": 8947866752,
+  "full_session_input_profile_sha256": "97b352b243e2a0d0db8778a827099b122f0d688aebba28db230d253922209a9d"
+}

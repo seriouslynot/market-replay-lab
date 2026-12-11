@@ -1,0 +1,141 @@
+{
+  "status": "PASS",
+  "full_file_verified": 1,
+  "path": "ALL_ITCH_5_0_DATA_TO_MATCHING_ENGINE_WITH_INFERRED_IOC",
+  "archive": "S121025-v50.txt.gz",
+  "archive_bytes": 11557662295,
+  "engine_revision": "2ae1ee0",
+  "source_last_time_et": "20:05:00.000021094",
+  "until_et_exclusive": null,
+  "frames_scanned": 846781990,
+  "source_book_updates": 833317160,
+  "source_message_counts": {
+    "A": 293085579,
+    "C": 526133,
+    "D": 283960595,
+    "E": 15954030,
+    "F": 4177366,
+    "H": 12470,
+    "I": 5992126,
+    "J": 203,
+    "K": 3,
+    "L": 271528,
+    "P": 7139570,
+    "Q": 24350,
+    "R": 12114,
+    "S": 6,
+    "U": 222569131,
+    "V": 1,
+    "X": 13044326,
+    "Y": 12459
+  },
+  "symbols": 12114,
+  "matching_workers": 8,
+  "external_decoder_threads": 6,
+  "terminal_order_reseed_threshold": 2000,
+  "adaptive_terminal_reseeding": 1,
+  "partition_weight_file": "day-symbols.csv",
+  "max_sampled_used_heap_bytes": 8299304808,
+  "configured_max_heap_bytes": 8589934592,
+  "wall_ns_scan_and_matching": 3036063849958,
+  "java_cpu_ns": 13831851372000,
+  "source_peak_updates_per_second": 1752467,
+  "source_peak_second_et": "16:00:02",
+  "counts": {
+    "book_updates": 833317160,
+    "visible_e": 15954030,
+    "visible_c": 526133,
+    "non_printable_c": 28469,
+    "non_displayed_p": 7139570,
+    "cross_q": 24350,
+    "opening_cross": 12114,
+    "closing_cross": 12114,
+    "broken_b": 0,
+    "crossed_book": 39,
+    "non_trading_state": 0,
+    "engine_limit": 0,
+    "unsupported_orders": 8143,
+    "compared": 15953991,
+    "pass": 15953991,
+    "mismatch": 0,
+    "books_matched": 12114,
+    "books_uncomparable": 0,
+    "book_mismatch": 0,
+    "rebuilds": 189490,
+    "priority_level_repairs": 987,
+    "place_commands": 805348333,
+    "cancel_commands": 506268994,
+    "modify_commands": 13249352,
+    "ioc_commands": 15953991,
+    "terminal_cache_reseeds": 189245,
+    "quarantined_books": 0,
+    "data_gap_books": 0,
+    "engine_failure_books": 0,
+    "quarantined_updates": 0
+  },
+  "displayed_execution_coverage": {
+    "total": 16480163,
+    "compared": 15953991
+  },
+  "workers": [
+    {
+      "book_updates": 102438089,
+      "worker": "itch-shadow-0",
+      "max_queued_batches": 3,
+      "symbols": 1504,
+      "reader_backpressure_ns": 712682317852
+    },
+    {
+      "book_updates": 97783955,
+      "worker": "itch-shadow-1",
+      "max_queued_batches": 3,
+      "symbols": 1522,
+      "reader_backpressure_ns": 4410694004
+    },
+    {
+      "book_updates": 101978556,
+      "worker": "itch-shadow-2",
+      "max_queued_batches": 3,
+      "symbols": 1537,
+      "reader_backpressure_ns": 540032209932
+    },
+    {
+      "book_updates": 110856862,
+      "worker": "itch-shadow-3",
+      "max_queued_batches": 4,
+      "symbols": 1496,
+      "reader_backpressure_ns": 119729031317
+    },
+    {
+      "book_updates": 96232910,
+      "worker": "itch-shadow-4",
+      "max_queued_batches": 4,
+      "symbols": 1522,
+      "reader_backpressure_ns": 30728440075
+    },
+    {
+      "book_updates": 98717307,
+      "worker": "itch-shadow-5",
+      "max_queued_batches": 3,
+      "symbols": 1514,
+      "reader_backpressure_ns": 88555902428
+    },
+    {
+      "book_updates": 105172365,
+      "worker": "itch-shadow-6",
+      "max_queued_batches": 3,
+      "symbols": 1506,
+      "reader_backpressure_ns": 309413217201
+    },
+    {
+      "book_updates": 120137116,
+      "worker": "itch-shadow-7",
+      "max_queued_batches": 4,
+      "symbols": 1513,
+      "reader_backpressure_ns": 823298389827
+    }
+  ],
+  "first_difference": null,
+  "first_symbol_failure": null,
+  "archive_or_worker_failure": null
+}
