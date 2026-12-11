@@ -1,0 +1,129 @@
+{
+  "integrity": "PASS",
+  "window_et": [
+    "15:57:32",
+    "16:02:32"
+  ],
+  "source_window_seconds": 300,
+  "compressed_bytes": 11557662295,
+  "reference_seconds_matched": 300,
+  "raw_frames_in_window": 21527111,
+  "trade_prints_in_window": 1529783,
+  "book_updates": 19001281,
+  "active_book_locates": 12094,
+  "production_book_locates": 12073,
+  "initial_orders": 4852931,
+  "initial_price_levels": 1640747,
+  "initial_nonempty_books": 12094,
+  "ending_orders": 325958,
+  "ending_price_levels": 157545,
+  "ending_nonempty_books": 8618,
+  "books_verified": 12094,
+  "warmup_book_updates": 804092639,
+  "frames_read_to_window_end": 836332006,
+  "preparation_ns": 275386041417,
+  "wall_ns": 300001917750,
+  "last_apply_elapsed_ns": 299992946167,
+  "drain_after_window_ns": 0,
+  "updates_past_source_second_end": 41,
+  "peak_backlog_updates": 11417,
+  "peak_backlog_clock_second_et": "15:59:50",
+  "backlog_at_window_end_updates": 0,
+  "applied_before_window_end": 19001281,
+  "lag_ns": {
+    "p50": 471,
+    "p95": 3879,
+    "p99": 77507,
+    "p999": 6509820,
+    "max": 42434011
+  },
+  "peak_source_second": {
+    "time_et": "16:00:02",
+    "source_updates": 1752467,
+    "applied_in_clock_second": 1752467,
+    "backlog_at_second_end": 1,
+    "peak_backlog_in_clock_second": 149,
+    "late_source_updates": 1,
+    "source_updates_p99_lag_ns": 6457,
+    "source_updates_max_lag_ns": 88202
+  },
+  "source": {
+    "file": "S121025-v50.txt.gz",
+    "session_date": "2025-12-10",
+    "sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741"
+  },
+  "host": "Apple M5, 16 GB",
+  "jvm": {
+    "version": "21.0.2",
+    "initial_heap_gib": 1,
+    "max_heap_gib": 5,
+    "collector": "G1",
+    "book_workers": 1
+  },
+  "backlog_at_second_end_positive_seconds": 25,
+  "active_peak_row": {
+    "time_et": "16:00:02",
+    "raw_frames": 1752575,
+    "trade_prints": 309,
+    "book_updates_due": 1752467,
+    "book_updates_applied": 1752467,
+    "backlog_at_second_end": 1,
+    "peak_backlog": 149,
+    "source_updates_late": 1,
+    "p99_lag_ns": 6457,
+    "max_lag_ns": 88202
+  },
+  "backlog_peak_row": {
+    "time_et": "15:59:50",
+    "raw_frames": 261335,
+    "trade_prints": 30432,
+    "book_updates_due": 236127,
+    "book_updates_applied": 236127,
+    "backlog_at_second_end": 0,
+    "peak_backlog": 11417,
+    "source_updates_late": 0,
+    "p99_lag_ns": 21166693,
+    "max_lag_ns": 27514056
+  },
+  "comparison": {
+    "trade_reference": "../nasdaq-itch-day/peak-summary.json",
+    "trade_window_et": [
+      "15:47:30",
+      "15:52:30"
+    ],
+    "trade_peak": {
+      "time_et": "15:50:00",
+      "frames": 599941,
+      "trade_prints": 48242,
+      "published_shares": 4317563,
+      "auction_prints": 0,
+      "auction_shares": 0,
+      "continuous_shares": 4317563,
+      "book_update_messages": 576451,
+      "trade_break_messages": 0,
+      "late_frames": 0,
+      "late_prints": 0,
+      "frames_over_10ms": 0,
+      "max_lag_ns": 786437,
+      "production_trade_prints": 48242,
+      "production_published_shares": 4317563
+    },
+    "trade_max_lag_ns": 8201533,
+    "trade_frames_past_source_second_end": 20,
+    "trade_window_prints": 757074,
+    "trade_window_book_messages": 14853954
+  },
+  "max_backlog_at_second_end": 9,
+  "max_lag_row": {
+    "time_et": "15:57:49",
+    "raw_frames": 67322,
+    "trade_prints": 4918,
+    "book_updates_due": 53181,
+    "book_updates_applied": 53181,
+    "backlog_at_second_end": 0,
+    "peak_backlog": 4086,
+    "source_updates_late": 0,
+    "p99_lag_ns": 36153893,
+    "max_lag_ns": 42434011
+  }
+}

@@ -44,3 +44,4 @@ The processing path reads and decompresses the archive, decodes all ITCH frames,
 - [Full-scan summary](day-summary.json)
 - [Timed-window summary](peak-summary.json)
 - [All 300 measured seconds](peak-seconds.csv)
+- [Full-book replay at the 16:00:02 close peak](../nasdaq-itch-close/README.md)

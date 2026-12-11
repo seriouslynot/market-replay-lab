@@ -75,4 +75,4 @@ javac -d .build src/ItchHistory.java src/ItchDay.java src/ItchPeak.java src/Itch
 java -Xms1g -Xmx5g -cp .build ItchBookReplay "$HOME/Downloads/S121025-v50.txt.gz" 15:57:32 16:02:32 data/s121025-day/day-seconds.csv data/s121025-close
 ```
 
-`book-seconds.csv` compares due and applied updates. Backlog counts all source updates due by that point whose book mutation has yet to finish. Lag runs from the 1× source due time until the book mutation completes. The worker applies updates in file order. `book-summary.json` includes the window deadline and final order-index and price-level checks.
+`book-seconds.csv` compares due and applied updates. Backlog counts all source updates due by that point whose book mutation has yet to finish. Lag runs from the 1× source due time until the book mutation completes. The worker applies updates in file order. `book-summary.json` includes the window deadline and final order-index and price-level checks. [Measured close replay and comparison](../results/nasdaq-itch-close/README.md)
