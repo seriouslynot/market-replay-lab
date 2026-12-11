@@ -1,0 +1,13 @@
+starting_orders=4808
+start bids=[Level[price=2773000, shares=35, orderCount=1], Level[price=2772700, shares=8, orderCount=3], Level[price=2772500, shares=46, orderCount=4], Level[price=2772300, shares=7, orderCount=7], Level[price=2772200, shares=3, orderCount=3]] asks=[Level[price=2774000, shares=106, orderCount=1], Level[price=2774400, shares=6, orderCount=1], Level[price=2775900, shares=50, orderCount=1], Level[price=2776200, shares=30, orderCount=1], Level[price=2776600, shares=9, orderCount=4]]
+market_hours ordinal=27730433 time_ns=34200000052322
+last_opening_noii ordinal=27666067 time_ns=34199036861206 paired=380253 unmatched=0 price=2777500
+opening_cross ordinal=27762294 time_ns=34200048997298 shares=380253 price=2777500 match=417307
+cross bids=[Level[price=2777500, shares=78, orderCount=1], Level[price=2777200, shares=5, orderCount=1], Level[price=2777100, shares=78, orderCount=1], Level[price=2776800, shares=6, orderCount=1], Level[price=2776100, shares=100, orderCount=1]] asks=[Level[price=2778500, shares=20, orderCount=1], Level[price=2778800, shares=117, orderCount=1], Level[price=2779000, shares=336, orderCount=1], Level[price=2779200, shares=6, orderCount=1], Level[price=2779500, shares=1, orderCount=1]]
+end bids=[Level[price=2780500, shares=375, orderCount=3], Level[price=2780100, shares=70, orderCount=1], Level[price=2780000, shares=28, orderCount=2], Level[price=2779500, shares=49, orderCount=1], Level[price=2779200, shares=100, orderCount=1]] asks=[Level[price=2781400, shares=25, orderCount=2], Level[price=2781500, shares=4, orderCount=1], Level[price=2781800, shares=105, orderCount=2], Level[price=2782200, shares=200, orderCount=2], Level[price=2782300, shares=200, orderCount=2]]
+frames_scanned=29544891 messages={A=8944, C=8, D=1243, E=417, F=97, I=138, P=192, Q=1, U=708, X=9}
+opening_second=[380253, 9099, 1245]
+totals=[380253, 34220, 11426]
+peak metric=0 time_ns=34200000000000 value=380253
+peak metric=1 time_ns=34200000000000 value=9099
+peak metric=2 time_ns=34203000000000 value=4866

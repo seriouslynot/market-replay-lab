@@ -2,6 +2,10 @@
 
 Profile historical market load and turn observable live trades into repeatable matching checks. This repository runs its Nasdaq pipeline without any trading application dependency. The optional Java matching adapter connects to an engine supplied by the caller.
 
+## Nasdaq opening replay
+
+Reconstruct AAPL's visible Nasdaq book and opening auction from the historical ITCH file. The offline dashboard plots auction shares, continuous shares and book updates at one-second resolution. See the [run instructions and measured results](results/nasdaq-opening/README.md).
+
 ## Current path · one-stock Nasdaq acceptance
 
 The acceptance runner exports a five-second AAPL window, rechecks the visible order life cycle and drives a fresh local `java-trading-system` instance. See [the data-source audit and acceptance limits](market-replay.md). The 1,000-stock opening profile and Coinbase capture farther down are separate measurements.

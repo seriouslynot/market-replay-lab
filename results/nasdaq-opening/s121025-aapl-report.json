@@ -1,0 +1,344 @@
+{
+  "status": "PASS",
+  "source": {
+    "mode": "historical_itch",
+    "venue": "Nasdaq Stock Market",
+    "protocol": "TotalView-ITCH 5.0",
+    "spec": "https://www.nasdaqtrader.com/content/technicalsupport/specifications/dataproducts/NQTVITCHSpecification.pdf",
+    "url": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/S121025-v50.txt.gz",
+    "date": "2025-12-10",
+    "time_zone": "America/New_York",
+    "symbol": "AAPL",
+    "window_et": [
+      "09:24:59",
+      "09:30:05"
+    ],
+    "compressed_bytes": 11557662295,
+    "sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741",
+    "verified_scope": "window reached from file start",
+    "code": {
+      "revision": "5b19641b1d14b287858bc09644b8b5c297ddbcfa",
+      "tracked_changes": false
+    }
+  },
+  "export": {
+    "frames_scanned": 29544891,
+    "symbol_locate": 25,
+    "warmup_book_events": 12671,
+    "input_events": 11758,
+    "effective_events": 11758,
+    "skipped_events": 0,
+    "duplicates": 0,
+    "errors": 0,
+    "terminal_event_ns": 34205000007753
+  },
+  "A": {
+    "status": "PASS",
+    "counts": {
+      "PASS": 11619,
+      "MISMATCH": 0,
+      "DATA_GAP": 0,
+      "UNSUPPORTED": 0,
+      "INSUFFICIENT_OBSERVABILITY": 0
+    },
+    "total": 11619,
+    "comparable": 11619,
+    "coverage": {
+      "comparable": 11619,
+      "eligible_input": 11619
+    },
+    "first_difference": null,
+    "exclusions": {},
+    "depth_checkpoints": {
+      "opening": {
+        "bids": [
+          {
+            "price_x10000": 2773000,
+            "shares": 35
+          },
+          {
+            "price_x10000": 2772700,
+            "shares": 8
+          },
+          {
+            "price_x10000": 2772500,
+            "shares": 46
+          },
+          {
+            "price_x10000": 2772300,
+            "shares": 7
+          },
+          {
+            "price_x10000": 2772200,
+            "shares": 3
+          }
+        ],
+        "asks": [
+          {
+            "price_x10000": 2774000,
+            "shares": 106
+          },
+          {
+            "price_x10000": 2774400,
+            "shares": 6
+          },
+          {
+            "price_x10000": 2775900,
+            "shares": 50
+          },
+          {
+            "price_x10000": 2776200,
+            "shares": 30
+          },
+          {
+            "price_x10000": 2776600,
+            "shares": 9
+          }
+        ]
+      },
+      "closing": {
+        "bids": [
+          {
+            "price_x10000": 2780500,
+            "shares": 375
+          },
+          {
+            "price_x10000": 2780100,
+            "shares": 70
+          },
+          {
+            "price_x10000": 2780000,
+            "shares": 28
+          },
+          {
+            "price_x10000": 2779500,
+            "shares": 49
+          },
+          {
+            "price_x10000": 2779200,
+            "shares": 100
+          }
+        ],
+        "asks": [
+          {
+            "price_x10000": 2781400,
+            "shares": 25
+          },
+          {
+            "price_x10000": 2781500,
+            "shares": 4
+          },
+          {
+            "price_x10000": 2781800,
+            "shares": 105
+          },
+          {
+            "price_x10000": 2782200,
+            "shares": 200
+          },
+          {
+            "price_x10000": 2782300,
+            "shares": 200
+          }
+        ]
+      }
+    }
+  },
+  "C": {
+    "status": "INSUFFICIENT_OBSERVABILITY",
+    "counts": {
+      "PASS": 0,
+      "MISMATCH": 0,
+      "DATA_GAP": 0,
+      "UNSUPPORTED": 0,
+      "INSUFFICIENT_OBSERVABILITY": 618
+    },
+    "total": 618,
+    "comparable": 0,
+    "coverage": {
+      "comparable": 0,
+      "eligible_input": 618
+    },
+    "first_difference": null,
+    "exclusions": {
+      "non_displayed_order_inputs_unknown": 192,
+      "visible_maker_original_taker_unknown": 425,
+      "auction_inputs_and_rules_unavailable": 1
+    }
+  },
+  "summary": {
+    "event_counts": {
+      "A": 8944,
+      "D": 1243,
+      "I": 138,
+      "P": 192,
+      "E": 417,
+      "F": 97,
+      "X": 9,
+      "U": 708,
+      "S": 1,
+      "Q": 1,
+      "C": 8
+    },
+    "starting_orders": 4808,
+    "totals": {
+      "auction_shares": 380253,
+      "continuous_shares": 34220,
+      "book_updates": 11426
+    },
+    "peak_by_metric": {
+      "auction_shares": {
+        "time_ns_et": 34200000000000,
+        "auction_shares": 380253,
+        "continuous_shares": 9099,
+        "book_updates": 1245
+      },
+      "continuous_shares": {
+        "time_ns_et": 34200000000000,
+        "auction_shares": 380253,
+        "continuous_shares": 9099,
+        "book_updates": 1245
+      },
+      "book_updates": {
+        "time_ns_et": 34203000000000,
+        "auction_shares": 0,
+        "continuous_shares": 4628,
+        "book_updates": 4866
+      }
+    },
+    "opening_crosses": [
+      {
+        "event": {
+          "file_ordinal": 27762294,
+          "event_ns_et": 34200048997298,
+          "message": "Q",
+          "match_ref": "417307",
+          "source_price_x10000": 2777500,
+          "source_shares": 380253,
+          "trade_price_x10000": 2777500,
+          "printable": true,
+          "cross_type": "O"
+        },
+        "depth": {
+          "bids": [
+            [
+              2777500,
+              78,
+              1
+            ],
+            [
+              2777200,
+              5,
+              1
+            ],
+            [
+              2777100,
+              78,
+              1
+            ],
+            [
+              2776800,
+              6,
+              1
+            ],
+            [
+              2776100,
+              100,
+              1
+            ]
+          ],
+          "asks": [
+            [
+              2778500,
+              20,
+              1
+            ],
+            [
+              2778800,
+              117,
+              1
+            ],
+            [
+              2779000,
+              336,
+              1
+            ],
+            [
+              2779200,
+              6,
+              1
+            ],
+            [
+              2779500,
+              1,
+              1
+            ]
+          ]
+        }
+      }
+    ],
+    "ending_depth": {
+      "bids": [
+        [
+          2780500,
+          375,
+          3
+        ],
+        [
+          2780100,
+          70,
+          1
+        ],
+        [
+          2780000,
+          28,
+          2
+        ],
+        [
+          2779500,
+          49,
+          1
+        ],
+        [
+          2779200,
+          100,
+          1
+        ]
+      ],
+      "asks": [
+        [
+          2781400,
+          25,
+          2
+        ],
+        [
+          2781500,
+          4,
+          1
+        ],
+        [
+          2781800,
+          105,
+          2
+        ],
+        [
+          2782200,
+          200,
+          2
+        ],
+        [
+          2782300,
+          200,
+          2
+        ]
+      ]
+    }
+  },
+  "opening_status": "OBSERVED",
+  "opening_second": {
+    "time_ns_et": 34200000000000,
+    "auction_shares": 380253,
+    "continuous_shares": 9099,
+    "book_updates": 1245
+  }
+}
