@@ -23,7 +23,7 @@ Both runs scanned the prefix ending at 09:35:00 ET and routed 42,599,617 visible
 | Largest / smallest shard by visible updates | 2.20× | 1.56× |
 | Largest reader wait attributed to one shard | 14.73 s | 10.37 s |
 
-The changes reduced place calls by about 49% and narrowed the distribution of updates across shards. The preview ran about 1.70 seconds longer. The two runs also differed in startup heap and explicit gzip CRC verification. These measurements show equivalent matching results and less reseeding work. A controlled test is needed to isolate the effect of each change on elapsed time.
+The changes reduced place calls by about 49% and narrowed the distribution of updates across shards. The preview ran about 1.70 seconds longer. The fixed run used a 1 GiB initial and 7 GiB maximum heap. The revised run used a 3 GiB initial and 8 GiB maximum heap and explicitly enabled gzip CRC verification. These measurements show equivalent matching results and less reseeding work. A controlled test is needed to isolate the effect of each change on elapsed time.
 
 ## Improvement plan
 

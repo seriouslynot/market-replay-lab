@@ -183,7 +183,8 @@ class ItchShadowTest(unittest.TestCase):
         report = self.run_day(rows, 3, optimized=True)
         self.assertEqual(report["counts"]["pass"], 4)
         self.assertEqual(report["counts"]["priority_level_repairs"], 1)
-        self.assertEqual(report["counts"]["cancel_commands"], 2)
+        # Moving order 30 behind 20 preserves both 10 and 20 in the existing queue.
+        self.assertEqual(report["counts"]["cancel_commands"], 1)
 
     def test_all_symbols_quarantine_retains_source_coverage_and_other_results(self):
         rows = [add(1, 0), add(2, 1, locate=2), execute(1, 2, 1, 100), execute(1, 3, 1, 100),
