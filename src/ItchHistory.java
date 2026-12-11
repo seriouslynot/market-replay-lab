@@ -2,6 +2,7 @@ import java.io.BufferedInputStream;
 import java.io.DataInputStream;
 import java.io.EOFException;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -30,10 +31,15 @@ public final class ItchHistory {
     }
     static final class Feed implements AutoCloseable {
         private final DataInputStream input;
+        private final InputStream decoded;
+        private final byte[] block;
+        private int offset, limit;
         final byte[] bytes = new byte[256];
         final ByteBuffer fields = ByteBuffer.wrap(bytes);
 
         Feed(Path path) throws IOException {
+            decoded = null;
+            block = null;
             var raw = Files.newInputStream(path);
             try {
                 input = new DataInputStream(new BufferedInputStream(new GZIPInputStream(raw, 1 << 18), 1 << 18));
@@ -43,6 +49,12 @@ public final class ItchHistory {
             }
         }
 
+        Feed(InputStream decoded) {
+            input = null;
+            this.decoded = decoded;
+            block = new byte[1 << 20];
+        }
+
         char next() throws IOException {
             char type = nextOrEof();
             if (type == 0) throw new EOFException("No more ITCH frames");
@@ -50,32 +62,42 @@ public final class ItchHistory {
         }
 
         char nextOrEof() throws IOException {
-            int high = input.read();
-            if (high < 0) return 0;
-            int length = (high << 8) | input.readUnsignedByte();
+            int length;
+            if (decoded != null) {
+                if (!fill(1)) return 0;
+                if (!fill(2)) throw new EOFException("Truncated ITCH frame length");
+                length = ((block[offset] & 0xFF) << 8) | (block[offset + 1] & 0xFF);
+                offset += 2;
+            } else {
+                int high = input.read();
+                if (high < 0) return 0;
+                length = (high << 8) | input.readUnsignedByte();
+            }
             if (length < 11 || length > bytes.length) throw new IOException("Invalid ITCH frame length " + length);
-            input.readFully(bytes, 0, length);
+            if (decoded != null) {
+                if (!fill(length)) throw new EOFException("Truncated ITCH frame payload");
+                System.arraycopy(block, offset, bytes, 0, length);
+                offset += length;
+            } else {
+                input.readFully(bytes, 0, length);
+            }
             char type = (char) bytes[0];
-            if (type == 0) throw new IOException("Invalid ITCH message type");
-            int expected = switch (type) {
-                case 'S' -> 12;
-                case 'H' -> 25;
-                case 'I' -> 50;
-                case 'R' -> 39;
-                case 'A' -> 36;
-                case 'F' -> 40;
-                case 'E' -> 31;
-                case 'C' -> 36;
-                case 'X' -> 23;
-                case 'D' -> 19;
-                case 'U' -> 35;
-                case 'P' -> 44;
-                case 'Q' -> 40;
-                case 'B' -> 19;
-                default -> length;
-            };
-            if (length != expected) throw new IOException("Invalid frame length " + length + " for " + type);
+            validateLength(type, length);
             return type;
+        }
+
+        private boolean fill(int count) throws IOException {
+            if (limit - offset >= count) return true;
+            int carry = limit - offset;
+            System.arraycopy(block, offset, block, 0, carry);
+            offset = 0;
+            limit = carry;
+            while (limit < count) {
+                int read = decoded.read(block, limit, block.length - limit);
+                if (read < 0) return false;
+                limit += read;
+            }
+            return true;
         }
 
         int locate() { return Short.toUnsignedInt(fields.getShort(1)); }
@@ -92,7 +114,31 @@ public final class ItchHistory {
             };
         }
 
-        @Override public void close() throws IOException { input.close(); }
+        @Override public void close() throws IOException {
+            if (decoded != null) decoded.close();
+            else input.close();
+        }
+    }
+
+    static void validateLength(char type, int length) throws IOException {
+        int expected = switch (type) {
+            case 'S' -> 12;
+            case 'H' -> 25;
+            case 'I' -> 50;
+            case 'R' -> 39;
+            case 'A' -> 36;
+            case 'F' -> 40;
+            case 'E' -> 31;
+            case 'C' -> 36;
+            case 'X' -> 23;
+            case 'D' -> 19;
+            case 'U' -> 35;
+            case 'P' -> 44;
+            case 'Q' -> 40;
+            case 'B' -> 19;
+            default -> length;
+        };
+        if (type == 0 || length != expected) throw new IOException("Invalid frame length " + length + " for " + type);
     }
 
     static boolean isBookUpdate(char type) {

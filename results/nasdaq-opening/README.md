@@ -39,7 +39,7 @@ From the repository root with JDK 21 and Python 3.9 or newer, set the input path
 
 ```powershell
 New-Item -ItemType Directory -Force .build | Out-Null
-javac -d .build src/ItchHistory.java src/ItchWindow.java src/ItchPeak.java
+javac -d .build src/ItchHistory.java src/ItchWindow.java src/ItchPeak.java src/ItchDay.java src/ItchBookReplay.java src/ItchTradeExport.java src/ItchTradeShards.java
 py -3 src/opening_replay.py --raw "$HOME/Downloads/S121025-v50.txt.gz" --archive-bytes 11557662295 --output data/aapl-opening
 java tests/OpeningArchiveReference.java "$HOME/Downloads/S121025-v50.txt.gz"
 py -3 -m unittest discover -s tests -v

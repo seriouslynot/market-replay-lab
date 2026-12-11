@@ -76,3 +76,59 @@ java -Xms1g -Xmx5g -cp .build ItchBookReplay "$HOME/Downloads/S121025-v50.txt.gz
 ```
 
 `book-seconds.csv` compares due and applied updates. Backlog counts all source updates due by that point whose book mutation has yet to finish. Lag runs from the 1× source due time until the book mutation completes. The worker applies updates in file order. `book-summary.json` includes the window deadline and final order-index and price-level checks. [Measured close replay and comparison](../results/nasdaq-itch-close/README.md)
+
+## Export the full session's published trades
+
+The trade export walks the full gzip archive and writes a CSV in source frame order. It retains the frame ordinal, exchange timestamp, stock locate, symbol, match number, fixed-point price, quantity and cross type. The order-reference state supplies the displayed price for `E` executions. The published tape uses only printable `C` executions and positive-volume crosses. A broken trade gets a separate row keyed by match number. The raw gzip remains the input for replaying administrative and order messages.
+
+```powershell
+javac -d .build src/ItchHistory.java src/ItchTradeExport.java src/ItchTradeShards.java
+java -Xms1g -Xmx4g -cp .build ItchTradeExport "$HOME/Downloads/S121025-v50.txt.gz" data/s121025-trades pipeline
+```
+
+`pipeline` runs gzip decompression on one producer thread, maintains packed price and quantity in per-symbol primitive order maps, and writes CSV through a buffered file channel. Memory use is bounded by the current order state and small byte buffers. The reader checks through the archive's End of Messages and gzip EOF. The writer flushes and calls `FileChannel.force(true)` before atomically renaming `trades.csv.part` to `trades.csv`. A failed run leaves a partial file in that run directory.
+
+Use `reference` to compare sequential decoding and boxed order maps. The optional `rapidgzip <executable> <threads>` mode checks the external decoder's exit status and enables gzip CRC verification before publication. Timing covers the export and reports the final forced flush separately. [Java FileChannel documentation](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/nio/channels/FileChannel.html) · [rapidgzip](https://github.com/mxmlnkn/rapidgzip)
+
+### M5 full-session measurements
+
+The December 10, 2025 sample produced 23,600,098 published trade rows and 1,506,091,857 CSV bytes. All five exports matched the same CSV SHA-256. The output was also checked against 618 published rows from the separately verified AAPL opening window.
+
+| Profile | End-to-end wall time | Final force |
+| --- | ---: | ---: |
+| Sequential gzip and boxed order map | 139.052 s | 6.886 ms |
+| Java pipeline and primitive order maps | 60.888 s | 6.001 ms |
+| Eight-thread rapidgzip and buffered framing | 67.532 s | 6.734 ms |
+| Java pipeline and bulk framing | 58.514 s | 6.783 ms |
+| Eight-thread rapidgzip and bulk framing | 58.426 s | 6.868 ms |
+
+These are single-run comparisons on the same M5 and input. The final force measurement covers the forced flush at the end. The complete wall time includes reading the compressed archive, decoding, maintaining per-order state, formatting the trades and writing the file. In these profiles the Java order-state and CSV formatting stages run on one thread.
+
+### Parallel order-state export on the M5
+
+The sharded mode processes 32 logical shards keyed by Stock Locate. A shared pool can take work from any ready shard. Across blocks, a shard processes its earlier frames before its later frames. The coordinator keeps up to four 4 MiB input blocks in flight, writes each block in source order, and waits for gzip validation and the file force before publishing the CSV. Primitive order updates look up an existing order once for each mutation.
+
+With `rapidgzip` on PATH from the repository root:
+
+```sh
+mkdir -p .build data
+javac -d .build src/ItchHistory.java src/ItchTradeExport.java src/ItchTradeShards.java
+java -Xms1g -Xmx4g -cp .build ItchTradeExport \
+  "$HOME/Downloads/S121025-v50.txt.gz" data/s121025-sharded \
+  shardedRapidgzip rapidgzip 6 3
+```
+
+The final arguments select the gzip and order-state worker counts. The built-in gzip variant takes `sharded 4`. These modes write the same CSV in source frame order, including interleaved trades from different shards.
+
+The fastest observed profile on the Apple M5 used `rapidgzip 0.16.2`, six decompression threads, three order-state workers and a 4 GiB maximum Java heap. Its 28.555 s export and 32.353 s retest produced the same 1,506,091,857-byte CSV as the serial export. CPU time divided by wrapper wall time measured 7.97 and 8.18 busy-core equivalents for the two runs respectively.
+
+| Decode threads | Order workers | Full-session wall time |
+| ---: | ---: | ---: |
+| 3 | 4 | 43.733 s |
+| 4 | 4 | 40.473 s |
+| 6 | 4 | 31.791 s |
+| 8 | 4 | 30.618 s |
+| 6 | 3 | **28.555 s**, 32.353 s retest |
+| 10 | 3 | 31.710 s |
+
+All tested full-session outputs matched SHA-256 `0a15ac1b4461872f2c093bce04dc48402db77141be01167ab91174034ee2a14d`. That check covers all 23,600,098 published rows, in the exact source order, with the file-force time included in wall time.

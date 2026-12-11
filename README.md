@@ -31,7 +31,7 @@ Pop-Location
 
 Set-Location $Lab
 New-Item -ItemType Directory -Force .build, data | Out-Null
-javac -d .build src/ItchHistory.java src/ItchPeak.java src/ItchWindow.java
+javac -d .build src/ItchHistory.java src/ItchPeak.java src/ItchWindow.java src/ItchDay.java src/ItchBookReplay.java src/ItchTradeExport.java src/ItchTradeShards.java
 if ($LASTEXITCODE -ne 0) { throw 'market-replay-lab Java build failed' }
 $env:JAVA_TRADING_BOOT_JAR = $Jar
 py -3 -m unittest discover -s tests -v
@@ -81,6 +81,8 @@ An incomplete run records the failed route, time slice, response file and error.
 
 ## Recorded runs
 
+See the [M5 full-session export postmortem](results/nasdaq-itch-export/README.md) for the parallel trade exporter, timing sweep and output checksums.
+
 See [local validation runs](results/local-validation/README.md) for the fixed HTTP baseline, Nasdaq AAPL acceptance, IEX offline rebuild, and Binance archive and peak measurements.
 
 ### Nasdaq historical opening peak
@@ -120,7 +122,7 @@ Use Java 21 and Python 3.9 or later. Keep source archives and raw live captures 
 python3 -m venv .venv
 .venv/bin/python -m pip install -r requirements.txt
 mkdir -p .build
-javac -d .build src/ItchHistory.java src/ItchPeak.java src/ItchWindow.java
+javac -d .build src/ItchHistory.java src/ItchPeak.java src/ItchWindow.java src/ItchDay.java src/ItchBookReplay.java src/ItchTradeExport.java src/ItchTradeShards.java
 python3 -m unittest discover -s tests -v
 ```
 
