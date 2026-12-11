@@ -65,3 +65,14 @@ java -Xms128m -Xmx512m -cp .build ItchDay "$HOME/Downloads/S121025-v50.txt.gz" d
 | `peak-seconds.csv` and `peak-symbols.csv` | Per-second input and deadline counts and traded instruments in the measured window |
 
 This benchmark measures compressed read, ITCH decoding, instrument identification and the aggregation of real exchange outputs. The single-symbol opening replay additionally rebuilds visible depth. The archive exposes market events rather than every original client order, so these counts support market-data throughput conclusions. Matching, client balances, journal persistence and HTTP have separate workload tests.
+
+## Replay the close with full visible books
+
+Use the same archive and `day-seconds.csv` from the full-day scan. The close benchmark applies all visible-book messages from the file head to warm the order indexes and aggregated price levels. It stages the 300-second input and validates its frame, print and book-update counts against the full scan before starting the real-time clock.
+
+```powershell
+javac -d .build src/ItchHistory.java src/ItchDay.java src/ItchPeak.java src/ItchBookReplay.java
+java -Xms1g -Xmx5g -cp .build ItchBookReplay "$HOME/Downloads/S121025-v50.txt.gz" 15:57:32 16:02:32 data/s121025-day/day-seconds.csv data/s121025-close
+```
+
+`book-seconds.csv` compares due and applied updates. Backlog counts all source updates due by that point whose book mutation has yet to finish. Lag runs from the 1× source due time until the book mutation completes. The worker applies updates in file order. `book-summary.json` includes the window deadline and final order-index and price-level checks.

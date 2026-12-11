@@ -15,7 +15,7 @@ import java.util.concurrent.locks.LockSupport;
 
 /** Loops a selected historical peak through a visible order book, with independent arrival timing. */
 public final class ItchPeak {
-    private record Event(long time, int locate, char type, long id, long replacement,
+    record Event(long time, int locate, char type, long id, long replacement,
                          long quantity, long price, boolean buy) {
         static Event read(ItchHistory.Feed feed, char type) {
             var fields = feed.fields;
@@ -35,7 +35,7 @@ public final class ItchPeak {
     }
 
     private record Resting(long price, boolean buy, long quantity) {}
-    private static final class Book {
+    static final class Book {
         final HashMap<Long, Resting> orders = new HashMap<>();
         final TreeMap<Long, Long> bids = new TreeMap<>();
         final TreeMap<Long, Long> asks = new TreeMap<>();

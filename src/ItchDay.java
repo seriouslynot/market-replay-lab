@@ -242,7 +242,7 @@ public final class ItchDay {
         return timed;
     }
 
-    private static void await(long due) {
+    static void await(long due) {
         long remaining;
         while ((remaining = due - System.nanoTime()) > 0) {
             if (remaining > 50_000) LockSupport.parkNanos(remaining - 30_000);
