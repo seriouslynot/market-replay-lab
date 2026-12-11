@@ -44,10 +44,19 @@ public final class ItchHistory {
         }
 
         char next() throws IOException {
-            int length = input.readUnsignedShort();
+            char type = nextOrEof();
+            if (type == 0) throw new EOFException("No more ITCH frames");
+            return type;
+        }
+
+        char nextOrEof() throws IOException {
+            int high = input.read();
+            if (high < 0) return 0;
+            int length = (high << 8) | input.readUnsignedByte();
             if (length < 11 || length > bytes.length) throw new IOException("Invalid ITCH frame length " + length);
             input.readFully(bytes, 0, length);
             char type = (char) bytes[0];
+            if (type == 0) throw new IOException("Invalid ITCH message type");
             int expected = switch (type) {
                 case 'S' -> 12;
                 case 'H' -> 25;
