@@ -20,16 +20,16 @@ def frame(kind, length, offset, fields, locate=1):
     return row
 
 
-def add(ref, offset, price=10_025, shares=10, side="S", kind="A"):
+def add(ref, offset, price=10_025, shares=10, side="S", kind="A", locate=1):
     return frame(kind, 36 if kind == "A" else 40, offset,
-                 [(11, 8, ref), (19, 1, ord(side)), (20, 4, shares), (32, 4, price)])
+                 [(11, 8, ref), (19, 1, ord(side)), (20, 4, shares), (32, 4, price)], locate)
 
 
-def execute(ref, offset, shares, match, price=None):
+def execute(ref, offset, shares, match, price=None, locate=1):
     fields = [(11, 8, ref), (19, 4, shares), (23, 8, match)]
     if price is None:
-        return frame("E", 31, offset, fields)
-    return frame("C", 36, offset, fields + [(31, 1, ord("N")), (32, 4, price)])
+        return frame("E", 31, offset, fields, locate)
+    return frame("C", 36, offset, fields + [(31, 1, ord("N")), (32, 4, price)], locate)
 
 
 @unittest.skipUnless(os.environ.get("ENGINE_JAR"), "Set ENGINE_JAR to test ItchShadow")
@@ -41,7 +41,8 @@ class ItchShadowTest(unittest.TestCase):
         cls.java = os.environ.get("JAVA", "java")
         jar = Path(os.environ["ENGINE_JAR"]).resolve()
         subprocess.run([os.environ.get("JAVAC", "javac"), "-cp", str(jar), "-d", temp.name,
-                        "src/ItchHistory.java", "src/ItchShadow.java"],
+                        "src/ItchHistory.java", "src/ItchShadow.java", "src/ItchTradeExport.java",
+                        "src/ItchTradeShards.java", "src/ItchShadowDay.java"],
                        cwd=ROOT, check=True, capture_output=True, text=True, encoding="utf-8")
         cls.classpath = os.pathsep.join([temp.name, str(jar)])
 
@@ -127,6 +128,78 @@ class ItchShadowTest(unittest.TestCase):
         truncated = self.run_shadow(rows, expected_exit=2, bounded=False)
         self.assertEqual(truncated["status"], "DATA_GAP")
         self.assertIn("exclusive boundary", truncated["failure"]["reason"])
+
+
+    def run_day(self, rows, workers, expected_exit=0, end=True, optimized=False):
+        with tempfile.TemporaryDirectory() as name:
+            archive = Path(name) / "day.gz"
+            output = Path(name) / "output"
+            begin = record("S", 12, 0, 0)
+            begin[11] = ord("O")
+            with gzip.open(archive, "wb") as target:
+                tape = [begin, directory(1, "FIRST", "C"), directory(2, "SECOND", "C"), *rows]
+                if end:
+                    tape.append(frame("S", 12, SECOND, [(11, 1, ord("C"))], 0))
+                for row in tape:
+                    target.write(len(row).to_bytes(2, "big") + row)
+            options = []
+            if optimized:
+                weights = Path(name) / "day-symbols.csv"
+                weights.write_text("stock_locate,symbol,issue_class,etp,test,trade_prints,published_shares\n"
+                                   "1,FIRST,C,false,false,300,1000\n2,SECOND,C,false,false,200,500\n",
+                                   encoding="utf-8")
+                options = ["-Ditch.shadow.adaptiveCache=true", "-Ditch.shadow.weightFile=" + str(weights)]
+            command = [self.java, *options, "-cp", self.classpath, "ItchShadowDay", str(archive), str(output),
+                       "fixture-engine", str(workers), "3"]
+            result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=10)
+            self.assertEqual(result.returncode, expected_exit, result.stdout + result.stderr)
+            return json.loads((output / "report.json").read_text(encoding="utf-8"))
+
+    def test_all_symbols_run_agrees_across_workers_and_batch_boundaries(self):
+        rows = [add(2, 0, locate=2)]
+        for n in range(2050):
+            rows.append(add(100 + n, 2 * n + 1))
+            rows.append(frame("D", 19, 2 * n + 2, [(11, 8, 100 + n)]))
+        rows.extend([add(4, 4102), execute(4, 4103, 10, 111), execute(2, 4104, 10, 112, locate=2)])
+        single = self.run_day(rows, 1)
+        sharded = self.run_day(rows, 3)
+        self.assertEqual(single["counts"], sharded["counts"])
+        self.assertEqual(sharded["full_file_verified"], 1)
+        self.assertEqual(sharded["source_book_updates"], len(rows))
+        self.assertEqual(sharded["counts"]["pass"], 2)
+        self.assertEqual(sharded["counts"]["books_matched"], 2)
+        self.assertGreater(sharded["counts"]["terminal_cache_reseeds"], 0)
+        self.assertEqual(sum(bool(worker["book_updates"]) for worker in sharded["workers"]), 2)
+        optimized = self.run_day(rows, 3, optimized=True)
+        self.assertEqual(optimized["source_book_updates"], len(rows))
+        self.assertEqual(optimized["displayed_execution_coverage"], sharded["displayed_execution_coverage"])
+        self.assertEqual(optimized["counts"]["books_matched"], 2)
+        self.assertEqual(optimized["counts"]["pass"], 2)
+        self.assertEqual(optimized["partition_weight_file"], "day-symbols.csv")
+
+    def test_optimized_queue_repairs_keep_unaffected_prefix(self):
+        rows = [add(10, 0), add(30, 1), add(20, 2), execute(10, 3, 3, 111),
+                execute(10, 4, 7, 112), execute(20, 5, 10, 113), execute(30, 6, 10, 114)]
+        report = self.run_day(rows, 3, optimized=True)
+        self.assertEqual(report["counts"]["pass"], 4)
+        self.assertEqual(report["counts"]["priority_level_repairs"], 1)
+        self.assertEqual(report["counts"]["cancel_commands"], 2)
+
+    def test_all_symbols_quarantine_retains_source_coverage_and_other_results(self):
+        rows = [add(1, 0), add(2, 1, locate=2), execute(1, 2, 1, 100), execute(1, 3, 1, 100),
+                execute(1, 4, 1, 101), execute(2, 5, 1, 102, locate=2)]
+        report = self.run_day(rows, 3, expected_exit=2)
+        self.assertEqual(report["status"], "DATA_GAP")
+        self.assertEqual(report["full_file_verified"], 1)
+        self.assertEqual(report["counts"]["data_gap_books"], 1)
+        self.assertEqual(report["counts"]["quarantined_updates"], 1)
+        self.assertEqual(report["counts"]["pass"], 2)
+        self.assertEqual(report["displayed_execution_coverage"], {"compared": 2, "total": 4})
+        self.assertEqual(report["first_symbol_failure"]["symbol"], "FIRST")
+
+        truncated = self.run_day(rows[:3], 3, expected_exit=2, end=False)
+        self.assertEqual(truncated["full_file_verified"], 0)
+        self.assertIn("Missing End of Messages", truncated["archive_or_worker_failure"])
 
 
 if __name__ == "__main__":

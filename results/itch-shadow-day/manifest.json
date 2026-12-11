@@ -1,0 +1,26 @@
+{
+  "archive": "S121025-v50.txt.gz",
+  "venue": "Nasdaq Stock Market",
+  "protocol": "TotalView-ITCH 5.0",
+  "source_url": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/S121025-v50.txt.gz",
+  "trading_date": "2025-12-10",
+  "timezone": "America/New_York",
+  "run_date_local": "2026-12-11",
+  "archive_bytes": 11557662295,
+  "archive_sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741",
+  "engine_revision": "2ae1ee0",
+  "input_profile": "ItchDay day-symbols.csv",
+  "input_profile_sha256": "97b352b243e2a0d0db8778a827099b122f0d688aebba28db230d253922209a9d",
+  "source_code_sha256": {
+    "ItchShadow.java": "dec36c46e88ad914018d7644aba84798fdaff086032210d9f949aa5e60c1d822",
+    "ItchShadowDay.java": "7c4f8c5564aaf214dec5dabdd96e92ea4a7ae0c7f4ef2e59b5a4a080b800fecc"
+  },
+  "hardware": {
+    "cpu": "Apple M5",
+    "performance_cores": 4,
+    "efficiency_cores": 6,
+    "physical_memory_bytes": 17179869184
+  },
+  "jdk": "Temurin 21.0.2",
+  "rapidgzip": "0.16.2"
+}

@@ -1,0 +1,28 @@
+frames=20000000 source_time_et=08:49:42.985911545 updates=19589315 elapsed_s=3.08 sampled_heap_mib=4108
+frames=40000000 source_time_et=09:32:58.896323944 updates=37753571 elapsed_s=27.67 sampled_heap_mib=6454
+frames=60000000 source_time_et=09:40:02.016364890 updates=57592966 elapsed_s=64.39 sampled_heap_mib=6454
+frames=80000000 source_time_et=09:48:10.174022086 updates=77431788 elapsed_s=109.31 sampled_heap_mib=7860
+frames=100000000 source_time_et=09:56:09.468188068 updates=97281155 elapsed_s=164.53 sampled_heap_mib=7860
+frames=120000000 source_time_et=10:04:11.207707303 updates=117133735 elapsed_s=222.87 sampled_heap_mib=7860
+frames=140000000 source_time_et=10:13:57.997171712 updates=136969991 elapsed_s=287.91 sampled_heap_mib=7860
+frames=160000000 source_time_et=10:24:20.966797311 updates=156812447 elapsed_s=364.06 sampled_heap_mib=7860
+real 443.92
+user 1202.97
+sys 1033.99
+          4127113216  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+           169910087  page reclaims
+                1042  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   4  messages sent
+                   2  messages received
+                1288  signals received
+               99444  voluntary context switches
+            23391652  involuntary context switches
+       9792391004803  instructions retired
+       6444921705643  cycles elapsed
+          8958123232  peak memory footprint

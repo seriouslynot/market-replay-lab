@@ -1,0 +1,117 @@
+{
+  "status": "PASS",
+  "full_file_verified": 0,
+  "path": "ALL_ITCH_5_0_DATA_TO_MATCHING_ENGINE_WITH_INFERRED_IOC",
+  "archive": "S121025-v50.txt.gz",
+  "archive_bytes": 11557662295,
+  "engine_revision": "2ae1ee0",
+  "source_last_time_et": "09:34:59.999999113",
+  "until_et_exclusive": "09:35",
+  "frames_scanned": 44894026,
+  "source_book_updates": 42599617,
+  "symbols": 12114,
+  "matching_workers": 8,
+  "external_decoder_threads": 6,
+  "terminal_order_reseed_threshold": 2000,
+  "max_sampled_used_heap_bytes": 6509294568,
+  "configured_max_heap_bytes": 7516192768,
+  "wall_ns_scan_and_matching": 36603781333,
+  "java_cpu_ns": 201437470000,
+  "source_peak_updates_per_second": 696455,
+  "source_peak_second_et": "09:30",
+  "counts": {
+    "book_updates": 42599617,
+    "visible_e": 518699,
+    "visible_c": 8358,
+    "non_printable_c": 822,
+    "non_displayed_p": 293239,
+    "cross_q": 12115,
+    "opening_cross": 12114,
+    "closing_cross": 0,
+    "broken_b": 0,
+    "crossed_book": 0,
+    "non_trading_state": 0,
+    "engine_limit": 0,
+    "unsupported_orders": 8075,
+    "compared": 518699,
+    "pass": 518699,
+    "mismatch": 0,
+    "books_matched": 12087,
+    "books_uncomparable": 27,
+    "book_mismatch": 0,
+    "rebuilds": 8100,
+    "priority_level_repairs": 53472,
+    "place_commands": 58656492,
+    "cancel_commands": 20694674,
+    "modify_commands": 1211349,
+    "ioc_commands": 518699,
+    "terminal_cache_reseeds": 8091,
+    "quarantined_books": 0,
+    "quarantined_updates": 0
+  },
+  "displayed_execution_coverage": {
+    "compared": 518699,
+    "total": 527057
+  },
+  "workers": [
+    {
+      "reader_backpressure_ns": 1266632960,
+      "symbols": 1514,
+      "max_queued_batches": 3,
+      "worker": "itch-shadow-0",
+      "book_updates": 5941376
+    },
+    {
+      "reader_backpressure_ns": 676297126,
+      "symbols": 1515,
+      "max_queued_batches": 3,
+      "worker": "itch-shadow-1",
+      "book_updates": 4792457
+    },
+    {
+      "reader_backpressure_ns": 4303500,
+      "symbols": 1515,
+      "max_queued_batches": 3,
+      "worker": "itch-shadow-2",
+      "book_updates": 4433452
+    },
+    {
+      "reader_backpressure_ns": 160488751,
+      "symbols": 1514,
+      "max_queued_batches": 3,
+      "worker": "itch-shadow-3",
+      "book_updates": 4793838
+    },
+    {
+      "reader_backpressure_ns": 14730494294,
+      "symbols": 1514,
+      "max_queued_batches": 3,
+      "worker": "itch-shadow-4",
+      "book_updates": 5893031
+    },
+    {
+      "reader_backpressure_ns": 31499208,
+      "symbols": 1514,
+      "max_queued_batches": 3,
+      "worker": "itch-shadow-5",
+      "book_updates": 5319118
+    },
+    {
+      "reader_backpressure_ns": 0,
+      "symbols": 1514,
+      "max_queued_batches": 2,
+      "worker": "itch-shadow-6",
+      "book_updates": 3571752
+    },
+    {
+      "reader_backpressure_ns": 10454472334,
+      "symbols": 1514,
+      "max_queued_batches": 3,
+      "worker": "itch-shadow-7",
+      "book_updates": 7854593
+    }
+  ],
+  "first_difference": null,
+  "first_symbol_failure": null,
+  "archive_or_worker_failure": null
+}

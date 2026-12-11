@@ -32,3 +32,5 @@ py -3 -m unittest discover -s tests -p test_shadow.py -v
 Use a fresh output directory with an existing parent. On macOS or Linux use `:` as the classpath separator. For a cohort, pass an `ItchHistory` `symbols.csv` instead of a ticker and the number of rows to use. Pass `feed` for the file-order control. Exit codes are `0` for a nonempty successful comparison, `1` for a mismatch and `2` for a data gap or an empty comparison. The options for the local browser are in the [workbench instructions](itch-workbench.md).
 
 See the [recorded checks](../results/itch-shadow/README.md) for the AAPL window and the 1,000-stock control.
+
+For the complete archive and every stock locate, use [the full-session runner](itch-shadow-day.md).

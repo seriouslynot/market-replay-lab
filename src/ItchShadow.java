@@ -32,7 +32,8 @@ public final class ItchShadow {
         BOOK_UPDATES, VISIBLE_E, VISIBLE_C, NON_PRINTABLE_C, NON_DISPLAYED_P, CROSS_Q, OPENING_CROSS,
         CLOSING_CROSS, BROKEN_B, CROSSED_BOOK, NON_TRADING_STATE, ENGINE_LIMIT, UNSUPPORTED_ORDERS,
         COMPARED, PASS, MISMATCH, BOOKS_MATCHED, BOOKS_UNCOMPARABLE, BOOK_MISMATCH, REBUILDS,
-        PRIORITY_LEVEL_REPAIRS, PLACE_COMMANDS, CANCEL_COMMANDS, MODIFY_COMMANDS, IOC_COMMANDS
+        PRIORITY_LEVEL_REPAIRS, PLACE_COMMANDS, CANCEL_COMMANDS, MODIFY_COMMANDS, IOC_COMMANDS,
+        TERMINAL_CACHE_RESEEDS, QUARANTINED_BOOKS, DATA_GAP_BOOKS, ENGINE_FAILURE_BOOKS, QUARANTINED_UPDATES
     }
 
     private static final class DataGap extends IOException {
@@ -59,6 +60,7 @@ public final class ItchShadow {
         final Side side;
         final boolean supported;
         long remaining, engineId, engineTotal;
+        String textReference;
 
         Resting(long ref, long price, long shares, long priority, Side side) {
             this.ref = ref;
@@ -69,7 +71,10 @@ public final class ItchShadow {
             this.supported = price <= EngineLimits.MAX_PRICE && shares <= EngineLimits.MAX_QUANTITY;
         }
 
-        String reference() { return Long.toUnsignedString(ref); }
+        String reference() {
+            if (textReference == null) textReference = Long.toUnsignedString(ref);
+            return textReference;
+        }
     }
 
     private static final class SideBook {
@@ -92,7 +97,8 @@ public final class ItchShadow {
         final SideBook asks = new SideBook(Side.SELL);
         MatchingEngine engine;
         char tradingState = '?';
-        boolean seen;
+        boolean seen, quarantined;
+        int finished;
 
         Book(String symbol) { this.symbol = symbol; }
 
@@ -108,6 +114,10 @@ public final class ItchShadow {
             if (inWindow) {
                 increment(Counter.BOOK_UPDATES);
                 if (engine == null && !crossed()) rebuild();
+                if (finishedLimit > 0 && engine != null && finished >= terminalBudget()) {
+                    increment(Counter.TERMINAL_CACHE_RESEEDS);
+                    rebuild();
+                }
             }
             switch (type) {
                 case 'A', 'F' -> insert(ref, displayedSide(feed.bytes[19]), uint(feed, 32), uint(feed, 20), inWindow);
@@ -131,6 +141,12 @@ public final class ItchShadow {
                 }
                 default -> throw new IllegalArgumentException("Not a displayed book update: " + type);
             }
+        }
+
+        int terminalBudget() {
+            if (!adaptiveCache) return finishedLimit;
+            return (int) Math.min(EngineLimits.FINISHED_ORDERS_TO_KEEP,
+                    finishedLimit + (long) Math.min(open.size(), 14_000));
         }
 
         Resting find(long ref) throws DataGap {
@@ -176,6 +192,7 @@ public final class ItchShadow {
 
         void cancel(Resting order) {
             increment(Counter.CANCEL_COMMANDS);
+            finished++;
             if (engine.cancel(order.engineId, MAKER).status() != CancelStatus.CANCELLED) {
                 throw new IllegalStateException("Engine could not cancel " + order.reference());
             }
@@ -214,6 +231,7 @@ public final class ItchShadow {
         void rebuild() {
             if (engine != null || !open.isEmpty()) increment(Counter.REBUILDS);
             engine = new MatchingEngine(symbol);
+            finished = 0;
             for (var side : List.of(bids, asks)) {
                 side.dirtyPrices.clear();
                 for (var order : side.all) if (order.supported) place(order);
@@ -222,23 +240,38 @@ public final class ItchShadow {
 
         void repairPriority(Side direction) {
             var side = side(direction);
-            for (long price : side.dirtyPrices) {
-                var beginning = new Resting(0, price, 1, 0, direction);
-                var level = side.all.tailSet(beginning, true).stream().takeWhile(order -> order.price == price)
-                        .filter(order -> order.supported).toList();
-                // A stale dirty flag needs no repair when intervening removals restored queue order.
-                long previous = 0;
-                for (var order : level) {
-                    if (order.engineId < previous) {
-                        level.forEach(this::cancel);
-                        level.forEach(this::place);
-                        increment(Counter.PRIORITY_LEVEL_REPAIRS);
-                        break;
-                    }
-                    previous = order.engineId;
-                }
-            }
+            for (long price : side.dirtyPrices) repairLevel(side, direction, price);
             side.dirtyPrices.clear();
+        }
+
+        void repairSweepPriority(Side direction, long quantity) {
+            var side = side(direction);
+            if (side.dirtyPrices.isEmpty()) return;
+            for (var order : side.all) {
+                if (!order.supported) continue;
+                if (side.dirtyPrices.remove(order.price)) repairLevel(side, direction, order.price);
+                quantity -= order.remaining;
+                if (quantity <= 0) return;
+            }
+        }
+
+        void repairLevel(SideBook side, Side direction, long price) {
+            var beginning = new Resting(0, price, 1, 0, direction);
+            var level = side.all.tailSet(beginning, true).stream().takeWhile(order -> order.price == price)
+                    .filter(order -> order.supported).toList();
+            // Intervening removals may already have restored priority.
+            long previous = 0;
+            for (int index = 0; index < level.size(); index++) {
+                var order = level.get(index);
+                if (order.engineId < previous) {
+                    var suffix = level.subList(adaptiveCache ? index : 0, level.size());
+                    suffix.forEach(this::cancel);
+                    suffix.forEach(this::place);
+                    increment(Counter.PRIORITY_LEVEL_REPAIRS);
+                    return;
+                }
+                previous = order.engineId;
+            }
         }
 
         boolean evaluate(Resting expected, long quantity, long match) {
@@ -257,19 +290,22 @@ public final class ItchShadow {
                 return false;
             }
 
-            repairPriority(expected.side);
+            if (finishedLimit == 0) repairPriority(expected.side);
+            else repairSweepPriority(expected.side, quantity);
             var takerSide = expected.side.opposite();
             // Deliberately hold out the observed maker price from the inferred IOC.
             long limit = takerSide == Side.BUY ? EngineLimits.MAX_PRICE : 1;
             increment(Counter.IOC_COMMANDS);
             var result = engine.place(NewOrder.ioc(TAKER, symbol, takerSide, limit, quantity));
             increment(Counter.COMPARED);
+            finished++;
             var trades = result.trades();
             long remaining = engine.order(expected.engineId).map(order -> order.remainingQuantity()).orElse(-1L);
             if (trades.size() == 1 && makerId(trades.getFirst()) == expected.engineId
                     && trades.getFirst().price() == expected.price && trades.getFirst().quantity() == quantity
                     && trades.getFirst().takerSide() == takerSide && remaining == expected.remaining - quantity) {
                 increment(Counter.PASS);
+                if (remaining == 0) finished++;
             } else {
                 increment(Counter.MISMATCH);
                 if (firstDifference == null) {
@@ -337,11 +373,58 @@ public final class ItchShadow {
     }
 
     private final Config config;
+    private final int finishedLimit;
+    private final boolean adaptiveCache;
     private final Book[] byLocate = new Book[65_536];
     private final Map<String, Book> selected = new LinkedHashMap<>();
     private record MatchRecord(long match, long order, char type) {}
 
+    /** Keeps exact execution keys without retaining one Java object per source record. */
+    private static final class MatchSet {
+        private long[] matches = new long[1024];
+        private long[] orders = new long[1024];
+        private byte[] types = new byte[1024];
+        private int size;
+
+        boolean add(long match, long order, char type) {
+            if (size + 1 > types.length * 7L / 10) grow();
+            int index = index(match, order, type);
+            while (types[index] != 0) {
+                if (types[index] == type && matches[index] == match && orders[index] == order) return false;
+                index = (index + 1) & (types.length - 1);
+            }
+            matches[index] = match;
+            orders[index] = order;
+            types[index] = (byte) type;
+            size++;
+            return true;
+        }
+
+        private int index(long match, long order, char type) {
+            long hash = (match ^ Long.rotateLeft(order, 27) ^ type) * 0x9E3779B97F4A7C15L;
+            hash ^= hash >>> 32;
+            hash *= 0xD6E8FEB86659FD93L;
+            return (int) (hash ^ (hash >>> 32)) & (types.length - 1);
+        }
+
+        private void grow() {
+            var previousMatches = matches;
+            var previousOrders = orders;
+            var previousTypes = types;
+            int capacity = Math.multiplyExact(types.length, 2);
+            matches = new long[capacity];
+            orders = new long[capacity];
+            types = new byte[capacity];
+            size = 0;
+            for (int index = 0; index < previousTypes.length; index++) {
+                if (previousTypes[index] != 0) add(previousMatches[index], previousOrders[index],
+                        (char) previousTypes[index]);
+            }
+        }
+    }
+
     private final HashSet<MatchRecord> matches = new HashSet<>();
+    private final MatchSet dayMatches;
     private final long[] counts = new long[Counter.values().length];
     private long frames, time = -1;
     private String message = "", symbol = "";
@@ -349,6 +432,9 @@ public final class ItchShadow {
 
     private ItchShadow(Config config) throws IOException {
         this.config = config;
+        this.finishedLimit = 0;
+        this.adaptiveCache = false;
+        this.dayMatches = null;
         if (config.selection.matches("[A-Z0-9.]{1,8}")) {
             if (config.symbolCount != 1) throw new IllegalArgumentException("A ticker requires symbol-count=1");
             selected.put(config.selection, new Book(config.selection));
@@ -375,6 +461,65 @@ public final class ItchShadow {
             if (selected.size() != config.symbolCount) throw new IllegalArgumentException("Not enough cohort symbols");
         }
     }
+
+    ItchShadow(int finishedLimit, boolean adaptiveCache) {
+        this.config = new Config(null, "", 0, Long.MAX_VALUE, null, 0, "", Priority.REFERENCE);
+        this.finishedLimit = finishedLimit;
+        this.adaptiveCache = adaptiveCache;
+        this.dayMatches = new MatchSet();
+    }
+
+    void acceptDayFrame(ItchHistory.Feed feed, long ordinal) throws IOException {
+        int locate = feed.locate();
+        var book = byLocate[locate];
+        char type = (char) feed.bytes[0];
+        frames = ordinal;
+        time = feed.time();
+        if (type == 'R') {
+            String ticker = feed.symbol();
+            if (book != null || selected.containsKey(ticker)) throw new DataGap("Duplicate stock directory at " + ordinal);
+            book = new Book(ticker);
+            selected.put(ticker, book);
+            byLocate[locate] = book;
+            return;
+        }
+        if (book == null) throw new DataGap("Missing stock directory for locate " + locate + " at " + ordinal);
+        if (book.quarantined) {
+            if (ItchHistory.isBookUpdate(type)) increment(Counter.QUARANTINED_UPDATES);
+            return;
+        }
+        try {
+            if (type == 'H') book.tradingState = (char) feed.bytes[19];
+            else {
+                accountTrade(feed, type);
+                if (ItchHistory.isBookUpdate(type)) book.apply(feed, type, true);
+            }
+        } catch (DataGap | IllegalStateException error) {
+            book.quarantined = true;
+            book.engine = null;
+            increment(Counter.QUARANTINED_BOOKS);
+            increment(error instanceof DataGap ? Counter.DATA_GAP_BOOKS : Counter.ENGINE_FAILURE_BOOKS);
+            if (failure == null) {
+                message = String.valueOf(type);
+                symbol = book.symbol;
+                recordFailure(error instanceof DataGap ? "DATA_GAP" : "MISMATCH", error.getMessage());
+            }
+        }
+    }
+
+    void finishDayBooks() {
+        for (var book : selected.values()) if (!book.quarantined) book.compareBook();
+    }
+
+    Map<String, Long> namedCounts() {
+        var totals = new LinkedHashMap<String, Long>();
+        for (var counter : Counter.values()) totals.put(counter.name().toLowerCase(Locale.ROOT), count(counter));
+        return totals;
+    }
+
+    int symbolCount() { return selected.size(); }
+    Map<String, Object> firstDifference() { return firstDifference; }
+    Map<String, Object> firstFailure() { return failure; }
 
     public static void main(String[] args) throws IOException {
         int exit = new ItchShadow(Config.parse(args)).run();
@@ -481,7 +626,10 @@ public final class ItchShadow {
         // One execution can generate separate visible updates, with a shared match reference.
         if (offset != 0) {
             long order = type == 'C' || type == 'E' ? feed.fields.getLong(11) : 0;
-            if (!matches.add(new MatchRecord(feed.fields.getLong(offset), order, type))) {
+            long match = feed.fields.getLong(offset);
+            boolean added = dayMatches == null ? matches.add(new MatchRecord(match, order, type))
+                    : dayMatches.add(match, order, type);
+            if (!added) {
                 throw new DataGap("Duplicate execution record");
             }
         }
@@ -536,7 +684,7 @@ public final class ItchShadow {
         return Integer.toUnsignedLong(feed.fields.getInt(offset));
     }
 
-    private static String json(Object value) {
+    static String json(Object value) {
         return switch (value) {
             case null -> "null";
             case Number number -> number.toString();
