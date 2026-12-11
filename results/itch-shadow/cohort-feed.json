@@ -1,0 +1,76 @@
+{
+  "status": "MISMATCH",
+  "path": "ITCH_5_0_TO_MATCHING_ENGINE_WITH_INFERRED_IOC",
+  "archive": "07302019-prefix-256m.gz",
+  "archive_bytes": 268435456,
+  "selection": "symbols.csv",
+  "symbols": 1000,
+  "start_et_inclusive": "00:00",
+  "end_et_exclusive": "09:31",
+  "timezone": "America/New_York",
+  "engine_revision": "2ae1ee0",
+  "priority": "FEED",
+  "frames_scanned": 13146003,
+  "wall_ms_scan_and_matching": 5996,
+  "counts": {
+    "book_updates": 1727322,
+    "visible_e": 45966,
+    "visible_c": 900,
+    "non_printable_c": 454,
+    "non_displayed_p": 18694,
+    "cross_q": 1000,
+    "opening_cross": 1000,
+    "closing_cross": 0,
+    "broken_b": 0,
+    "crossed_book": 0,
+    "non_trading_state": 0,
+    "engine_limit": 0,
+    "unsupported_orders": 1641,
+    "compared": 45966,
+    "pass": 44746,
+    "mismatch": 1220,
+    "books_matched": 1000,
+    "books_uncomparable": 0,
+    "book_mismatch": 0,
+    "rebuilds": 1220,
+    "priority_level_repairs": 0,
+    "place_commands": 10711000,
+    "cancel_commands": 531142,
+    "modify_commands": 4313,
+    "ioc_commands": 45966
+  },
+  "displayed_execution_coverage": {
+    "compared": 45966,
+    "total": 46866
+  },
+  "first_difference": {
+    "file_ordinal": 10457492,
+    "time_ns_et": 34200085688397,
+    "message": "E",
+    "symbol": "NBEV",
+    "match_ref": "71317",
+    "taker": {
+      "shares": 15,
+      "side": "BUY",
+      "limit_x10000": 100000000
+    },
+    "expected": {
+      "price_x10000": 37200,
+      "maker_ref": "4651415",
+      "maker_remaining_after": 0,
+      "maker_remaining_before": 15,
+      "shares": 15
+    },
+    "actual_trade_count": 1,
+    "actual_first_trades": [
+      {
+        "shares": 15,
+        "price_x10000": 37200,
+        "maker_ref": "8885119",
+        "taker_side": "BUY"
+      }
+    ],
+    "actual_expected_maker_remaining": 15
+  },
+  "failure": null
+}

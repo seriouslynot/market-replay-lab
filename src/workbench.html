@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ITCH 回放工作台</title>
+<style>
+:root{color-scheme:dark;font:14px/1.55 "Inter","PingFang SC","Microsoft YaHei",system-ui,sans-serif;--bg:#0b111b;--panel:#111b29;--line:#25354a;--soft:#aebfd4;--ink:#ecf4ff;--cyan:#82eadf;--amber:#ffd088;--red:#ff99a0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:30px clamp(16px,4vw,46px) 55px}header{display:flex;justify-content:space-between;gap:15px;align-items:end;margin-bottom:26px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,6vw,64px);line-height:1.1;letter-spacing:-.055em}h2{font-size:18px}h3{font-size:15px}
+.sub,.note,small{color:var(--soft)}.sub{margin-top:8px}.mono{font-family:ui-monospace,Menlo,monospace}
+.pill{color:var(--cyan);border:1px solid #326558;background:#122e2c;border-radius:99px;padding:5px 12px;white-space:nowrap}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:17px 19px}
+.line{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+label{display:block;color:var(--soft)}label input,label select{display:block;width:100%;margin-top:5px}
+input,select,button{font:inherit;border-radius:7px;border:1px solid var(--line);background:#18263a;color:var(--ink);padding:8px 11px}
+input:focus-visible,button:focus-visible,select:focus-visible,a:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+button{cursor:pointer}button:hover{border-color:var(--cyan)}button:disabled{opacity:.43;cursor:default}
+.primary{background:var(--cyan);border-color:var(--cyan);color:#102522;font-weight:700;min-width:136px}
+.archive{display:grid;grid-template-columns:minmax(0,1fr) max-content;align-items:end;gap:9px;margin-top:12px}
+.archive select{width:100%;text-overflow:ellipsis}.archive button{height:39px}
+.fields{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:11px;margin-top:14px}.fields label[hidden]{display:none}
+.hint{margin-top:8px;font-size:12px;overflow-wrap:anywhere}.controls{margin-top:15px}.controls output{max-width:75%;overflow-wrap:anywhere}
+[data-error="true"]{color:var(--red)}.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:11px;align-items:stretch;margin:15px 0}
+.arrow{align-self:center;font-size:25px;color:var(--cyan)}.engine-title{color:var(--cyan);margin-bottom:4px}.engine:last-child .engine-title{color:var(--amber)}
+dl{display:grid;grid-template-columns:1fr auto;gap:5px 15px;margin:12px 0 0}dt{color:var(--soft)}dd{margin:0;font-weight:700;text-align:right}
+.peak{margin-top:12px;color:var(--amber)}.outcome{margin-top:12px}
+.artifacts{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:12px}
+a{color:var(--cyan);text-decoration-thickness:1px;text-underline-offset:3px}
+iframe{width:100%;height:725px;border:1px solid var(--line);border-radius:8px;margin-top:12px;background:#0b111a}
+.report{margin-top:15px}.report h2{margin-bottom:8px}.history{margin-top:15px}.history select{max-width:100%;margin-top:4px}
+table{width:100%;text-align:right;border-collapse:collapse;margin-top:10px}th,td{padding:5px 6px;border-bottom:1px solid var(--line)}th{color:var(--soft);font-weight:500} th:first-child,td:first-child{text-align:left}
+[hidden]{display:none!important}
+@media(max-width:730px){header{align-items:start;flex-direction:column}.flow{grid-template-columns:1fr}.arrow{display:none}.fields{grid-template-columns:1fr 1fr}.archive{grid-template-columns:minmax(0,1fr) auto}iframe{height:940px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div><h1>ITCH 回放工作台</h1><p class="sub">从本机的 Nasdaq 历史文件，跑到公开盘口和 Java 撮合验收。</p></div>
+  <span class="pill" id="connection">连接本地服务</span>
+</header>
+<section class="panel" aria-labelledby="input-title">
+  <h2 id="input-title">选择已下载的 ITCH 文件</h2>
+  <form id="run-form">
+    <div class="archive">
+      <select id="archive" aria-label="本地 ITCH 文件" required></select>
+      <button id="refresh" type="button">刷新目录</button>
+    </div>
+    <p class="note hint" id="input-location"></p>
+    <div class="fields">
+      <label>运行模式<select id="mode"><option value="shadow">真实订单流验收</option><option value="linked">账本与恢复测试</option><option value="opening">公开盘口窗口</option><option value="export">全天成交 CSV</option></select></label>
+      <label data-window>股票<input id="symbol" value="AAPL" maxlength="8" autocomplete="off" required></label>
+      <label data-window>开始 ET<input id="start" value="09:24:59" placeholder="HH:MM:SS" maxlength="8" required></label>
+      <label data-window>结束 ET<input id="end" value="09:30:05" placeholder="HH:MM:SS" maxlength="8" required></label>
+    </div>
+    <p class="note hint" id="mode-hint"></p>
+    <div class="line controls"><output id="feedback" role="status"></output><button class="primary" id="run" type="submit" disabled>开始运行</button></div>
+  </form>
+</section>
+<div class="flow">
+  <section class="panel engine">
+    <h3 class="engine-title mono">market-replay-lab</h3><h2>行情引擎</h2>
+    <p class="note">解码 ITCH、预热盘口、导出成交</p><div id="market-result"></div>
+  </section>
+  <span class="arrow" aria-hidden="true">→</span>
+  <section class="panel engine">
+    <h3 class="engine-title mono">java-trading-system</h3><h2>交易引擎</h2>
+    <p class="note">用样本生成测试委托，校验撮合、账本和日志恢复</p><div id="matching-result"></div>
+  </section>
+</div>
+<section class="panel report" id="report" hidden>
+  <div class="line"><h2>本次运行</h2><small class="mono" id="run-meta"></small></div>
+  <p id="run-phase" role="status"></p>
+  <nav class="artifacts" id="artifacts" aria-label="运行产物"></nav>
+  <iframe title="ITCH 公开盘口回放" id="viewer" sandbox="allow-scripts" hidden></iframe>
+</section>
+<section class="panel history">
+  <div class="line"><h2>运行历史</h2><select id="history" aria-label="选择历史运行"></select></div>
+</section>
+</main>
+<script>
+"use strict";
+const get = id => document.getElementById(id);
+const text = (id, value) => { get(id).textContent = value; };
+const n = new Intl.NumberFormat("zh-CN");
+const gb = bytes => (bytes / 1e9).toFixed(2) + " GB";
+const stateLabels = { running: "运行中", done: "已完成", error: "失败" };
+const modeLabels = { shadow: "真实订单流", linked: "账本与恢复", opening: "盘口窗口", export: "全天导出" };
+const descriptions = {
+  shadow: "真实 ITCH 挂单与变更进入 Java 撮合核心，对照可见成交的挂单编号、价格和剩余股数。",
+  linked: "同一份已校验的行情样本，取窗口最后 10 秒生成最多 8 个测试场景。",
+  opening: "按纽约时间重建所选股票的公开盘口，支持开盘竞价和连续成交回放。",
+  export: "扫描文件的整个交易日，按源帧序写出全部公开成交 CSV。"
+};
+let data = {archives: [], jobs: [], artifacts: {}}, chosen = "", started = false, polling = false;
+let viewerUrl = "", initialMode = true;
+function feedback(message, error = false) {
+  text("feedback", message);
+  get("feedback").dataset.error = String(error);
+}
+function dropdown(select, values, preferred, empty) {
+  const visible = values.length ? values : [["", empty]];
+  if (select.options.length !== visible.length || visible.some(([id, label], index) =>
+      select.options[index].value !== id || select.options[index].text !== label)) {
+    select.replaceChildren(...visible.map(([id, label]) => new Option(label, id)));
+  }
+  if (select.value !== preferred && visible.some(([id]) => id === preferred)) select.value = preferred;
+}
+function updateMode() {
+  const mode = get("mode").value;
+  document.querySelectorAll("[data-window]").forEach(label => {
+    label.hidden = mode === "export";
+    label.querySelector("input").disabled = mode === "export";
+  });
+  const missingJar = mode === "shadow" && !data.shadow ? " 当前需要配置 engine-core.jar。"
+    : mode === "linked" && !data.matching ? " 当前需要配置 Java Boot JAR。" : "";
+  text("mode-hint", descriptions[mode] + missingJar);
+  get("run").disabled = started || !get("archive").value || data.jobs.some(job => job.state === "running")
+    || !!missingJar;
+}
+function metrics(container, fields, defaultMessage) {
+  if (!fields) {
+    const empty = document.createElement("p");
+    empty.className = "note outcome";
+    empty.textContent = defaultMessage;
+    container.replaceChildren(empty);
+    return;
+  }
+  const dl = document.createElement("dl");
+  for (const [key, value] of fields) {
+    const dt = document.createElement("dt"), dd = document.createElement("dd");
+    dt.textContent = key;
+    dd.textContent = value;
+    dl.append(dt, dd);
+  }
+  container.replaceChildren(dl);
+}
+function renderJob() {
+  const job = data.jobs.find(item => item.id === chosen);
+  const viewer = get("viewer"), report = get("report");
+  report.hidden = !job;
+  const market = job?.market, matching = job?.matching, shadow = job?.shadow;
+  const fields = shadow ? [["盘口消息", n.format(shadow.counts.book_updates)],
+    ["普通可见执行 E", n.format(shadow.counts.visible_e)], ["带价可见执行 C", n.format(shadow.counts.visible_c)],
+    ["竞价汇总 Q", n.format(shadow.counts.cross_q)]] : market && (job.mode === "export" ?
+    [["解析帧", n.format(market.frames)], ["成交记录", n.format(market.print_rows)],
+     ["CSV", gb(market.csv_bytes)], ["导出耗时", (market.wall_ns / 1e9).toFixed(2) + " 秒"]] :
+    [["处理消息", n.format(market.events)], ["竞价股数", n.format(market.auction_shares)],
+     ["连续成交股数", n.format(market.continuous_shares)], ["盘口更新", n.format(market.book_updates)]]);
+  metrics(get("market-result"), fields, job?.state === "running" ? "等待行情结果" : "选择文件后开始运行");
+  const shadowMetrics = shadow && [
+    ["验收状态", shadow.status], ["一致", n.format(shadow.counts.pass)],
+    ["差异", n.format(shadow.counts.mismatch)],
+    ["可见执行覆盖", n.format(shadow.coverage.compared) + " / " + n.format(shadow.coverage.total)]
+  ];
+  metrics(get("matching-result"), shadowMetrics || matching && [
+    ["验收状态", matching.status], ["通过场景", n.format(matching.scenarios)], ["同日志恢复", matching.recovery ? "通过" : "未通过"]
+  ], job?.mode === "shadow" ? "等待撮合核心的比较结果"
+    : job?.mode === "linked" ? "等待账本与恢复结果" : "选择验收模式查看撮合结果");
+  if (shadow?.first_difference) {
+    const first = document.createElement("p");
+    first.textContent = "首处差异在源文件第 " + n.format(shadow.first_difference.file_ordinal) + " 帧，详情见报告。";
+    get("matching-result").append(first);
+  }
+  if (matching?.fills?.length) {
+    const table = document.createElement("table");
+    const head = table.createTHead().insertRow();
+    ["首个场景成交", "价格（分）", "股数"].forEach(title => {
+      const th = document.createElement("th"); th.textContent = title; head.append(th);
+    });
+    const rows = table.createTBody();
+    for (const fill of matching.fills) {
+      const row = rows.insertRow();
+      [String(fill.tradeId), n.format(fill.price), n.format(fill.quantity)].forEach(value => row.insertCell().textContent = value);
+    }
+    get("matching-result").append(table);
+  }
+  if (job) {
+    text("run-meta", [job.date, job.symbol, job.start && job.start + "–" + job.end + " ET",
+                      job.elapsed != null && job.elapsed + " 秒"].filter(Boolean).join(" · "));
+    text("run-phase", job.phase);
+    get("run-phase").dataset.error = String(job.state === "error");
+  }
+  const paths = (job?.files ?? []).filter(path =>
+    job.state !== "running" || (job.market && path.startsWith("opening/")));
+  const target = paths.includes("opening/opening-replay.html") ? "/runs/" + job.id + "/opening/opening-replay.html" : "";
+  if (viewerUrl !== target) {
+    viewerUrl = target;
+    if (target) viewer.src = target;
+    else viewer.removeAttribute("src");
+  }
+  viewer.hidden = !target;
+  get("artifacts").replaceChildren(...paths.map(path => {
+    const a = document.createElement("a");
+    a.href = "/runs/" + job.id + "/" + path;
+    a.textContent = data.artifacts[path] ?? path;
+    a.target = "_blank";
+    a.rel = "noopener";
+    return a;
+  }));
+  updateMode();
+}
+async function refresh() {
+  if (polling) return;
+  polling = true;
+  try {
+    const response = await fetch("/api/state", {cache: "no-store"});
+    if (!response.ok) throw new Error("本地工作台暂时不可读");
+    data = await response.json();
+  if (initialMode) {
+    get("mode").value = data.shadow ? "shadow" : data.matching ? "linked" : "opening";
+    initialMode = false;
+  }
+    if (!chosen || !data.jobs.some(job => job.id === chosen)) chosen = data.jobs[0]?.id ?? "";
+    text("connection", data.matching ? "双引擎就绪" : "行情引擎就绪");
+    dropdown(get("archive"), data.archives.map(item => [item.id, item.name + " · " + item.date + " ET · " + gb(item.size)]),
+             get("archive").value, "目录中暂无可用 ITCH 压缩包");
+    text("input-location", "直接读取本地文件 · " + data.inputs.join(" · "));
+    dropdown(get("history"), data.jobs.map(job => [job.id, job.date + " · " + modeLabels[job.mode] + " · "
+               + (job.symbol || "全部标的") + " · " + stateLabels[job.state]]), chosen, "暂无运行记录");
+    renderJob();
+  } catch (error) {
+    text("connection", "本地服务离线");
+    feedback(error.message, true);
+  } finally {
+    polling = false;
+  }
+}
+get("history").addEventListener("change", event => { chosen = event.target.value; renderJob(); });
+get("refresh").addEventListener("click", refresh);
+get("archive").addEventListener("change", updateMode);
+get("mode").addEventListener("change", updateMode);
+get("run-form").addEventListener("submit", async event => {
+  event.preventDefault();
+  started = true;
+  updateMode();
+  feedback("正在启动…");
+  try {
+    const payload = Object.fromEntries(["archive","mode","symbol","start","end"].map(id => [id, get(id).value]));
+    const response = await fetch("/api/run", {method: "POST",
+      headers: {"Content-Type": "application/json", "X-Workbench-Token": data.token},
+      body: JSON.stringify(payload)});
+    const job = await response.json();
+    if (!response.ok) throw new Error(job.error || "启动失败");
+    chosen = job.id;
+    feedback("");
+    await refresh();
+  } catch (error) {
+    feedback(error.message, true);
+  } finally {
+    started = false;
+    updateMode();
+  }
+});
+refresh();
+setInterval(refresh, 1800);
+</script>
+</body>
+</html>

@@ -1,0 +1,557 @@
+import com.fredlin.trading.engine.CancelStatus;
+import com.fredlin.trading.engine.EngineLimits;
+import com.fredlin.trading.engine.MatchingEngine;
+import com.fredlin.trading.engine.ModifyStatus;
+import com.fredlin.trading.engine.NewOrder;
+import com.fredlin.trading.engine.OrderStatus;
+import com.fredlin.trading.engine.Side;
+import com.fredlin.trading.engine.Trade;
+
+import java.io.EOFException;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.time.LocalTime;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+
+/** Runs observable Nasdaq maker-selection probes against MatchingEngine. */
+public final class ItchShadow {
+    private static final String MAKER = "itch-maker";
+    private static final String TAKER = "shadow-taker";
+
+    private enum Priority { FEED, REFERENCE }
+    private enum Counter {
+        BOOK_UPDATES, VISIBLE_E, VISIBLE_C, NON_PRINTABLE_C, NON_DISPLAYED_P, CROSS_Q, OPENING_CROSS,
+        CLOSING_CROSS, BROKEN_B, CROSSED_BOOK, NON_TRADING_STATE, ENGINE_LIMIT, UNSUPPORTED_ORDERS,
+        COMPARED, PASS, MISMATCH, BOOKS_MATCHED, BOOKS_UNCOMPARABLE, BOOK_MISMATCH, REBUILDS,
+        PRIORITY_LEVEL_REPAIRS, PLACE_COMMANDS, CANCEL_COMMANDS, MODIFY_COMMANDS, IOC_COMMANDS
+    }
+
+    private static final class DataGap extends IOException {
+        DataGap(String message) { super(message); }
+    }
+
+    private record Config(Path archive, String selection, long start, long end, Path output,
+                          int symbolCount, String engineRevision, Priority priority) {
+        static Config parse(String[] args) {
+            if (args.length < 7 || args.length > 8) throw new IllegalArgumentException(
+                    "Usage: ItchShadow archive.gz ticker|symbols.csv end-et output-dir symbol-count "
+                            + "engine-revision feed|reference [start-et]");
+            long start = args.length == 8 ? LocalTime.parse(args[7]).toNanoOfDay() : 0;
+            long end = LocalTime.parse(args[2]).toNanoOfDay();
+            int count = Integer.parseInt(args[4]);
+            if (start >= end || count <= 0) throw new IllegalArgumentException("Invalid window or symbol count");
+            return new Config(Path.of(args[0]), args[1], start, end, Path.of(args[3]), count, args[5],
+                    Priority.valueOf(args[6].toUpperCase(Locale.ROOT)));
+        }
+    }
+
+    private static final class Resting {
+        final long ref, price, priority;
+        final Side side;
+        final boolean supported;
+        long remaining, engineId, engineTotal;
+
+        Resting(long ref, long price, long shares, long priority, Side side) {
+            this.ref = ref;
+            this.price = price;
+            this.remaining = shares;
+            this.priority = priority;
+            this.side = side;
+            this.supported = price <= EngineLimits.MAX_PRICE && shares <= EngineLimits.MAX_QUANTITY;
+        }
+
+        String reference() { return Long.toUnsignedString(ref); }
+    }
+
+    private static final class SideBook {
+        final TreeSet<Resting> all, unsupported;
+        final HashSet<Long> dirtyPrices = new HashSet<>();
+
+        SideBook(Side side) {
+            var price = Comparator.comparingLong((Resting order) -> order.price);
+            if (side == Side.BUY) price = price.reversed();
+            var order = price.thenComparing((a, b) -> Long.compareUnsigned(a.priority, b.priority));
+            all = new TreeSet<>(order);
+            unsupported = new TreeSet<>(order);
+        }
+    }
+
+    private final class Book {
+        final String symbol;
+        final Map<Long, Resting> open = new HashMap<>();
+        final SideBook bids = new SideBook(Side.BUY);
+        final SideBook asks = new SideBook(Side.SELL);
+        MatchingEngine engine;
+        char tradingState = '?';
+        boolean seen;
+
+        Book(String symbol) { this.symbol = symbol; }
+
+        SideBook side(Side side) { return side == Side.BUY ? bids : asks; }
+
+        boolean crossed() {
+            return !bids.all.isEmpty() && !asks.all.isEmpty() && bids.all.first().price >= asks.all.first().price;
+        }
+
+        void apply(ItchHistory.Feed feed, char type, boolean inWindow) throws DataGap {
+            var fields = feed.fields;
+            long ref = fields.getLong(11);
+            if (inWindow) {
+                increment(Counter.BOOK_UPDATES);
+                if (engine == null && !crossed()) rebuild();
+            }
+            switch (type) {
+                case 'A', 'F' -> insert(ref, displayedSide(feed.bytes[19]), uint(feed, 32), uint(feed, 20), inWindow);
+                case 'D' -> remove(find(ref));
+                case 'U' -> {
+                    long replacement = fields.getLong(19);
+                    if (replacement == ref) throw new DataGap("Replacement reused its previous order reference");
+                    var old = find(ref);
+                    remove(old);
+                    insert(replacement, old.side, uint(feed, 31), uint(feed, 27), inWindow);
+                }
+                case 'X', 'C', 'E' -> {
+                    var order = find(ref);
+                    long quantity = uint(feed, 19);
+                    if (quantity <= 0 || quantity > order.remaining) {
+                        throw new DataGap("Invalid reduction " + quantity + " for " + order.reference()
+                                + " with " + order.remaining + " remaining");
+                    }
+                    boolean evaluated = type == 'E' && inWindow && evaluate(order, quantity, fields.getLong(23));
+                    reduce(order, quantity, evaluated);
+                }
+                default -> throw new IllegalArgumentException("Not a displayed book update: " + type);
+            }
+        }
+
+        Resting find(long ref) throws DataGap {
+            var order = open.get(ref);
+            if (order == null) throw new DataGap("Missing displayed order " + Long.toUnsignedString(ref));
+            return order;
+        }
+
+        void insert(long ref, Side direction, long price, long quantity, boolean inWindow) throws DataGap {
+            if (price <= 0 || quantity <= 0 || open.containsKey(ref)) {
+                throw new DataGap("Invalid or duplicate displayed order " + Long.toUnsignedString(ref));
+            }
+            var order = new Resting(ref, price, quantity, config.priority == Priority.REFERENCE ? ref : frames, direction);
+            var levels = side(direction);
+            open.put(ref, order);
+            levels.all.add(order);
+            if (!order.supported) {
+                levels.unsupported.add(order);
+                if (inWindow) increment(Counter.UNSUPPORTED_ORDERS);
+            }
+            if (engine == null) return;
+            if (crossed()) {
+                engine = null;
+                return;
+            }
+            if (!order.supported) return;
+            var later = levels.all.higher(order);
+            if (later != null && later.price == order.price) levels.dirtyPrices.add(order.price);
+            place(order);
+        }
+
+        void forget(Resting order) {
+            open.remove(order.ref);
+            var levels = side(order.side);
+            levels.all.remove(order);
+            if (!order.supported) levels.unsupported.remove(order);
+        }
+
+        void remove(Resting order) {
+            if (engine != null && order.supported) cancel(order);
+            forget(order);
+        }
+
+        void cancel(Resting order) {
+            increment(Counter.CANCEL_COMMANDS);
+            if (engine.cancel(order.engineId, MAKER).status() != CancelStatus.CANCELLED) {
+                throw new IllegalStateException("Engine could not cancel " + order.reference());
+            }
+        }
+
+        void reduce(Resting order, long quantity, boolean evaluated) {
+            if (!evaluated && engine != null && order.supported) {
+                if (quantity == order.remaining) {
+                    remove(order);
+                    return;
+                }
+                order.engineTotal -= quantity;
+                increment(Counter.MODIFY_COMMANDS);
+                var result = engine.modify(order.engineId, MAKER, order.price, order.engineTotal);
+                if (result.status() != ModifyStatus.MODIFIED || !result.trades().isEmpty()
+                        || result.order().remainingQuantity() != order.remaining - quantity) {
+                    throw new IllegalStateException("Engine could not reduce " + order.reference());
+                }
+            }
+            order.remaining -= quantity;
+            if (order.remaining == 0) forget(order);
+        }
+
+        void place(Resting order) {
+            increment(Counter.PLACE_COMMANDS);
+            var result = engine.place(new NewOrder(MAKER, symbol, order.side, order.price, order.remaining,
+                    order.reference()));
+            if (result.order().status() != OrderStatus.NEW || !result.trades().isEmpty()
+                    || result.order().remainingQuantity() != order.remaining) {
+                throw new IllegalStateException("Engine could not insert " + order.reference());
+            }
+            order.engineId = result.order().orderId();
+            order.engineTotal = order.remaining;
+        }
+
+        void rebuild() {
+            if (engine != null || !open.isEmpty()) increment(Counter.REBUILDS);
+            engine = new MatchingEngine(symbol);
+            for (var side : List.of(bids, asks)) {
+                side.dirtyPrices.clear();
+                for (var order : side.all) if (order.supported) place(order);
+            }
+        }
+
+        void repairPriority(Side direction) {
+            var side = side(direction);
+            for (long price : side.dirtyPrices) {
+                var beginning = new Resting(0, price, 1, 0, direction);
+                var level = side.all.tailSet(beginning, true).stream().takeWhile(order -> order.price == price)
+                        .filter(order -> order.supported).toList();
+                // A stale dirty flag needs no repair when intervening removals restored queue order.
+                long previous = 0;
+                for (var order : level) {
+                    if (order.engineId < previous) {
+                        level.forEach(this::cancel);
+                        level.forEach(this::place);
+                        increment(Counter.PRIORITY_LEVEL_REPAIRS);
+                        break;
+                    }
+                    previous = order.engineId;
+                }
+            }
+            side.dirtyPrices.clear();
+        }
+
+        boolean evaluate(Resting expected, long quantity, long match) {
+            if (engine == null) {
+                increment(Counter.CROSSED_BOOK);
+                return false;
+            }
+            if (tradingState != '?' && tradingState != 'T') {
+                increment(Counter.NON_TRADING_STATE);
+                return false;
+            }
+            var levels = side(expected.side);
+            if (!expected.supported || (!levels.unsupported.isEmpty()
+                    && levels.all.comparator().compare(levels.unsupported.first(), expected) < 0)) {
+                increment(Counter.ENGINE_LIMIT);
+                return false;
+            }
+
+            repairPriority(expected.side);
+            var takerSide = expected.side.opposite();
+            // Deliberately hold out the observed maker price from the inferred IOC.
+            long limit = takerSide == Side.BUY ? EngineLimits.MAX_PRICE : 1;
+            increment(Counter.IOC_COMMANDS);
+            var result = engine.place(NewOrder.ioc(TAKER, symbol, takerSide, limit, quantity));
+            increment(Counter.COMPARED);
+            var trades = result.trades();
+            long remaining = engine.order(expected.engineId).map(order -> order.remainingQuantity()).orElse(-1L);
+            if (trades.size() == 1 && makerId(trades.getFirst()) == expected.engineId
+                    && trades.getFirst().price() == expected.price && trades.getFirst().quantity() == quantity
+                    && trades.getFirst().takerSide() == takerSide && remaining == expected.remaining - quantity) {
+                increment(Counter.PASS);
+            } else {
+                increment(Counter.MISMATCH);
+                if (firstDifference == null) {
+                    firstDifference = location("E", symbol);
+                    firstDifference.put("match_ref", Long.toUnsignedString(match));
+                    firstDifference.put("taker", Map.of("side", takerSide, "limit_x10000", limit, "shares", quantity));
+                    firstDifference.put("expected", Map.of("maker_ref", expected.reference(), "price_x10000", expected.price,
+                            "shares", quantity, "maker_remaining_before", expected.remaining,
+                            "maker_remaining_after", expected.remaining - quantity));
+                    firstDifference.put("actual_trade_count", trades.size());
+                    firstDifference.put("actual_first_trades", trades.stream().limit(8).map(this::describe).toList());
+                    firstDifference.put("actual_expected_maker_remaining", remaining);
+                }
+                // Seed the next probe from wire state after recording this difference.
+                engine = null;
+            }
+            return true;
+        }
+
+        Map<String, Object> describe(Trade trade) {
+            var ref = engine.order(makerId(trade)).map(order -> order.clientOrderId()).orElse("UNAVAILABLE");
+            return Map.of("maker_ref", ref, "price_x10000", trade.price(), "shares", trade.quantity(),
+                    "taker_side", trade.takerSide());
+        }
+
+        void compareBook() {
+            if (crossed()) {
+                increment(Counter.BOOKS_UNCOMPARABLE);
+                return;
+            }
+            if (engine == null) rebuild();
+            for (Side side : Side.values()) {
+                repairPriority(side);
+                var expected = side(side).all.stream().filter(order -> order.supported).toList();
+                var actual = engine.openOrders(side);
+                if (expected.size() != actual.size()) {
+                    bookDifference(side, "order_count", expected.size(), actual.size());
+                    return;
+                }
+                for (int index = 0; index < expected.size(); index++) {
+                    var left = expected.get(index);
+                    var right = actual.get(index);
+                    if (!left.reference().equals(right.clientOrderId()) || left.price != right.price()
+                            || left.remaining != right.remainingQuantity()) {
+                        bookDifference(side, "order_at_" + index,
+                                Map.of("ref", left.reference(), "price_x10000", left.price, "shares", left.remaining),
+                                Map.of("ref", right.clientOrderId(), "price_x10000", right.price(),
+                                        "shares", right.remainingQuantity()));
+                        return;
+                    }
+                }
+            }
+            increment(Counter.BOOKS_MATCHED);
+        }
+
+        void bookDifference(Side side, String field, Object expected, Object actual) {
+            increment(Counter.BOOK_MISMATCH);
+            if (firstDifference != null) return;
+            firstDifference = location("ENDING_BOOK", symbol);
+            firstDifference.put("side", side);
+            firstDifference.put("field", field);
+            firstDifference.put("expected", expected);
+            firstDifference.put("actual", actual);
+        }
+    }
+
+    private final Config config;
+    private final Book[] byLocate = new Book[65_536];
+    private final Map<String, Book> selected = new LinkedHashMap<>();
+    private record MatchRecord(long match, long order, char type) {}
+
+    private final HashSet<MatchRecord> matches = new HashSet<>();
+    private final long[] counts = new long[Counter.values().length];
+    private long frames, time = -1;
+    private String message = "", symbol = "";
+    private Map<String, Object> firstDifference, failure;
+
+    private ItchShadow(Config config) throws IOException {
+        this.config = config;
+        if (config.selection.matches("[A-Z0-9.]{1,8}")) {
+            if (config.symbolCount != 1) throw new IllegalArgumentException("A ticker requires symbol-count=1");
+            selected.put(config.selection, new Book(config.selection));
+        } else {
+            try (var cohort = Files.lines(Path.of(config.selection))) {
+                var lines = cohort.iterator();
+                if (!lines.hasNext() || !lines.next().startsWith("symbol,stock_locate,")) {
+                    throw new IllegalArgumentException("Expected an ItchHistory symbols.csv");
+                }
+                while (lines.hasNext() && selected.size() < config.symbolCount) {
+                    var row = lines.next().split(",", 3);
+                    if (row.length < 2 || selected.containsKey(row[0])) {
+                        throw new IllegalArgumentException("Invalid or duplicate symbol row");
+                    }
+                    int locate = Integer.parseInt(row[1]);
+                    if (locate < 0 || locate >= byLocate.length || byLocate[locate] != null) {
+                        throw new IllegalArgumentException("Invalid or duplicate stock locate " + locate);
+                    }
+                    var book = new Book(row[0]);
+                    byLocate[locate] = book;
+                    selected.put(row[0], book);
+                }
+            }
+            if (selected.size() != config.symbolCount) throw new IllegalArgumentException("Not enough cohort symbols");
+        }
+    }
+
+    public static void main(String[] args) throws IOException {
+        int exit = new ItchShadow(Config.parse(args)).run();
+        if (exit != 0) System.exit(exit);
+    }
+
+    private int run() throws IOException {
+        Files.createDirectory(config.output);
+        long start = System.nanoTime();
+        try {
+            scan();
+            for (var book : selected.values()) {
+                if (!book.seen) throw new DataGap("Missing stock directory for " + book.symbol);
+                book.compareBook();
+            }
+        } catch (EOFException error) {
+            recordFailure("DATA_GAP", "Archive ended before the exclusive boundary or within a frame");
+        } catch (IOException error) {
+            recordFailure("DATA_GAP", error.getMessage());
+        } catch (IllegalStateException error) {
+            recordFailure("MISMATCH", error.getMessage());
+        }
+        String status = failure != null ? (String) failure.get("status")
+                : firstDifference != null ? "MISMATCH"
+                : count(Counter.COMPARED) == 0 ? "INSUFFICIENT_OBSERVABILITY" : "PASS";
+        var report = new LinkedHashMap<String, Object>();
+        report.put("status", status);
+        report.put("path", "ITCH_5_0_TO_MATCHING_ENGINE_WITH_INFERRED_IOC");
+        report.put("archive", config.archive.toAbsolutePath().toString());
+        report.put("archive_bytes", Files.isRegularFile(config.archive) ? Files.size(config.archive) : null);
+        report.put("selection", config.selection);
+        report.put("symbols", selected.size());
+        report.put("start_et_inclusive", LocalTime.ofNanoOfDay(config.start).toString());
+        report.put("end_et_exclusive", LocalTime.ofNanoOfDay(config.end).toString());
+        report.put("timezone", "America/New_York");
+        report.put("engine_revision", config.engineRevision);
+        report.put("priority", config.priority);
+        report.put("frames_scanned", frames);
+        report.put("wall_ms_scan_and_matching", (System.nanoTime() - start) / 1_000_000);
+        var totals = new LinkedHashMap<String, Long>();
+        for (var counter : Counter.values()) totals.put(counter.name().toLowerCase(Locale.ROOT), count(counter));
+        report.put("counts", totals);
+        report.put("displayed_execution_coverage", Map.of("compared", count(Counter.COMPARED),
+                "total", count(Counter.VISIBLE_E) + count(Counter.VISIBLE_C)));
+        report.put("first_difference", firstDifference);
+        report.put("failure", failure);
+        Path path = config.output.resolve("report.json");
+        Files.writeString(path, json(report) + "\n");
+        System.out.println(status + " " + path);
+        return switch (status) {
+            case "PASS" -> 0;
+            case "MISMATCH" -> 1;
+            default -> 2;
+        };
+    }
+
+    private void scan() throws IOException {
+        try (var feed = new ItchHistory.Feed(config.archive)) {
+            while (true) {
+                char type = feed.next();
+                frames++;
+                message = String.valueOf(type);
+                int locate = feed.locate();
+                var book = byLocate[locate];
+                symbol = book == null ? "" : book.symbol;
+                if (feed.time() < time) throw new DataGap("Source timestamp moved backwards");
+                time = feed.time();
+                if (time >= config.end) return;
+                boolean inWindow = time >= config.start;
+                if (type == 'R') {
+                    var directory = selected.get(feed.symbol());
+                    if ((book != null && book != directory)
+                            || (directory != null && directory.seen && book != directory)) {
+                        throw new DataGap("Stock directory disagrees with the selected symbol or locate");
+                    }
+                    if (directory != null) {
+                        if (book == null && !config.selection.equals(directory.symbol)) {
+                            throw new DataGap("Cohort locate disagrees for " + directory.symbol);
+                        }
+                        directory.seen = true;
+                        byLocate[locate] = directory;
+                    }
+                    continue;
+                }
+                if (book == null) continue;
+                if (!book.seen) throw new DataGap("Selected stock event preceded its directory");
+                if (type == 'H') {
+                    book.tradingState = (char) feed.bytes[19];
+                } else {
+                    if (inWindow) accountTrade(feed, type);
+                    if (ItchHistory.isBookUpdate(type)) book.apply(feed, type, inWindow);
+                }
+            }
+        }
+    }
+
+    private void accountTrade(ItchHistory.Feed feed, char type) throws DataGap {
+        int offset = switch (type) {
+            case 'E', 'C' -> 23;
+            case 'P' -> 36;
+            case 'Q' -> 31;
+            default -> 0;
+        };
+        // One execution can generate separate visible updates, with a shared match reference.
+        if (offset != 0) {
+            long order = type == 'C' || type == 'E' ? feed.fields.getLong(11) : 0;
+            if (!matches.add(new MatchRecord(feed.fields.getLong(offset), order, type))) {
+                throw new DataGap("Duplicate execution record");
+            }
+        }
+        switch (type) {
+            case 'E' -> increment(Counter.VISIBLE_E);
+            case 'C' -> {
+                increment(Counter.VISIBLE_C);
+                if (feed.bytes[31] == 'N') increment(Counter.NON_PRINTABLE_C);
+            }
+            case 'P' -> increment(Counter.NON_DISPLAYED_P);
+            case 'Q' -> {
+                increment(Counter.CROSS_Q);
+                if (feed.bytes[39] == 'O') increment(Counter.OPENING_CROSS);
+                if (feed.bytes[39] == 'C') increment(Counter.CLOSING_CROSS);
+            }
+            case 'B' -> increment(Counter.BROKEN_B);
+            default -> { }
+        }
+    }
+
+    private void recordFailure(String status, String reason) {
+        failure = location(message, symbol);
+        failure.put("status", status);
+        failure.put("reason", reason);
+    }
+
+    private Map<String, Object> location(String message, String symbol) {
+        var result = new LinkedHashMap<String, Object>();
+        result.put("file_ordinal", frames);
+        result.put("time_ns_et", time);
+        result.put("message", message);
+        result.put("symbol", symbol);
+        return result;
+    }
+
+    private void increment(Counter count) { counts[count.ordinal()]++; }
+    private long count(Counter count) { return counts[count.ordinal()]; }
+
+    private static Side displayedSide(byte side) throws DataGap {
+        return switch (side) {
+            case 'B' -> Side.BUY;
+            case 'S' -> Side.SELL;
+            default -> throw new DataGap("Invalid displayed order side");
+        };
+    }
+
+    private static long makerId(Trade trade) {
+        return trade.takerSide() == Side.BUY ? trade.sellOrderId() : trade.buyOrderId();
+    }
+
+    private static long uint(ItchHistory.Feed feed, int offset) {
+        return Integer.toUnsignedLong(feed.fields.getInt(offset));
+    }
+
+    private static String json(Object value) {
+        return switch (value) {
+            case null -> "null";
+            case Number number -> number.toString();
+            case Map<?, ?> map -> map.entrySet().stream().map(e -> json(e.getKey()) + ":" + json(e.getValue()))
+                    .collect(Collectors.joining(",", "{", "}"));
+            case List<?> list -> list.stream().map(ItchShadow::json).collect(Collectors.joining(",", "[", "]"));
+            default -> {
+                var result = new StringBuilder("\"");
+                for (char c : value.toString().toCharArray()) {
+                    if (c == '"' || c == '\\') result.append('\\').append(c);
+                    else if (c < 32) result.append(String.format("\\u%04x", (int) c));
+                    else result.append(c);
+                }
+                yield result.append('"').toString();
+            }
+        };
+    }
+}

@@ -2,6 +2,14 @@
 
 Profile historical market load and turn observable live trades into repeatable matching checks. This repository runs its Nasdaq pipeline without any trading application dependency. The optional Java matching adapter connects to an engine supplied by the caller.
 
+## Send historical Nasdaq orders into MatchingEngine
+
+Use `ItchShadow` to feed visible Nasdaq orders into the Java matching core and compare its observed maker selections. See the [run instructions](docs/itch-shadow.md) and the [measured results](results/itch-shadow/README.md).
+
+## Local ITCH workbench
+
+Select an archive in your downloads, reconstruct the Nasdaq book and run the local Java trading acceptance from one browser tab. [Start the workbench](docs/itch-workbench.md).
+
 ## Nasdaq opening replay
 
 Reconstruct AAPL's visible Nasdaq book and opening auction from the historical ITCH file. The offline dashboard plots auction shares, continuous shares and book updates at one-second resolution. See the [run instructions and measured results](results/nasdaq-opening/README.md).

@@ -1,0 +1,46 @@
+{
+  "venue": "Nasdaq Stock Market",
+  "protocol": "TotalView-ITCH 5.0",
+  "timezone": "America/New_York",
+  "run_date_local": "2026-12-11",
+  "engine_revision": "2ae1ee0",
+  "lab_base_revision": "d093644",
+  "adapter_source_sha256": "7c1176ff77be54520c76f8f20899e40b6590560d973196c6bdfa0cf0be50876e",
+  "jdk": "Temurin 21.0.2",
+  "report_copy": "The archive and cohort path fields are reduced to file names.",
+  "inputs": [
+    {
+      "archive": "S121025-v50.txt.gz",
+      "source_url": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/S121025-v50.txt.gz",
+      "trading_date": "2025-12-10",
+      "compressed_bytes": 11557662295,
+      "sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741",
+      "symbol": "AAPL",
+      "window_et": [
+        "09:25:00",
+        "09:31:00"
+      ]
+    },
+    {
+      "archive": "07302019.NASDAQ_ITCH50.gz",
+      "source_url": "https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/07302019.NASDAQ_ITCH50.gz",
+      "trading_date": "2019-07-30",
+      "compressed_bytes": 268435456,
+      "selection": "byte range 0-268435455",
+      "sha256": "88f632e699cfc5971f5439a566ea67b3b76d117794b7167812569b44f51d8fba",
+      "symbols": 1000,
+      "cohort_sha256": "b2bdaa9ce20b00560952c82836ca1c5d41e32e6a37a9348dcf6a4dac15de6fbb",
+      "cohort_generation_args": [
+        "09:25:00",
+        "09:31:00",
+        "1000",
+        "1000"
+      ],
+      "window_et": [
+        "00:00:00",
+        "09:31:00"
+      ]
+    }
+  ],
+  "comparison_filter": "Eligible visible E executions only. Coverage denominator includes E and C records. P and Q are counted separately."
+}

@@ -1,0 +1,133 @@
+import gzip
+import json
+import os
+from pathlib import Path
+import subprocess
+import tempfile
+import unittest
+
+from test_replay import directory, number, record
+
+ROOT = Path(__file__).resolve().parents[1]
+START = (9 * 3600 + 30 * 60) * 1_000_000_000
+SECOND = 1_000_000_000
+
+
+def frame(kind, length, offset, fields, locate=1):
+    row = record(kind, length, locate, START + offset)
+    for position, width, value in fields:
+        number(row, position, width, value)
+    return row
+
+
+def add(ref, offset, price=10_025, shares=10, side="S", kind="A"):
+    return frame(kind, 36 if kind == "A" else 40, offset,
+                 [(11, 8, ref), (19, 1, ord(side)), (20, 4, shares), (32, 4, price)])
+
+
+def execute(ref, offset, shares, match, price=None):
+    fields = [(11, 8, ref), (19, 4, shares), (23, 8, match)]
+    if price is None:
+        return frame("E", 31, offset, fields)
+    return frame("C", 36, offset, fields + [(31, 1, ord("N")), (32, 4, price)])
+
+
+@unittest.skipUnless(os.environ.get("ENGINE_JAR"), "Set ENGINE_JAR to test ItchShadow")
+class ItchShadowTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        temp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(temp.cleanup)
+        cls.java = os.environ.get("JAVA", "java")
+        jar = Path(os.environ["ENGINE_JAR"]).resolve()
+        subprocess.run([os.environ.get("JAVAC", "javac"), "-cp", str(jar), "-d", temp.name,
+                        "src/ItchHistory.java", "src/ItchShadow.java"],
+                       cwd=ROOT, check=True, capture_output=True, text=True, encoding="utf-8")
+        cls.classpath = os.pathsep.join([temp.name, str(jar)])
+
+    def run_shadow(self, rows, mode="reference", expected_exit=0, bounded=True):
+        with tempfile.TemporaryDirectory() as name:
+            archive = Path(name) / "fixture.gz"
+            output = Path(name) / "output"
+            with gzip.open(archive, "wb") as target:
+                tape = [directory(1, "TEST", "C"), *rows]
+                if bounded:
+                    tape.append(frame("S", 12, SECOND, [(11, 1, ord("M"))], 0))
+                for row in tape:
+                    target.write(len(row).to_bytes(2, "big") + row)
+            command = [self.java, "-cp", self.classpath, "ItchShadow", str(archive), "TEST", "09:30:01",
+                       str(output), "1", "fixture-engine", mode, "09:30:00"]
+            result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=10)
+            self.assertEqual(result.returncode, expected_exit, result.stdout + result.stderr)
+            return json.loads((output / "report.json").read_text(encoding="utf-8"))
+
+    def test_real_maker_api_lifecycle_and_equal_price_queue(self):
+        rows = [
+            add(20, -4, shares=9), add(10, 0, shares=7, kind="F"),
+            execute(10, 1, 3, 100),
+            frame("X", 23, 2, [(11, 8, 10), (19, 4, 1)]),
+            execute(10, 3, 3, 101),
+            frame("U", 35, 4, [(11, 8, 20), (19, 8, 30), (27, 4, 8), (31, 4, 10_050)]),
+            execute(30, 5, 6, 102),
+            frame("D", 19, 6, [(11, 8, 30)]),
+            add(40, 7, price=10_000, shares=4, side="B"),
+            execute(40, 8, 3, 103),
+        ]
+        report = self.run_shadow(rows)
+        self.assertEqual(report["status"], "PASS")
+        counts = report["counts"]
+        self.assertEqual((counts["pass"], counts["ioc_commands"], counts["books_matched"]), (4, 4, 1))
+        self.assertEqual((counts["priority_level_repairs"], counts["modify_commands"], counts["cancel_commands"]), (1, 1, 4))
+        self.assertIsNone(report["first_difference"])
+
+        feed = self.run_shadow(rows, mode="feed", expected_exit=1)
+        self.assertEqual(feed["status"], "MISMATCH")
+        difference = feed["first_difference"]
+        self.assertEqual((difference["expected"]["maker_ref"], difference["actual_first_trades"][0]["maker_ref"]),
+                         ("10", "20"))
+
+    def test_price_is_held_out_of_the_ioc(self):
+        report = self.run_shadow([add(1, -2, price=10_000), add(2, -1, price=10_001), execute(2, 1, 3, 100)],
+                                 expected_exit=1)
+        first = report["first_difference"]
+        self.assertEqual(first["expected"]["price_x10000"], 10_001)
+        self.assertEqual(first["actual_first_trades"][0]["price_x10000"], 10_000)
+        self.assertGreater(first["taker"]["limit_x10000"], 10_001)
+
+    def test_cross_and_hidden_print_exclusions_and_shared_match_reference(self):
+        rows = [
+            add(1, -2), add(2, -1, side="B"),
+            execute(1, 0, 7, 100), execute(2, 0, 7, 100, price=10_020),
+            frame("Q", 40, 1, [(11, 8, 7), (27, 4, 10_020), (31, 8, 101), (39, 1, ord("O"))]),
+            frame("D", 19, 2, [(11, 8, 2)]),
+            execute(1, 3, 2, 102),
+            frame("P", 44, 4, [(20, 4, 5), (32, 4, 10_020), (36, 8, 103)]),
+            frame("B", 19, 5, [(11, 8, 103)]),
+        ]
+        report = self.run_shadow(rows)
+        counts = report["counts"]
+        self.assertEqual(report["displayed_execution_coverage"], {"compared": 1, "total": 3})
+        for key in ("pass", "crossed_book", "non_printable_c", "opening_cross", "non_displayed_p", "broken_b"):
+            self.assertEqual(counts[key], 1, key)
+
+    def test_engine_limits_and_zero_comparisons(self):
+        report = self.run_shadow([add(1, -2, shares=1_000_001), add(2, 0, price=11_000), execute(2, 1, 1, 100)],
+                                 expected_exit=2)
+        self.assertEqual(report["status"], "INSUFFICIENT_OBSERVABILITY")
+        self.assertEqual(report["counts"]["engine_limit"], 1)
+        self.assertEqual(report["counts"]["ioc_commands"], 0)
+
+    def test_data_gap_and_repeated_execution_cannot_pass(self):
+        rows = [add(1, -1), execute(1, 0, 1, 100)]
+        duplicate = self.run_shadow([*rows, execute(1, 1, 1, 100)], expected_exit=2)
+        self.assertEqual(duplicate["status"], "DATA_GAP")
+        self.assertEqual(duplicate["failure"]["reason"], "Duplicate execution record")
+        missing = self.run_shadow([*rows, execute(2, 1, 1, 101)], expected_exit=2)
+        self.assertIn("Missing displayed order 2", missing["failure"]["reason"])
+        truncated = self.run_shadow(rows, expected_exit=2, bounded=False)
+        self.assertEqual(truncated["status"], "DATA_GAP")
+        self.assertIn("exclusive boundary", truncated["failure"]["reason"])
+
+
+if __name__ == "__main__":
+    unittest.main()
