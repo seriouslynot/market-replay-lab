@@ -4,13 +4,13 @@
 
 For a displayed execution `E`, the worker submits an inferred IOC and compares the actual maker reference, price, shares, side and remaining quantity. `C` changes the visible quantity and remains outside the IOC comparison. Auction `Q`, undisplayed `P`, crossed books, non-trading states and engine limit exclusions have separate counters. A semantic data gap quarantines the affected symbol for the rest of the file. Counts of input messages still include its subsequent records. The status distinguishes a data gap from a maker mismatch.
 
-The decoder and matching workers run on the CPU. The bounded queue contains at most four 4,096-record blocks per worker, including one under assembly or processing. The reader waits when workers fall behind. A stock locate always routes to the same worker, so price-time state stays consistent. The runner limits accumulated terminal cache state by periodically rebuilding a core with its current displayed orders. The adaptive option gives larger books extra room before rebuilding. The optional weight file uses trade counts to distribute symbols across workers. All stock locates remain eligible for processing. Rebuilds and the associated order commands are included in reported elapsed time. This preserves the published engine's API and matching behavior.
+The decoder and matching workers run on the CPU. The bounded queue contains at most four 4,096-record blocks per worker, including one under assembly or processing. The reader waits when workers fall behind. A stock locate always routes to the same worker, so price-time state stays consistent. On reaching the terminal-order threshold, the runner clears terminal lookup records through the engine API. Live orders and price-time queues keep their state. The adaptive option gives larger books extra terminal-history room. The optional weight file uses trade counts to distribute symbols across workers. All stock locates remain eligible for processing. Reconstruction still handles a crossed source book returning to an uncrossed state.
 
 The wall time includes decompression, dispatch, core processing and the ending book check. The report records Java CPU time, sampled heap, reader backpressure and source-time peak updates. The process runs as fast as it can consume the archive. Source updates per second describe the market clock. Replay throughput describes wall-clock processing. This run covers the matching core. Ledger, journaling, HTTP and exchange queue delay require separate measurements.
 
 ## Reproduce
 
-Build the companion JAR with `./gradlew :engine-core:jar` on macOS or `.\gradlew.bat :engine-core:jar` on Windows. Use JDK 21. On macOS, the example assumes `rapidgzip` is already installed and available on PATH.
+Build the companion JAR from [engine revision `43f99ea`](https://github.com/seriouslynot/java-trading-system/commit/43f99ea44fd916f7f25cbece5afa67b209e0a291) with `./gradlew :engine-core:jar` on macOS or `.\gradlew.bat :engine-core:jar` on Windows. The day runner uses the `clearTerminalOrderHistory` API introduced in that revision. Use JDK 21. On macOS, the example assumes `rapidgzip` is already installed and available on PATH.
 
 ```sh
 ENGINE_JAR=../java-trading-system/engine-core/build/libs/engine-core.jar
@@ -22,7 +22,7 @@ java -Xms128m -Xmx512m -cp .build ItchDay "$ITCH_ARCHIVE" data/day-profile --sca
 /usr/bin/time -lp java -Ditch.shadow.adaptiveCache=true \
   -Ditch.shadow.weightFile=data/day-profile/day-symbols.csv \
   -Xms3g -Xmx8g -XX:+UseG1GC -cp ".build:$ENGINE_JAR" \
-  ItchShadowDay "$ITCH_ARCHIVE" data/full-day-itch 2ae1ee0 8 2000 rapidgzip 6
+  ItchShadowDay "$ITCH_ARCHIVE" data/full-day-itch 43f99ea 8 2000 rapidgzip 6
 ```
 
 On Windows, use the native Java decoder, PowerShell and the Windows classpath separator.
@@ -33,7 +33,7 @@ $Archive = Join-Path $HOME 'Downloads\S121025-v50.txt.gz'
 New-Item -ItemType Directory -Force .build, data | Out-Null
 javac -cp $EngineJar -d .build src/ItchHistory.java src/ItchTradeExport.java src/ItchTradeShards.java src/ItchShadow.java src/ItchShadowDay.java src/ItchReplayTiming.java
 if ($LASTEXITCODE -ne 0) { throw 'ItchShadowDay compile failed' }
-java -Xms3g -Xmx8g -XX:+UseG1GC -cp ".build;$EngineJar" ItchShadowDay $Archive data/full-day-itch 2ae1ee0 8 2000
+java -Xms3g -Xmx8g -XX:+UseG1GC -cp ".build;$EngineJar" ItchShadowDay $Archive data/full-day-itch 43f99ea 8 2000
 ```
 
 Use a fresh output directory. Set the revision argument to the actual engine build. Append an exclusive time after the decoder and thread count to preview the prefix. For a native preview, use `native 1 09:35:00` in those three argument positions. A preview can pass comparisons and will report that the complete file was not consumed.

@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /** Runs observable Nasdaq maker-selection probes against MatchingEngine. */
@@ -33,7 +34,7 @@ public final class ItchShadow {
         CLOSING_CROSS, BROKEN_B, CROSSED_BOOK, NON_TRADING_STATE, ENGINE_LIMIT, UNSUPPORTED_ORDERS,
         COMPARED, PASS, MISMATCH, BOOKS_MATCHED, BOOKS_UNCOMPARABLE, BOOK_MISMATCH, REBUILDS,
         PRIORITY_LEVEL_REPAIRS, PLACE_COMMANDS, CANCEL_COMMANDS, MODIFY_COMMANDS, IOC_COMMANDS,
-        TERMINAL_CACHE_RESEEDS, QUARANTINED_BOOKS, DATA_GAP_BOOKS, ENGINE_FAILURE_BOOKS, QUARANTINED_UPDATES
+        TERMINAL_CACHE_EVICTIONS, QUARANTINED_BOOKS, DATA_GAP_BOOKS, ENGINE_FAILURE_BOOKS, QUARANTINED_UPDATES
     }
 
     private static final class DataGap extends IOException {
@@ -115,8 +116,9 @@ public final class ItchShadow {
                 increment(Counter.BOOK_UPDATES);
                 if (engine == null && !crossed()) rebuild();
                 if (finishedLimit > 0 && engine != null && finished >= terminalBudget()) {
-                    increment(Counter.TERMINAL_CACHE_RESEEDS);
-                    rebuild();
+                    increment(Counter.TERMINAL_CACHE_EVICTIONS);
+                    evictTerminalHistory.accept(engine);
+                    finished = 0;
                 }
             }
             switch (type) {
@@ -377,6 +379,7 @@ public final class ItchShadow {
     private final Config config;
     private final int finishedLimit;
     private final boolean adaptiveCache;
+    private final Consumer<MatchingEngine> evictTerminalHistory;
     private final Book[] byLocate = new Book[65_536];
     private final Map<String, Book> selected = new LinkedHashMap<>();
     private record MatchRecord(long match, long order, char type) {}
@@ -436,6 +439,7 @@ public final class ItchShadow {
         this.config = config;
         this.finishedLimit = 0;
         this.adaptiveCache = false;
+        this.evictTerminalHistory = null;
         this.dayMatches = null;
         if (config.selection.matches("[A-Z0-9.]{1,8}")) {
             if (config.symbolCount != 1) throw new IllegalArgumentException("A ticker requires symbol-count=1");
@@ -464,10 +468,11 @@ public final class ItchShadow {
         }
     }
 
-    ItchShadow(int finishedLimit, boolean adaptiveCache) {
+    ItchShadow(int finishedLimit, boolean adaptiveCache, Consumer<MatchingEngine> evictTerminalHistory) {
         this.config = new Config(null, "", 0, Long.MAX_VALUE, null, 0, "", Priority.REFERENCE);
         this.finishedLimit = finishedLimit;
         this.adaptiveCache = adaptiveCache;
+        this.evictTerminalHistory = evictTerminalHistory;
         this.dayMatches = new MatchSet();
     }
 

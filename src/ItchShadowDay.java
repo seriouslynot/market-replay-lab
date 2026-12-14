@@ -1,3 +1,5 @@
+import com.fredlin.trading.engine.MatchingEngine;
+
 import java.io.BufferedInputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -73,7 +75,7 @@ public final class ItchShadowDay {
         long initialLiveOrders;
 
         Worker(int id, int terminalBudget, boolean adaptiveCache, ItchReplayTiming timing) {
-            shadow = new ItchShadow(terminalBudget, adaptiveCache);
+            shadow = new ItchShadow(terminalBudget, adaptiveCache, MatchingEngine::clearTerminalOrderHistory);
             this.timing = timing;
             this.completions = timing == null ? null : timing.workers[id];
             for (int index = 0; index < BATCHES_PER_WORKER; index++) free.add(new Batch());
@@ -370,8 +372,8 @@ public final class ItchShadowDay {
         report.put("symbols", symbols);
         report.put("matching_workers", config.workers);
         report.put("external_decoder_threads", config.decoder == null ? 0 : config.decoderThreads);
-        report.put("terminal_order_reseed_threshold", config.terminalBudget);
-        report.put("adaptive_terminal_reseeding", config.adaptiveCache ? 1 : 0);
+        report.put("terminal_order_evict_threshold", config.terminalBudget);
+        report.put("adaptive_terminal_eviction", config.adaptiveCache ? 1 : 0);
         report.put("partition_weight_file", config.weights == null ? null : config.weights.getFileName().toString());
         report.put("max_sampled_used_heap_bytes", sampledUsedHeap);
         report.put("configured_max_heap_bytes", Runtime.getRuntime().maxMemory());
