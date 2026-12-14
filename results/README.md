@@ -26,3 +26,5 @@ The [maker-validation report](itch-shadow/README.md) shows the same history prod
 On the [30-minute chart](itch-shadow-1x/README.md), the gap between scheduled and completed work is the queue of overdue updates. An arrival spike can be brief while the lag remains high for seconds afterward. The [close-up analysis](itch-shadow-1x/bottleneck-analysis.md) separates the initial processing shortfall from the full-GC interruption. The [cache comparison](itch-shadow-cache-eviction/README.md) shows the backlog draining sooner after avoiding terminal-history rebuilds. The same plots still expose a real closing capacity limit.
 
 The [older 1,000-stock profile](historical) and [500-stock synthetic load](nasdaq-500-m5-1x/README.md) use narrower workloads. [Coinbase](live) and the [IEX and Binance checks](local-validation/README.md) document separate sources and their coverage.
+
+The [ledger and journal design](https://github.com/seriouslynot/java-trading-system/blob/main/docs/itch-ledger-journal-plan.md) describes how to use ITCH arrivals with funded test accounts and verify durable acknowledgement and restart.
