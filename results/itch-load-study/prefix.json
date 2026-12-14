@@ -1,0 +1,17 @@
+{
+  "last_frame": 759514,
+  "end_et_exclusive": "04:05",
+  "workers": [
+    4,
+    8
+  ],
+  "symbols": 12114,
+  "records": [
+    490632,
+    475492
+  ],
+  "shared_symbols": 4544,
+  "shared_hash_mismatches": 0,
+  "short_only_funding_pairs": 7570,
+  "full_only_symbols": 0
+}

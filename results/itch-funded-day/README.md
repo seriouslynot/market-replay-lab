@@ -14,6 +14,8 @@ On December 10, 2025, the Nasdaq sample contained 846,781,990 frames and 833,317
 
 The source identifies visible orders. The adapter supplies test balances for maker and taker roles and infers IOC direction and quantity. Across the file, 39 displayed executions occurred in crossed states. Another 526,133 price-override executions reduced visible quantity. Those events, hidden prints and auctions sit outside the IOC settlement comparison. The adapter counted 8,143 order additions outside engine limits. It carried synthetic account totals across 245 book rebuilds. Funding entries include the balances carried into those new epochs. [Execution rules and commands](../../docs/itch-ledger-replay.md#full-session-with-sharded-journals)
 
+[What did the journals add?](../itch-load-study/README.md) Follow a quote through thousands of replacements, see which worker held up the reader and estimate how much state a standby would need to replay.
+
 ## Interpreting the clocks
 
 The JVM monotonic timer measured **57 min 18.26 s** for decoding, matching, ledger operations, journal writes, final forces and ending-book checks. That works out to **242,366 source updates/s** and **306,875 journal records/s**. The external macOS timer reported **2 h 16 min 50.68 s**. The last process sample was at 3,430.11 seconds. The evidence leaves the difference between the external and monotonic clocks unexplained. [Process log](full.log) · [Sample history](resources.csv)

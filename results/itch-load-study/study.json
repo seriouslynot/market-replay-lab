@@ -1,0 +1,12 @@
+{
+  "cfa": {
+    "start_ns": 34198118554942,
+    "end_ns": 50401064318774,
+    "price_changes": 23983,
+    "local_cancels": 23984,
+    "journal_bytes": 3639331
+  },
+  "failed_worker": 7,
+  "top10_rows": 116655669,
+  "top100_rows": 336887832
+}
