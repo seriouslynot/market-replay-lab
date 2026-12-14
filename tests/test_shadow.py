@@ -42,7 +42,8 @@ class ItchShadowTest(unittest.TestCase):
         jar = Path(os.environ["ENGINE_JAR"]).resolve()
         subprocess.run([os.environ.get("JAVAC", "javac"), "-cp", str(jar), "-d", temp.name,
                         "src/ItchHistory.java", "src/ItchShadow.java", "src/ItchTradeExport.java",
-                        "src/ItchTradeShards.java", "src/ItchShadowDay.java", "src/ItchReplayTiming.java"],
+                        "src/ItchTradeShards.java", "src/ItchShadowDay.java", "src/ItchReplayTiming.java",
+                        "src/ItchJournalAudit.java"],
                        cwd=ROOT, check=True, capture_output=True, text=True, encoding="utf-8")
         cls.classpath = os.pathsep.join([temp.name, str(jar)])
 
@@ -130,7 +131,7 @@ class ItchShadowTest(unittest.TestCase):
         self.assertIn("exclusive boundary", truncated["failure"]["reason"])
 
 
-    def run_day(self, rows, workers, expected_exit=0, end=True, optimized=False, paced=False):
+    def run_day(self, rows, workers, expected_exit=0, end=True, optimized=False, paced=False, funded=False):
         with tempfile.TemporaryDirectory() as name:
             archive = Path(name) / "day.gz"
             output = Path(name) / "output"
@@ -142,7 +143,7 @@ class ItchShadowTest(unittest.TestCase):
                     tape.append(frame("S", 12, SECOND, [(11, 1, ord("C"))], 0))
                 for row in tape:
                     target.write(len(row).to_bytes(2, "big") + row)
-            options = []
+            options = ["-Ditch.shadow.journalBatch=3"] if funded else []
             if optimized:
                 weights = Path(name) / "day-symbols.csv"
                 weights.write_text("stock_locate,symbol,issue_class,etp,test,trade_prints,published_shares\n"
@@ -156,7 +157,31 @@ class ItchShadowTest(unittest.TestCase):
                 command.extend(["native", "1", "09:30:01"])
             result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=10)
             self.assertEqual(result.returncode, expected_exit, result.stdout + result.stderr)
-            return json.loads((output / "report.json").read_text(encoding="utf-8"))
+            report = json.loads((output / "report.json").read_text(encoding="utf-8"))
+            if funded:
+                for index, worker in enumerate(report["workers"]):
+                    path = output / f"worker-{index}.journal"
+                    count = worker["journal"]["records"]
+                    self.assertEqual(worker["journal"]["forces"], (count + 2) // 3)
+                    audit = [self.java, "-cp", self.classpath, "ItchJournalAudit", str(path), str(count), "FIRST"]
+                    check = subprocess.run(audit, text=True, capture_output=True, timeout=10)
+                    self.assertEqual(check.returncode, 0, check.stderr)
+                    if count:
+                        data = path.read_bytes()
+                        path.write_bytes(data.replace(b"itch-maker", b"itch-makeX", 1))
+                        broken = subprocess.run(audit, text=True, capture_output=True, timeout=10)
+                        self.assertNotEqual(broken.returncode, 0)
+                        self.assertIn("CRC mismatch", broken.stderr)
+            return report
+
+    def test_funded_day_carries_settlement_across_crossed_book_and_forces_tail(self):
+        rows = [add(1, 0), execute(1, 1, 3, 101), add(2, 2, side="B"),
+                frame("D", 19, 3, [(11, 8, 2)]), execute(1, 4, 7, 102),
+                add(3, 5, locate=2), execute(3, 6, 2, 103, locate=2)]
+        report = self.run_day(rows, 2, funded=True)
+        self.assertEqual(report["counts"]["pass"], 3)
+        self.assertEqual(report["counts"]["books_matched"], 2)
+        self.assertEqual(sum(worker["journal"]["postings"] for worker in report["workers"]), 36)
 
     def test_paced_window_seeds_from_wire_and_excludes_warmup_from_metrics(self):
         report = self.run_day([add(1, -1), add(2, -1, locate=2), execute(1, 0, 2, 601),

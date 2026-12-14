@@ -1,3 +1,8 @@
+import com.fredlin.trading.core.TradingCore;
+import com.fredlin.trading.journal.Journal;
+import com.fredlin.trading.journal.JournalCodec;
+import com.fredlin.trading.ledger.AccountView;
+
 import com.fredlin.trading.engine.CancelStatus;
 import com.fredlin.trading.engine.EngineLimits;
 import com.fredlin.trading.engine.MatchingEngine;
@@ -10,10 +15,16 @@ import com.fredlin.trading.engine.Side;
 import com.fredlin.trading.engine.Trade;
 import com.fredlin.trading.journal.JournalRecord;
 
+import java.io.BufferedWriter;
 import java.io.EOFException;
+import java.io.UncheckedIOException;
 import java.io.IOException;
+import java.nio.channels.Channels;
+import java.nio.channels.FileChannel;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
 import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -101,11 +112,43 @@ public final class ItchShadow {
         final SideBook bids = new SideBook(Side.BUY);
         final SideBook asks = new SideBook(Side.SELL);
         MatchingEngine engine;
+        TradingCore core;
+        List<AccountView> carry;
+        int epoch;
         char tradingState = '?';
         boolean seen, quarantined, preparing;
         int finished;
 
         Book(String symbol) { this.symbol = symbol; }
+
+        boolean active() { return engine != null || core != null; }
+
+        void suspend() {
+            if (core != null) {
+                carry = core.accounts();
+                for (var side : Side.values()) {
+                    for (var order : core.openOrders(side)) {
+                        if (core.cancel(order.orderId(), order.clientId()).status() != CancelStatus.CANCELLED) {
+                            throw new IllegalStateException("Could not release suspended epoch order");
+                        }
+                    }
+                }
+                core = null;
+            }
+            engine = null;
+        }
+
+        List<OrderView> openOrders(Side side) {
+            return core == null ? engine.openOrders(side) : core.openOrders(side);
+        }
+
+        java.util.Optional<OrderView> lookup(long id) {
+            return core == null ? engine.order(id) : core.order(id);
+        }
+
+        PlaceResult admit(NewOrder command) {
+            return core == null ? engine.place(command) : core.place(command);
+        }
 
         SideBook side(Side side) { return side == Side.BUY ? bids : asks; }
 
@@ -118,10 +161,11 @@ public final class ItchShadow {
             long ref = fields.getLong(11);
             if (inWindow) {
                 increment(Counter.BOOK_UPDATES);
-                if (engine == null && !crossed()) rebuild();
-                if (finishedLimit > 0 && engine != null && finished >= terminalBudget()) {
+                if (!active() && !crossed()) rebuild();
+                if (finishedLimit > 0 && active() && finished >= terminalBudget()) {
                     increment(Counter.TERMINAL_CACHE_EVICTIONS);
-                    evictTerminalHistory.accept(engine);
+                    if (core == null) evictTerminalHistory.accept(engine);
+                    else core.clearTerminalOrderHistory();
                     finished = 0;
                 }
             }
@@ -177,10 +221,10 @@ public final class ItchShadow {
                 levels.unsupported.add(order);
                 if (inWindow) increment(Counter.UNSUPPORTED_ORDERS);
             }
-            if (engine == null) return;
+            if (!active()) return;
             if (crossed()) {
                 if (trace != null) throw new DataGap("Ledger replay window entered a crossed book");
-                engine = null;
+                suspend();
                 return;
             }
             if (!order.supported) return;
@@ -201,14 +245,14 @@ public final class ItchShadow {
         }
 
         void remove(Resting order) {
-            if (engine != null && order.supported) cancel(order);
+            if (active() && order.supported) cancel(order);
             forget(order);
         }
 
         void cancel(Resting order) {
             increment(Counter.CANCEL_COMMANDS);
             finished++;
-            var result = engine.cancel(order.engineId, MAKER);
+            var result = core == null ? engine.cancel(order.engineId, MAKER) : core.cancel(order.engineId, MAKER);
             if (trace != null) record(order.ref, new JournalRecord.Cancel(traceSequence(), order.engineId, MAKER, result.status()));
             if (result.status() != CancelStatus.CANCELLED) {
                 throw new IllegalStateException("Engine could not cancel " + order.reference());
@@ -216,14 +260,15 @@ public final class ItchShadow {
         }
 
         void reduce(Resting order, long quantity, boolean evaluated) {
-            if (!evaluated && engine != null && order.supported) {
+            if (!evaluated && active() && order.supported) {
                 if (quantity == order.remaining) {
                     remove(order);
                     return;
                 }
                 order.engineTotal -= quantity;
                 increment(Counter.MODIFY_COMMANDS);
-                var result = engine.modify(order.engineId, MAKER, order.price, order.engineTotal);
+                var result = core == null ? engine.modify(order.engineId, MAKER, order.price, order.engineTotal)
+                        : core.modify(order.engineId, MAKER, order.price, order.engineTotal);
                 if (trace != null) record(order.ref, new JournalRecord.Modify(traceSequence(), order.engineId,
                         MAKER, order.price, order.engineTotal, result.status(), result.trades()));
                 if (result.status() != ModifyStatus.MODIFIED || !result.trades().isEmpty()
@@ -238,7 +283,7 @@ public final class ItchShadow {
         void place(Resting order) {
             increment(Counter.PLACE_COMMANDS);
             var command = new NewOrder(MAKER, symbol, order.side, order.price, order.remaining, order.reference());
-            var result = engine.place(command);
+            var result = admit(command);
             if (trace != null) recordPlace(order.ref, command, result);
             if (result.order().status() != OrderStatus.NEW || !result.trades().isEmpty()
                     || result.order().remainingQuantity() != order.remaining) {
@@ -249,8 +294,20 @@ public final class ItchShadow {
         }
 
         void rebuild() {
-            if (engine != null || !open.isEmpty()) increment(Counter.REBUILDS);
-            engine = new MatchingEngine(symbol);
+            if (active() || !open.isEmpty()) increment(Counter.REBUILDS);
+            if (durableShard == null) {
+                engine = new MatchingEngine(symbol);
+            } else {
+                suspend();
+                core = new TradingCore(symbol, durableShard.writer(symbol, ++epoch), durableShard::countPosting);
+                if (carry == null) {
+                    core.deposit(MAKER, 100_000_000_000_000_000L, 1_000_000_000_000L);
+                    core.deposit(TAKER, 100_000_000_000_000_000L, 1_000_000_000_000L);
+                } else {
+                    for (var balance : carry) core.deposit(balance.accountId(), balance.cashTotal(), balance.positionTotal());
+                    carry = null;
+                }
+            }
             finished = 0;
             for (var side : List.of(bids, asks)) {
                 side.dirtyPrices.clear();
@@ -295,7 +352,7 @@ public final class ItchShadow {
         }
 
         boolean evaluate(Resting expected, long quantity, long match) {
-            if (engine == null) {
+            if (!active()) {
                 increment(Counter.CROSSED_BOOK);
                 return false;
             }
@@ -317,12 +374,12 @@ public final class ItchShadow {
             long limit = takerSide == Side.BUY ? EngineLimits.MAX_PRICE : 1;
             increment(Counter.IOC_COMMANDS);
             var command = NewOrder.ioc(TAKER, symbol, takerSide, limit, quantity);
-            var result = engine.place(command);
+            var result = admit(command);
             if (trace != null) recordPlace(expected.ref, command, result);
             increment(Counter.COMPARED);
             finished++;
             var trades = result.trades();
-            long remaining = engine.order(expected.engineId).map(order -> order.remainingQuantity()).orElse(-1L);
+            long remaining = lookup(expected.engineId).map(order -> order.remainingQuantity()).orElse(-1L);
             if (trades.size() == 1 && makerId(trades.getFirst()) == expected.engineId
                     && trades.getFirst().price() == expected.price && trades.getFirst().quantity() == quantity
                     && trades.getFirst().takerSide() == takerSide && remaining == expected.remaining - quantity) {
@@ -342,13 +399,13 @@ public final class ItchShadow {
                     firstDifference.put("actual_expected_maker_remaining", remaining);
                 }
                 // Seed the next probe from wire state after recording this difference.
-                engine = null;
+                suspend();
             }
             return true;
         }
 
         Map<String, Object> describe(Trade trade) {
-            var ref = engine.order(makerId(trade)).map(order -> order.clientOrderId()).orElse("UNAVAILABLE");
+            var ref = lookup(makerId(trade)).map(order -> order.clientOrderId()).orElse("UNAVAILABLE");
             return Map.of("maker_ref", ref, "price_x10000", trade.price(), "shares", trade.quantity(),
                     "taker_side", trade.takerSide());
         }
@@ -358,11 +415,11 @@ public final class ItchShadow {
                 increment(Counter.BOOKS_UNCOMPARABLE);
                 return;
             }
-            if (engine == null) rebuild();
+            if (!active()) rebuild();
             for (Side side : Side.values()) {
                 repairPriority(side);
                 var expected = side(side).all.stream().filter(order -> order.supported).toList();
-                var actual = engine.openOrders(side);
+                var actual = openOrders(side);
                 if (expected.size() != actual.size()) {
                     bookDifference(side, "order_count", expected.size(), actual.size());
                     return;
@@ -380,6 +437,21 @@ public final class ItchShadow {
                     }
                 }
             }
+            if (core != null) {
+                long cash = 0;
+                long shares = 0;
+                for (var bid : core.openOrders(Side.BUY)) cash = Math.addExact(cash,
+                        Math.multiplyExact(bid.price(), bid.remainingQuantity()));
+                for (var ask : core.openOrders(Side.SELL)) shares = Math.addExact(shares, ask.remainingQuantity());
+                var maker = core.account(MAKER).orElseThrow();
+                var taker = core.account(TAKER).orElseThrow();
+                if (maker.cashFrozen() != cash || maker.positionFrozen() != shares
+                        || taker.cashFrozen() != 0 || taker.positionFrozen() != 0) {
+                    bookDifference(Side.BUY, "ledger_reservations", List.of(cash, shares),
+                            List.of(maker.cashFrozen(), maker.positionFrozen(), taker.cashFrozen(), taker.positionFrozen()));
+                    return;
+                }
+            }
             increment(Counter.BOOKS_MATCHED);
         }
 
@@ -395,12 +467,63 @@ public final class ItchShadow {
     }
 
     private final Config config;
+    private DurableShard durableShard;
     private final int finishedLimit;
     private final boolean adaptiveCache;
     private final Consumer<MatchingEngine> evictTerminalHistory;
     private final Book[] byLocate = new Book[65_536];
     private final Map<String, Book> selected = new LinkedHashMap<>();
     private record MatchRecord(long match, long order, char type) {}
+
+    /** One ordered file per worker, with a symbol and epoch envelope around each core record. */
+    private static final class DurableShard implements AutoCloseable {
+        final FileChannel file;
+        final BufferedWriter writer;
+        final int capacity;
+        final StringBuilder pending = new StringBuilder(1024 * 1024);
+        int count;
+        long ordinal, records, forces, forceNs, postings;
+
+        DurableShard(Path path, int capacity) throws IOException {
+            this.capacity = capacity;
+            file = FileChannel.open(path, StandardOpenOption.CREATE_NEW, StandardOpenOption.WRITE);
+            writer = new BufferedWriter(Channels.newWriter(file, StandardCharsets.UTF_8), 1024 * 1024);
+        }
+
+        Journal writer(String symbol, int epoch) {
+            String prefix = symbol + "\t" + epoch + "\t";
+            return new Journal() {
+                @Override public void append(JournalRecord record) {
+                    pending.append(prefix).append(ordinal).append('\t').append(JournalCodec.encode(record)).append('\n');
+                    records++;
+                    if (++count == capacity) {
+                        try { commit(); }
+                        catch (IOException error) { throw new UncheckedIOException(error); }
+                    }
+                }
+
+                @Override public List<JournalRecord> readAll() {
+                    throw new UnsupportedOperationException("Extract one symbol epoch to recover its core journal");
+                }
+            };
+        }
+
+        void countPosting(com.fredlin.trading.ledger.Posting posting) { postings++; }
+
+        void commit() throws IOException {
+            if (count == 0) return;
+            writer.write(pending.toString());
+            writer.flush();
+            long start = System.nanoTime();
+            file.force(false);
+            forceNs += System.nanoTime() - start;
+            forces++;
+            pending.setLength(0);
+            count = 0;
+        }
+
+        @Override public void close() throws IOException { writer.close(); }
+    }
 
     /** Keeps exact execution keys without retaining one Java object per source record. */
     private static final class MatchSet {
@@ -554,7 +677,25 @@ public final class ItchShadow {
         this.dayMatches = new MatchSet();
     }
 
+    void attachJournal(Path path, int batch) throws IOException {
+        durableShard = new DurableShard(path, batch);
+    }
+
+    void closeJournal() throws IOException {
+        if (durableShard != null) durableShard.close();
+    }
+
+    void commitJournal() throws IOException {
+        if (durableShard != null) durableShard.commit();
+    }
+
+    Map<String, Long> journalMetrics() {
+        return durableShard == null ? Map.of() : Map.of("records", durableShard.records,
+                "forces", durableShard.forces, "force_ns", durableShard.forceNs, "postings", durableShard.postings);
+    }
+
     void acceptDayFrame(ItchHistory.Feed feed, long ordinal, boolean inWindow) throws IOException {
+        if (durableShard != null) durableShard.ordinal = ordinal;
         int locate = feed.locate();
         var book = byLocate[locate];
         char type = (char) feed.bytes[0];
@@ -582,7 +723,7 @@ public final class ItchShadow {
             }
         } catch (DataGap | IllegalStateException error) {
             book.quarantined = true;
-            book.engine = null;
+            book.suspend();
             increment(Counter.QUARANTINED_BOOKS);
             increment(error instanceof DataGap ? Counter.DATA_GAP_BOOKS : Counter.ENGINE_FAILURE_BOOKS);
             if (failure == null) {

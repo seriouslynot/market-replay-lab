@@ -58,3 +58,23 @@ Choose fresh directories for plans and independent runs. For a process-crash exe
 `manifest.json` records the raw archive digest, declared trade date, units, window, plan digest and coverage. The local plan and journal files are the intermediate inputs for repeat testing. Each run's `report.json` contains the recovered prefix length, applied records, new journal bytes, account balances, checked book and posting digests, and stage timings. The timed loop excludes the archive scan, initial book recovery and final reconciliation. Each policy runs the same ordered command suffix at full speed. Commit-batch P99 measures the batch from first command to completed flush. It covers a different interval than a paced request's arrival-to-acknowledgement delay.
 
 [Measured AAPL funded replay](../results/itch-ledger-aapl/README.md)
+
+## Full session with sharded journals
+
+The optional funded mode of `ItchShadowDay` runs every stock directory entry on its owning worker. Each symbol has two synthetic accounts. Each starts with 10^17 cash units (USD × 10,000) and 10^12 shares. A crossed book suspends local matching. The driver cancels the simulated outstanding orders, carries both account totals into the next epoch and seeds the supported public book once uncrossed. Those administrative commands count toward journal size and work. An `E` probe compares the inferred IOC with the visible maker. A `C` reduces visible size. Auctions and hidden prints have separate source counts. The ledger settles only the simulated matches.
+
+Use the [full-day setup](itch-shadow-day.md) to generate the weights and set `ENGINE_JAR` and `ITCH_ARCHIVE`. Build the companion engine with the terminal eviction methods on both `TradingCore` and `MatchingEngine`. With the two repositories side by side, run from the lab on macOS.
+
+```sh
+ENGINE_REVISION=$(git -C ../java-trading-system rev-parse --short HEAD)
+javac -encoding UTF-8 -cp "$ENGINE_JAR" -d .build src/ItchHistory.java src/ItchTradeExport.java \
+  src/ItchTradeShards.java src/ItchShadow.java src/ItchShadowDay.java src/ItchReplayTiming.java src/ItchJournalAudit.java
+java -Xms3g -Xmx9g -XX:+UseG1GC -Xlog:gc:file=data/funded-gc.log \
+  -Ditch.shadow.journalBatch=8192 -Ditch.shadow.weightFile=data/day-profile/day-symbols.csv \
+  -cp ".build:$ENGINE_JAR" ItchShadowDay "$ITCH_ARCHIVE" data/funded-day "$ENGINE_REVISION" 8 256 rapidgzip 6
+python3 src/audit_funded_day.py data/funded-day ".build:$ENGINE_JAR" --symbol AAPL
+```
+
+The batch limit is per worker across symbols. Each UTF-8 row contains the symbol, epoch, source file ordinal and a `JournalCodec` record separated by tabs. The inner CRC covers the core record. The envelope supplies routing metadata. Workers force full groups and the final nonempty group before reporting success. The output is a bulk replay benchmark with no client acknowledgement path. It can consume tens of gigabytes. Use a fresh directory for each run.
+
+The audit checks CRCs, source ordinal order, per-symbol epoch and sequence continuity, funding carry, and observed counts against the completed run. It re-executes one selected symbol in a fresh core, compares each generated journal entry and checks balances after fills. Its time is separate from replay. The earlier single-symbol `FileJournal` experiment covers process restart. Recovery of an interrupted multi-symbol run from the worker files remains separate work.

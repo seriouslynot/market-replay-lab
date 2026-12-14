@@ -74,8 +74,10 @@ public final class ItchShadowDay {
         long backpressureNs;
         long initialLiveOrders;
 
-        Worker(int id, int terminalBudget, boolean adaptiveCache, ItchReplayTiming timing) {
+        Worker(int id, int terminalBudget, boolean adaptiveCache, ItchReplayTiming timing,
+               Path journalPath, int journalBatch) throws IOException {
             shadow = new ItchShadow(terminalBudget, adaptiveCache, MatchingEngine::clearTerminalOrderHistory);
+            if (journalPath != null) shadow.attachJournal(journalPath, journalBatch);
             this.timing = timing;
             this.completions = timing == null ? null : timing.workers[id];
             for (int index = 0; index < BATCHES_PER_WORKER; index++) free.add(new Batch());
@@ -106,8 +108,15 @@ public final class ItchShadowDay {
                     free.add(batch);
                 }
                 shadow.finishDayBooks();
+                shadow.commitJournal();
             } catch (Throwable failure) {
                 error = failure;
+            } finally {
+                try { shadow.closeJournal(); }
+                catch (IOException closeError) {
+                    if (error == null) error = closeError;
+                    else error.addSuppressed(closeError);
+                }
             }
         }
 
@@ -150,6 +159,7 @@ public final class ItchShadowDay {
     }
 
     private final Config config;
+    private final int journalBatch = Integer.getInteger("itch.shadow.journalBatch", 0);
     private final ItchReplayTiming timing;
     private final List<Worker> workers = new ArrayList<>();
     private final long[] seconds = new long[86_400];
@@ -166,6 +176,9 @@ public final class ItchShadowDay {
         if (start != null && config.until == null) {
             throw new IllegalArgumentException("A paced start requires an exclusive end time");
         }
+        if (journalBatch < 0 || (journalBatch > 0 && start != null)) {
+            throw new IllegalArgumentException("Funded journals require nonnegative batches and a full-speed replay");
+        }
         timing = start == null ? null : new ItchReplayTiming(LocalTime.parse(start).toNanoOfDay(),
                 config.until, config.workers);
     }
@@ -180,7 +193,8 @@ public final class ItchShadowDay {
         Files.createDirectory(config.output);
         assignWorkers();
         for (int id = 0; id < config.workers; id++) {
-            workers.add(new Worker(id, config.terminalBudget, config.adaptiveCache, timing));
+            Path journal = journalBatch == 0 ? null : config.output.resolve("worker-" + id + ".journal");
+            workers.add(new Worker(id, config.terminalBudget, config.adaptiveCache, timing, journal, journalBatch));
         }
         long start = System.nanoTime();
         var process = (com.sun.management.OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
@@ -342,7 +356,7 @@ public final class ItchShadowDay {
                 symbols += worker.shadow.symbolCount();
                 shards.add(Map.of("worker", worker.thread.getName(), "symbols", worker.shadow.symbolCount(),
                         "book_updates", counts.get("book_updates"), "max_queued_batches", worker.maxQueued,
-                        "reader_backpressure_ns", worker.backpressureNs));
+                        "reader_backpressure_ns", worker.backpressureNs, "journal", worker.shadow.journalMetrics()));
             }
         }
         long compared = totals.getOrDefault("compared", 0L);
@@ -356,7 +370,9 @@ public final class ItchShadowDay {
         var report = new LinkedHashMap<String, Object>();
         report.put("status", status);
         report.put("full_file_verified", complete && failure == null ? 1 : 0);
-        report.put("path", "ALL_ITCH_5_0_DATA_TO_MATCHING_ENGINE_WITH_INFERRED_IOC");
+        report.put("path", journalBatch == 0 ? "ALL_ITCH_5_0_DATA_TO_MATCHING_ENGINE_WITH_INFERRED_IOC"
+                : "ALL_ITCH_5_0_DATA_TO_FUNDED_TRADING_CORE_WITH_SHARDED_DURABLE_JOURNALS");
+        if (journalBatch > 0) report.put("journal_force_batch_records", journalBatch);
         report.put("archive", config.archive.getFileName().toString());
         report.put("archive_bytes", Files.size(config.archive));
         report.put("engine_revision", config.revision);
