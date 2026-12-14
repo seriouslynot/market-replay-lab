@@ -17,6 +17,8 @@ The 15:50 wave returned to fewer than 100 pending updates by the end of 15:50:06
 
 ## What to optimize
 
+[Closing-burst bottleneck analysis](bottleneck-analysis.md) separates the initial capacity shortfall, the full-GC interruption, and the extra work from terminal-cache reloads.
+
 The JVM reached its 8 GiB heap limit around the close and logged an evacuation failure, followed by a 10.968-second full GC pause. Separately, the adapter rebuilt an engine to clear retained terminal orders 16,175 times during the window. The reader spent 100.27 seconds waiting for a worker buffer. These observations make memory churn and hot-shard work concrete candidates for reduction. The measurements do not assign the full 28.98 seconds of maximum lag to either cause.
 
 The first change to test is bounded retention of terminal orders for replay so the adapter can release completed orders without reinstalling live ones. Compare the same peak on the same JVM and hardware and track GC pauses, maximum backlog and delay to catch up, with the same order-by-order comparison. Use per-symbol processing time to revise shard weights if queue delays remain large.
