@@ -21,6 +21,7 @@ The [maker-validation report](itch-shadow/README.md) shows the same history prod
 | [Offline Java matching](itch-shadow-full-eviction/README.md) | Decode and replay into the matching core without pacing, before and after terminal-cache eviction | Full-archive processing cost and CPU, memory and GC observations |
 | [Original-speed Java matching](itch-shadow-1x/README.md) | Schedule by source timestamps and replay into the matching core | Pending updates and latency during the burst |
 | [Terminal cache change](itch-shadow-cache-eviction/README.md) | Same 30-minute 1× scenario with one cache policy change | The effect of removing cache-triggered order-book reloads |
+| [Full funded session](itch-funded-day/README.md) | All stock locates through the ledger and eight worker journals | Bulk throughput, durable writes and independent journal read-back |
 | [Funded AAPL replay](itch-ledger-aapl/README.md) | ITCH-derived orders through the Java ledger and durable journal | Same-input journal cost and recovery at the commit boundary |
 | [Application and HTTP](local-validation/README.md) | Generated client requests through the normal application path | Admission, journal, acknowledgements and recovery |
 

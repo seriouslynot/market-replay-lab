@@ -7,6 +7,7 @@ Replay recorded market data and check a trading engine against it. This reposito
 1. **Observe the market.** Open the [AAPL opening replay](results/nasdaq-opening/README.md) to see how the opening auction, continuous prints and order-book updates differ. The [local workbench](docs/itch-workbench.md) runs it from an archive on disk.
 2. **Verify matching.** [Follow a Nasdaq execution into the Java core](docs/itch-shadow.md). The replay feeds visible orders and changes into the engine, then submits an immediate-or-cancel order to check which resting order trades. Direction and size are inferred from the ITCH execution. Maker reference, price and remaining shares are checked against the observed book.
 3. **Settle and recover.** The [funded AAPL replay](results/itch-ledger-aapl/README.md) uses the Java ledger and durable journal. Follow its same-input comparison of force-each-command and group commit, then inspect the crash recovery.
+   The [full funded session](results/itch-funded-day/README.md) extends this to all 12,114 symbols and checks the journal files after replay.
 4. **Stress the matcher.** The [30-minute original-speed replay](results/itch-shadow-1x/README.md) includes both the 15:50 trade-count peak and the 16:00:02 book-update peak. The [terminal-history experiment](results/itch-shadow-cache-eviction/README.md) changes one policy and compares the same window before and after.
 
 ## Read the results
