@@ -1,0 +1,43 @@
+{
+  "benchmark": "ItchShadowDay 1x",
+  "window_seconds_independently_checked": 1800,
+  "archive_sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741",
+  "partition_weights_sha256": "97b352b243e2a0d0db8778a827099b122f0d688aebba28db230d253922209a9d",
+  "market_peaks": [
+    {
+      "scheduled": 576451,
+      "completed": 238309,
+      "end_backlog": 355973,
+      "peak_at_ms_boundaries": 415823,
+      "p99_upper_ns": 2684354559,
+      "time_et": "15:50:00",
+      "next_zero_end_backlog_et": "16:01:31",
+      "production_trade_prints": 48242
+    },
+    {
+      "scheduled": 1752467,
+      "completed": 142950,
+      "end_backlog": 5124191,
+      "peak_at_ms_boundaries": 5124191,
+      "p99_upper_ns": 30064771071,
+      "time_et": "16:00:02",
+      "next_zero_end_backlog_et": "16:01:31",
+      "production_trade_prints": 309
+    }
+  ],
+  "highest_backlog_clock_second_et": "16:00:03",
+  "highest_backlog_second": {
+    "scheduled": 212225,
+    "completed": 103172,
+    "end_backlog": 5233244,
+    "peak_at_ms_boundaries": 5256124,
+    "p99_upper_ns": 30064771071
+  },
+  "reader_buffer_wait_s": 100.266083972,
+  "gc_pause_sample": {
+    "clock": "JVM uptime, rounded to the start of the measured window",
+    "observations": 263,
+    "total_ms": 78778.35699999997,
+    "longest_ms": 10967.833
+  }
+}

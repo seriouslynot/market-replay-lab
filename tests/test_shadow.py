@@ -42,7 +42,7 @@ class ItchShadowTest(unittest.TestCase):
         jar = Path(os.environ["ENGINE_JAR"]).resolve()
         subprocess.run([os.environ.get("JAVAC", "javac"), "-cp", str(jar), "-d", temp.name,
                         "src/ItchHistory.java", "src/ItchShadow.java", "src/ItchTradeExport.java",
-                        "src/ItchTradeShards.java", "src/ItchShadowDay.java"],
+                        "src/ItchTradeShards.java", "src/ItchShadowDay.java", "src/ItchReplayTiming.java"],
                        cwd=ROOT, check=True, capture_output=True, text=True, encoding="utf-8")
         cls.classpath = os.pathsep.join([temp.name, str(jar)])
 
@@ -130,7 +130,7 @@ class ItchShadowTest(unittest.TestCase):
         self.assertIn("exclusive boundary", truncated["failure"]["reason"])
 
 
-    def run_day(self, rows, workers, expected_exit=0, end=True, optimized=False):
+    def run_day(self, rows, workers, expected_exit=0, end=True, optimized=False, paced=False):
         with tempfile.TemporaryDirectory() as name:
             archive = Path(name) / "day.gz"
             output = Path(name) / "output"
@@ -151,9 +151,26 @@ class ItchShadowTest(unittest.TestCase):
                 options = ["-Ditch.shadow.adaptiveCache=true", "-Ditch.shadow.weightFile=" + str(weights)]
             command = [self.java, *options, "-cp", self.classpath, "ItchShadowDay", str(archive), str(output),
                        "fixture-engine", str(workers), "3"]
+            if paced:
+                command.insert(1, "-Ditch.shadow.startEt=09:30:00")
+                command.extend(["native", "1", "09:30:01"])
             result = subprocess.run(command, capture_output=True, text=True, encoding="utf-8", timeout=10)
             self.assertEqual(result.returncode, expected_exit, result.stdout + result.stderr)
             return json.loads((output / "report.json").read_text(encoding="utf-8"))
+
+    def test_paced_window_seeds_from_wire_and_excludes_warmup_from_metrics(self):
+        report = self.run_day([add(1, -1), add(2, -1, locate=2), execute(1, 0, 2, 601),
+                               execute(2, 500_000_000, 4, 602, locate=2)], 3, paced=True)
+        self.assertEqual(report["warmup_book_updates"], 2)
+        self.assertEqual(report["source_book_updates"], 2)
+        self.assertEqual(report["counts"]["pass"], 2)
+        self.assertEqual(report["counts"]["place_commands"], 0)
+        timing = report["market_1x"]
+        self.assertEqual(timing["initial_visible_orders"], 2)
+        self.assertEqual(timing["scheduled_book_updates"], 2)
+        self.assertEqual(timing["completed_book_updates"], 2)
+        self.assertEqual(timing["backlog_at_window_end"], 0)
+        self.assertEqual(timing["drain_after_window_ns"], 0)
 
     def test_all_symbols_run_agrees_across_workers_and_batch_boundaries(self):
         rows = [add(2, 0, locate=2)]

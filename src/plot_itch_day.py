@@ -1,4 +1,4 @@
-"""Plot the full Nasdaq ITCH day, its busiest print window and replay lag."""
+"""Plot the Nasdaq session with one hour on either side and its busiest print window."""
 
 import argparse
 import csv
@@ -46,7 +46,11 @@ def render(day_file, timed_file, report_file, date, output):
     fig.text(.10, .938, "Nasdaq TotalView-ITCH", fontsize=24, weight="bold")
     fig.text(.10, .894, f"{date}  ·  {report['traded_non_test_locates']:,} production symbols with trades"
              "  ·  1-second exchange-time buckets", fontsize=11, color="#47617d")
-    fig.text(.10, .848, "COMPLETE ARCHIVE", fontsize=10, weight="bold", color="#47617d")
+    regular_start = report["start_market_hours_ns_et"] // 1_000_000_000
+    regular_end = report["end_market_hours_ns_et"] // 1_000_000_000
+    left = (regular_start - 3600, regular_end + 3600)
+    fig.text(.10, .848, f"SESSION WITH ±1 HOUR  ·  {clock(left[0])}–{clock(left[1])} ET",
+             fontsize=10, weight="bold", color="#47617d")
     fig.text(.585, .848, "TRADE-PRINT PEAK AT 1×", fontsize=10, weight="bold", color="#47617d")
 
     day_tracks = ((prints, "Trade prints", 1e3, "k", "#287da4"),
@@ -55,8 +59,6 @@ def render(day_file, timed_file, report_file, date, output):
     focused = ((prints, "Trade prints", 1e3, "k", "#287da4"),
                (updates, "Book messages", 1e3, "k", "#8152b7"),
                ([value / 1e6 for value in lag], "Maximum lag (ms)", 1, "", "#b04a44"))
-    left = (report["first_ns_et"] / 1e9, report["last_ns_et"] / 1e9)
-
     for index, (series, title, divisor, suffix, color) in enumerate(day_tracks):
         ax = axes[index, 0]
         ax.plot(x, series, color=color, linewidth=.72)
@@ -89,7 +91,7 @@ def render(day_file, timed_file, report_file, date, output):
         ax.set_ylabel(title)
         ax.yaxis.set_major_formatter(FuncFormatter(lambda n, _, d=divisor, s=suffix: f"{n / d:g}{s}" if n else "0"))
 
-    left_ticks = range(4 * 3600, 21 * 3600, 4 * 3600)
+    left_ticks = sorted({*left, *range(regular_start // 3600 * 3600 + 3600, left[1], 2 * 3600)})
     right_ticks = range(((lo + 59) // 60) * 60, hi, 60)
     for index, ax in enumerate(axes.flat):
         ax.grid(axis="y", color="#e2e8f0", linewidth=.6)

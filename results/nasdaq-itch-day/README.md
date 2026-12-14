@@ -2,7 +2,7 @@
 
 The benchmark used the official [December 10, 2025 Nasdaq TotalView-ITCH sample](https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/) on an Apple M5 with 16 GB of RAM and JDK 21. The source was 11,557,662,295 compressed bytes, with SHA-256 `5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741`. The benchmark streamed the gzip file from local storage.
 
-![Full-day peaks and five-minute replay](itch-day-peaks.png)
+![Market-session peaks with one hour before open and after close, plus five-minute replay](itch-day-peaks.png)
 
 | Measurement | Observed result |
 | --- | ---: |

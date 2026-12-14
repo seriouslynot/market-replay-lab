@@ -12,6 +12,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.zip.GZIPInputStream;
 
@@ -55,9 +56,13 @@ public final class ItchShadowDay {
     }
 
     private static final Batch END = new Batch();
+    private static final Batch SEED = new Batch();
 
     private static final class Worker implements Runnable {
         final ItchShadow shadow;
+        final ItchReplayTiming timing;
+        final ItchReplayTiming.Completions completions;
+        final CountDownLatch seeded = new CountDownLatch(1);
         final ArrayBlockingQueue<Batch> ready = new ArrayBlockingQueue<>(BATCHES_PER_WORKER);
         final ArrayBlockingQueue<Batch> free = new ArrayBlockingQueue<>(BATCHES_PER_WORKER);
         final Thread thread;
@@ -65,9 +70,12 @@ public final class ItchShadowDay {
         volatile Throwable error;
         int maxQueued;
         long backpressureNs;
+        long initialLiveOrders;
 
-        Worker(int id, int terminalBudget, boolean adaptiveCache) {
+        Worker(int id, int terminalBudget, boolean adaptiveCache, ItchReplayTiming timing) {
             shadow = new ItchShadow(terminalBudget, adaptiveCache);
+            this.timing = timing;
+            this.completions = timing == null ? null : timing.workers[id];
             for (int index = 0; index < BATCHES_PER_WORKER; index++) free.add(new Batch());
             active = free.remove();
             thread = Thread.ofPlatform().daemon().name("itch-shadow-" + id).start(this);
@@ -75,12 +83,22 @@ public final class ItchShadowDay {
 
         @Override public void run() {
             try (var frame = new ItchHistory.Feed(InputStream.nullInputStream())) {
+                boolean measured = timing == null;
                 while (true) {
                     Batch batch = ready.take();
                     if (batch == END) break;
+                    if (batch == SEED) {
+                        initialLiveOrders = shadow.prepareDayWindow();
+                        measured = true;
+                        seeded.countDown();
+                        continue;
+                    }
                     for (int row = 0; row < batch.size; row++) {
                         System.arraycopy(batch.wire, row * ROW_BYTES, frame.bytes, 0, ROW_BYTES);
-                        shadow.acceptDayFrame(frame, batch.ordinals[row]);
+                        shadow.acceptDayFrame(frame, batch.ordinals[row], measured);
+                        if (measured && timing != null && ItchHistory.isBookUpdate((char) frame.bytes[0])) {
+                            completions.record(frame.time() - timing.start, System.nanoTime() - timing.epoch);
+                        }
                     }
                     batch.size = 0;
                     free.add(batch);
@@ -115,9 +133,13 @@ public final class ItchShadowDay {
             maxQueued = Math.max(maxQueued, ready.size());
         }
 
-        void finish() throws IOException, InterruptedException {
+        void flush() {
             if (active != null && active.size != 0) sendActive();
-            while (!ready.offer(END, 100, TimeUnit.MILLISECONDS)) check();
+        }
+
+        void signal(Batch signal) throws IOException, InterruptedException {
+            flush();
+            while (!ready.offer(signal, 100, TimeUnit.MILLISECONDS)) check();
         }
 
         void check() throws IOException {
@@ -126,16 +148,25 @@ public final class ItchShadowDay {
     }
 
     private final Config config;
+    private final ItchReplayTiming timing;
     private final List<Worker> workers = new ArrayList<>();
     private final long[] seconds = new long[86_400];
     private final long[] sourceMessageCounts = new long[128];
     private final int[] routes = new int[65_536];
     private final ItchTradeExport.Session session = new ItchTradeExport.Session();
-    private long inputUpdates, lastTime, sampledUsedHeap;
+    private long inputUpdates, warmUpdates, lastTime, sampledUsedHeap;
     private boolean complete;
     private String failure;
 
-    private ItchShadowDay(Config config) { this.config = config; }
+    private ItchShadowDay(Config config) {
+        this.config = config;
+        String start = System.getProperty("itch.shadow.startEt");
+        if (start != null && config.until == null) {
+            throw new IllegalArgumentException("A paced start requires an exclusive end time");
+        }
+        timing = start == null ? null : new ItchReplayTiming(LocalTime.parse(start).toNanoOfDay(),
+                config.until, config.workers);
+    }
 
     public static void main(String[] args) throws IOException, InterruptedException {
         var experiment = new ItchShadowDay(Config.parse(args));
@@ -147,14 +178,15 @@ public final class ItchShadowDay {
         Files.createDirectory(config.output);
         assignWorkers();
         for (int id = 0; id < config.workers; id++) {
-            workers.add(new Worker(id, config.terminalBudget, config.adaptiveCache));
+            workers.add(new Worker(id, config.terminalBudget, config.adaptiveCache, timing));
         }
         long start = System.nanoTime();
         var process = (com.sun.management.OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
         long cpuStart = process.getProcessCpuTime();
         try {
             scan(start);
-            for (var worker : workers) worker.finish();
+            for (var worker : workers) worker.signal(END);
+            if (timing != null) timing.awaitWindowEnd();
             for (var worker : workers) worker.thread.join();
             for (var worker : workers) worker.check();
         } catch (IOException ex) {
@@ -166,6 +198,10 @@ public final class ItchShadowDay {
         long javaCpu = process.getProcessCpuTime() - cpuStart;
         updateHeap();
         Map<String, Object> report = report(elapsed, javaCpu);
+        if (timing != null && failure == null) {
+            report.put("warmup_book_updates", warmUpdates);
+            report.put("market_1x", timing.write(config.output.resolve("timed-seconds.csv")));
+        }
         Path target = config.output.resolve("report.json");
         Files.writeString(target, ItchShadow.json(report) + "\n");
         if (failure == null) writeSeries();
@@ -217,14 +253,25 @@ public final class ItchShadowDay {
                 session.accept(frame, type);
                 lastTime = frame.time();
                 if (type >= sourceMessageCounts.length) throw new IOException("Invalid message type at " + session.frames);
-                sourceMessageCounts[type]++;
+                boolean measured = timing == null || lastTime >= timing.start;
+                if (measured && timing != null && timing.epoch == 0) startWindow(start);
+                if (measured) sourceMessageCounts[type]++;
                 if (ItchTradeExport.hasStateOrTape(type) || type == 'H') {
                     int locate = frame.locate();
-                    if (ItchHistory.isBookUpdate(type)) {
+                    boolean book = ItchHistory.isBookUpdate(type);
+                    if (book && measured) {
                         inputUpdates++;
                         seconds[Math.toIntExact(lastTime / SECOND)]++;
+                        if (timing != null) timing.arrivals[(int) ((lastTime - timing.start) / ItchReplayTiming.MILLIS)]++;
                     }
-                    workers.get(routes[locate]).append(feed, session.frames);
+                    if (book && !measured) warmUpdates++;
+                    if (measured || book || type == 'R' || type == 'H') {
+                        if (measured && timing != null && timing.nextTick(lastTime)) {
+                            for (var worker : workers) worker.flush();
+                            timing.awaitTick(lastTime);
+                        }
+                        workers.get(routes[locate]).append(feed, session.frames);
+                    }
                 }
                 if (session.frames % 20_000_000L == 0) {
                     for (var worker : workers) worker.check();
@@ -233,6 +280,9 @@ public final class ItchShadowDay {
                             session.frames, LocalTime.ofNanoOfDay(lastTime), inputUpdates,
                             (System.nanoTime() - start) / (double) SECOND, sampledUsedHeap >> 20);
                 }
+            }
+            if (timing != null && (!stoppedAtBoundary || timing.epoch == 0)) {
+                throw new IOException("Archive did not cover the requested paced window");
             }
             if (!stoppedAtBoundary) session.finish();
             consumed = true;
@@ -246,6 +296,20 @@ public final class ItchShadowDay {
             }
         }
         complete = !stoppedAtBoundary;
+    }
+
+    private void startWindow(long start) throws IOException, InterruptedException {
+        for (var worker : workers) worker.signal(SEED);
+        for (var worker : workers) {
+            while (!worker.seeded.await(100, TimeUnit.MILLISECONDS)) worker.check();
+            timing.liveOrders += worker.initialLiveOrders;
+            worker.backpressureNs = 0;
+            worker.maxQueued = 0;
+        }
+        timing.preparationNs = System.nanoTime() - start;
+        timing.epoch = System.nanoTime();
+        System.err.printf("Starting 1x window %s–%s ET with %,d initial visible orders.%n",
+                LocalTime.ofNanoOfDay(timing.start), LocalTime.ofNanoOfDay(timing.end), timing.liveOrders);
     }
 
     private static InputStream nativeGzip(Path archive) throws IOException {

@@ -17,7 +17,7 @@ ENGINE_JAR=../java-trading-system/engine-core/build/libs/engine-core.jar
 ITCH_ARCHIVE="$HOME/Downloads/S121025-v50.txt.gz"
 mkdir -p .build data
 javac -cp "$ENGINE_JAR" -d .build src/ItchHistory.java src/ItchTradeExport.java \
-  src/ItchTradeShards.java src/ItchShadow.java src/ItchShadowDay.java src/ItchDay.java
+  src/ItchTradeShards.java src/ItchShadow.java src/ItchShadowDay.java src/ItchReplayTiming.java src/ItchDay.java
 java -Xms128m -Xmx512m -cp .build ItchDay "$ITCH_ARCHIVE" data/day-profile --scan-only
 /usr/bin/time -lp java -Ditch.shadow.adaptiveCache=true \
   -Ditch.shadow.weightFile=data/day-profile/day-symbols.csv \
@@ -31,7 +31,7 @@ On Windows, use the native Java decoder, PowerShell and the Windows classpath se
 $EngineJar = (Resolve-Path '..\java-trading-system\engine-core\build\libs\engine-core.jar').Path
 $Archive = Join-Path $HOME 'Downloads\S121025-v50.txt.gz'
 New-Item -ItemType Directory -Force .build, data | Out-Null
-javac -cp $EngineJar -d .build src/ItchHistory.java src/ItchTradeExport.java src/ItchTradeShards.java src/ItchShadow.java src/ItchShadowDay.java
+javac -cp $EngineJar -d .build src/ItchHistory.java src/ItchTradeExport.java src/ItchTradeShards.java src/ItchShadow.java src/ItchShadowDay.java src/ItchReplayTiming.java
 if ($LASTEXITCODE -ne 0) { throw 'ItchShadowDay compile failed' }
 java -Xms3g -Xmx8g -XX:+UseG1GC -cp ".build;$EngineJar" ItchShadowDay $Archive data/full-day-itch 2ae1ee0 8 2000
 ```
@@ -39,3 +39,9 @@ java -Xms3g -Xmx8g -XX:+UseG1GC -cp ".build;$EngineJar" ItchShadowDay $Archive d
 Use a fresh output directory. Set the revision argument to the actual engine build. Append an exclusive time after the decoder and thread count to preview the prefix. For a native preview, use `native 1 09:35:00` in those three argument positions. A preview can pass comparisons and will report that the complete file was not consumed.
 
 Outputs are `report.json` and `source-seconds.csv`. The source file is a dependency of the run and stays outside Git. The weight profile is generated separately and its scan time is outside the matching run. See the [M5 experiment and improvement plan](../results/itch-shadow-day/README.md). Use the [Nasdaq archive](https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/) to obtain it, then compare the SHA-256 digest with the [sample manifest](../results/itch-shadow/manifest.json).
+
+## Measure a peak at 1×
+
+Add `-Ditch.shadow.startEt=15:35:00` before the class name or classpath, and pass `16:05:00` after the decoder arguments to cover the late trade-count peak and the closing book-update peak in one 30-minute test. Use `native 1 16:05:00` for the built-in decoder. The loader reads the prefix, reconstructs live orders and seeds the engines before starting the 1× clock.
+
+The dispatcher releases each millisecond's messages at the end of that millisecond. Each worker records completion after applying the update. The report includes the highest backlog observed at a millisecond boundary, the deadline backlog, the time to finish after the deadline, and the upper bounds of binned latency percentiles. Preparation time is a separate measurement. Use `timed-seconds.csv` to inspect and reconcile both peak seconds and the surrounding load.

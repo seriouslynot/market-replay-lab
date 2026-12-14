@@ -97,7 +97,7 @@ public final class ItchShadow {
         final SideBook asks = new SideBook(Side.SELL);
         MatchingEngine engine;
         char tradingState = '?';
-        boolean seen, quarantined;
+        boolean seen, quarantined, preparing;
         int finished;
 
         Book(String symbol) { this.symbol = symbol; }
@@ -160,8 +160,9 @@ public final class ItchShadow {
                 throw new DataGap("Invalid or duplicate displayed order " + Long.toUnsignedString(ref));
             }
             var order = new Resting(ref, price, quantity, config.priority == Priority.REFERENCE ? ref : frames, direction);
-            var levels = side(direction);
             open.put(ref, order);
+            if (preparing) return;
+            var levels = side(direction);
             levels.all.add(order);
             if (!order.supported) {
                 levels.unsupported.add(order);
@@ -180,6 +181,7 @@ public final class ItchShadow {
 
         void forget(Resting order) {
             open.remove(order.ref);
+            if (preparing) return;
             var levels = side(order.side);
             levels.all.remove(order);
             if (!order.supported) levels.unsupported.remove(order);
@@ -469,7 +471,7 @@ public final class ItchShadow {
         this.dayMatches = new MatchSet();
     }
 
-    void acceptDayFrame(ItchHistory.Feed feed, long ordinal) throws IOException {
+    void acceptDayFrame(ItchHistory.Feed feed, long ordinal, boolean inWindow) throws IOException {
         int locate = feed.locate();
         var book = byLocate[locate];
         char type = (char) feed.bytes[0];
@@ -479,6 +481,7 @@ public final class ItchShadow {
             String ticker = feed.symbol();
             if (book != null || selected.containsKey(ticker)) throw new DataGap("Duplicate stock directory at " + ordinal);
             book = new Book(ticker);
+            book.preparing = !inWindow;
             selected.put(ticker, book);
             byLocate[locate] = book;
             return;
@@ -491,8 +494,8 @@ public final class ItchShadow {
         try {
             if (type == 'H') book.tradingState = (char) feed.bytes[19];
             else {
-                accountTrade(feed, type);
-                if (ItchHistory.isBookUpdate(type)) book.apply(feed, type, true);
+                if (inWindow) accountTrade(feed, type);
+                if (ItchHistory.isBookUpdate(type)) book.apply(feed, type, inWindow);
             }
         } catch (DataGap | IllegalStateException error) {
             book.quarantined = true;
@@ -505,6 +508,25 @@ public final class ItchShadow {
                 recordFailure(error instanceof DataGap ? "DATA_GAP" : "MISMATCH", error.getMessage());
             }
         }
+    }
+
+    long prepareDayWindow() {
+        long live = 0;
+        for (var book : selected.values()) {
+            if (book.quarantined) continue;
+            book.preparing = false;
+            for (var order : book.open.values()) {
+                var side = book.side(order.side);
+                side.all.add(order);
+                if (!order.supported) side.unsupported.add(order);
+            }
+            live += book.open.size();
+            if (!book.open.isEmpty() && !book.crossed()) book.rebuild();
+        }
+        // Pre-window order placement is outside the measured command counts.
+        counts[Counter.PLACE_COMMANDS.ordinal()] = 0;
+        counts[Counter.REBUILDS.ordinal()] = 0;
+        return live;
     }
 
     void finishDayBooks() {

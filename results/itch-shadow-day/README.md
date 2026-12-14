@@ -27,7 +27,7 @@ The report status is **PASS**. 7,139,570 non-displayed P prints and 24,350 aucti
 
 Skipped E probes include 39 crossed books, 0 non-trading states and 0 affected by engine limits. The adapter performed 189,245 terminal-cache reseeds and quarantined 0 symbols.
 
-![Source order-book peaks and wall-clock matching progress](m5-full-session.png)
+![Market-session book peaks from 08:30 to 17:00 ET and wall-clock matching progress](m5-full-session.png)
 
 In the completed run, the reader spent 2,628.85 seconds waiting for workers to recycle input batches, about 86.6% of the matching wall time. The busiest worker by update count processed 120.14 million updates and the lightest processed 96.23 million, a 1.25× ratio. The reader still spent roughly 823.30 seconds waiting on its most constrained worker. The matching path averaged 4.64 busy CPU cores across the process tree, including decompression. These observations motivate measuring the cost of each symbol and moving from fixed worker ownership to more virtual shards.
 
@@ -65,3 +65,5 @@ The changes reduced place calls by about 49% and narrowed the distribution of up
 5. Run 1× arrival-rate checks through the matching core around the closing book-update peak and the late-session trade-count peak. Record admitted and completed work, queue age, P99 dispatch-to-completion delay and the backlog remaining at the end of the window.
 
 The complete-session wall-clock throughput and these 1× measurements answer different questions. The fastest offline run measures end-to-end compute capacity for the available tape. A paced run measures whether the receiver catches up with the bursts on the market clock.
+
+The [30-minute 1× measurement](../itch-shadow-1x/README.md) covers both late-session peaks through the Java matching core.
