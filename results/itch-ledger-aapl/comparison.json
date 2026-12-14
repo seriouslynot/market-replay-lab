@@ -1,0 +1,463 @@
+{
+  "status": "PASS",
+  "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+  "seed_journal_sha256": "35a9cacb6e9a8c5c9ee16203b33b0fae1634201465d305160df34a1271128e0e",
+  "completed_journal_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+  "measurement": "FileJournal plus TradingCore, unpaced; seed, recovery and reconciliation excluded from timed loop",
+  "jvm": "Temurin 21.0.2, -Xms128m -Xmx512m",
+  "pair_order": [
+    "every/group",
+    "group/every",
+    "every/group"
+  ],
+  "seed": {
+    "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+    "recovery_ns": 5800250,
+    "applied_records": 39158,
+    "recovered_prefix_records": 0,
+    "new_journal_bytes": 2822263,
+    "force_total_ns": 512014914,
+    "postings_sha256": "0213850a081f4bbde88d7819172b2372e3902705c18a6cf11a12e4357f389ae6",
+    "ending_book_sha256": "88e04ba48f690480f28f9afa858d831909ad3833321f2ee0303786968500438e",
+    "journal_flush_ns": 517837796,
+    "timed_ns": 667395917,
+    "commit_batch_p99_ns": 10008125,
+    "status": "PASS",
+    "journal_bytes": 2822263,
+    "journal_append_ns": 65207702,
+    "force_p99_ns": 4314583,
+    "force_count": 153,
+    "batch_max": 256,
+    "policy": "GROUP",
+    "discarded_tail_lines": 0,
+    "accounts": [
+      {
+        "account": "itch-maker",
+        "frozen_cash_x10000": 1909920294876,
+        "available_shares": 31194,
+        "available_cash_x10000": 112609670500,
+        "frozen_shares": 1538092
+      },
+      {
+        "account": "shadow-taker",
+        "frozen_cash_x10000": 0,
+        "available_shares": 360,
+        "available_cash_x10000": 15700000000,
+        "frozen_shares": 0
+      }
+    ],
+    "outside_journal_ns": 84350419,
+    "symbol": "AAPL",
+    "ledger_postings": 8,
+    "journal_records": 39158
+  },
+  "policies": {
+    "every": {
+      "runs": [
+        {
+          "commit_batch_p99_ns": 4248792,
+          "status": "PASS",
+          "journal_bytes": 2923789,
+          "journal_append_ns": 6651318221,
+          "force_p99_ns": 4059209,
+          "force_count": 1691,
+          "batch_max": 1,
+          "policy": "EVERY_RECORD",
+          "discarded_tail_lines": 0,
+          "accounts": [
+            {
+              "account": "itch-maker",
+              "frozen_cash_x10000": 1906014919276,
+              "available_shares": 29448,
+              "available_cash_x10000": 115951880300,
+              "frozen_shares": 1540041
+            },
+            {
+              "account": "shadow-taker",
+              "frozen_cash_x10000": 0,
+              "available_shares": 157,
+              "available_cash_x10000": 16263165800,
+              "frozen_shares": 0
+            }
+          ],
+          "outside_journal_ns": 77489301,
+          "symbol": "AAPL",
+          "ledger_postings": 96,
+          "journal_records": 40849,
+          "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+          "recovery_ns": 311202291,
+          "applied_records": 1691,
+          "recovered_prefix_records": 39158,
+          "new_journal_bytes": 101526,
+          "force_total_ns": 6495568416,
+          "postings_sha256": "13ffe0fa9398069cee0033972f4d5df17da726300d7d0f30ed0131f6b27390b6",
+          "ending_book_sha256": "fbbf247b8e6a1e001180be33dcf0b8e22fc06b4a4003d51c8d7f2812333e76b5",
+          "journal_flush_ns": 786853,
+          "timed_ns": 6729594375
+        },
+        {
+          "force_count": 1691,
+          "force_p99_ns": 4107833,
+          "journal_append_ns": 6610256992,
+          "journal_bytes": 2923789,
+          "status": "PASS",
+          "commit_batch_p99_ns": 4473125,
+          "timed_ns": 6714067000,
+          "journal_flush_ns": 1098812,
+          "ending_book_sha256": "fbbf247b8e6a1e001180be33dcf0b8e22fc06b4a4003d51c8d7f2812333e76b5",
+          "postings_sha256": "13ffe0fa9398069cee0033972f4d5df17da726300d7d0f30ed0131f6b27390b6",
+          "force_total_ns": 6429245255,
+          "new_journal_bytes": 101526,
+          "recovered_prefix_records": 39158,
+          "applied_records": 1691,
+          "recovery_ns": 304036666,
+          "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+          "journal_records": 40849,
+          "ledger_postings": 96,
+          "symbol": "AAPL",
+          "outside_journal_ns": 102711196,
+          "accounts": [
+            {
+              "frozen_cash_x10000": 1906014919276,
+              "account": "itch-maker",
+              "frozen_shares": 1540041,
+              "available_cash_x10000": 115951880300,
+              "available_shares": 29448
+            },
+            {
+              "frozen_cash_x10000": 0,
+              "account": "shadow-taker",
+              "frozen_shares": 0,
+              "available_cash_x10000": 16263165800,
+              "available_shares": 157
+            }
+          ],
+          "discarded_tail_lines": 0,
+          "policy": "EVERY_RECORD",
+          "batch_max": 1
+        },
+        {
+          "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+          "recovery_ns": 327769333,
+          "applied_records": 1691,
+          "recovered_prefix_records": 39158,
+          "new_journal_bytes": 101526,
+          "force_total_ns": 6431948582,
+          "postings_sha256": "13ffe0fa9398069cee0033972f4d5df17da726300d7d0f30ed0131f6b27390b6",
+          "ending_book_sha256": "fbbf247b8e6a1e001180be33dcf0b8e22fc06b4a4003d51c8d7f2812333e76b5",
+          "journal_flush_ns": 811700,
+          "timed_ns": 6678454375,
+          "commit_batch_p99_ns": 4934250,
+          "status": "PASS",
+          "journal_bytes": 2923789,
+          "journal_append_ns": 6588782883,
+          "force_p99_ns": 4167208,
+          "force_count": 1691,
+          "batch_max": 1,
+          "policy": "EVERY_RECORD",
+          "discarded_tail_lines": 0,
+          "accounts": [
+            {
+              "account": "itch-maker",
+              "frozen_cash_x10000": 1906014919276,
+              "available_shares": 29448,
+              "available_cash_x10000": 115951880300,
+              "frozen_shares": 1540041
+            },
+            {
+              "account": "shadow-taker",
+              "frozen_cash_x10000": 0,
+              "available_shares": 157,
+              "available_cash_x10000": 16263165800,
+              "frozen_shares": 0
+            }
+          ],
+          "outside_journal_ns": 88859792,
+          "symbol": "AAPL",
+          "ledger_postings": 96,
+          "journal_records": 40849
+        }
+      ],
+      "median": {
+        "applied_records": 1691,
+        "new_journal_bytes": 101526,
+        "timed_ns": 6714067000,
+        "recovery_ns": 311202291,
+        "outside_journal_ns": 88859792,
+        "journal_append_ns": 6610256992,
+        "journal_flush_ns": 811700,
+        "force_count": 1691,
+        "force_total_ns": 6431948582,
+        "force_p99_ns": 4107833,
+        "commit_batch_p99_ns": 4473125
+      }
+    },
+    "group": {
+      "runs": [
+        {
+          "force_count": 27,
+          "batch_max": 64,
+          "policy": "GROUP",
+          "discarded_tail_lines": 0,
+          "accounts": [
+            {
+              "available_cash_x10000": 115951880300,
+              "frozen_shares": 1540041,
+              "account": "itch-maker",
+              "frozen_cash_x10000": 1906014919276,
+              "available_shares": 29448
+            },
+            {
+              "available_cash_x10000": 16263165800,
+              "frozen_shares": 0,
+              "account": "shadow-taker",
+              "frozen_cash_x10000": 0,
+              "available_shares": 157
+            }
+          ],
+          "outside_journal_ns": 14835880,
+          "symbol": "AAPL",
+          "ledger_postings": 96,
+          "journal_records": 40849,
+          "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+          "recovery_ns": 312263709,
+          "applied_records": 1691,
+          "recovered_prefix_records": 39158,
+          "new_journal_bytes": 101526,
+          "force_total_ns": 90757958,
+          "postings_sha256": "13ffe0fa9398069cee0033972f4d5df17da726300d7d0f30ed0131f6b27390b6",
+          "ending_book_sha256": "fbbf247b8e6a1e001180be33dcf0b8e22fc06b4a4003d51c8d7f2812333e76b5",
+          "journal_flush_ns": 91660583,
+          "timed_ns": 120554916,
+          "commit_batch_p99_ns": 15572834,
+          "status": "PASS",
+          "journal_bytes": 2923789,
+          "journal_append_ns": 14058453,
+          "force_p99_ns": 3899250
+        },
+        {
+          "batch_max": 64,
+          "policy": "GROUP",
+          "discarded_tail_lines": 0,
+          "accounts": [
+            {
+              "available_cash_x10000": 115951880300,
+              "frozen_shares": 1540041,
+              "account": "itch-maker",
+              "frozen_cash_x10000": 1906014919276,
+              "available_shares": 29448
+            },
+            {
+              "available_cash_x10000": 16263165800,
+              "frozen_shares": 0,
+              "account": "shadow-taker",
+              "frozen_cash_x10000": 0,
+              "available_shares": 157
+            }
+          ],
+          "outside_journal_ns": 11855323,
+          "symbol": "AAPL",
+          "ledger_postings": 96,
+          "journal_records": 40849,
+          "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+          "recovery_ns": 309378916,
+          "applied_records": 1691,
+          "recovered_prefix_records": 39158,
+          "new_journal_bytes": 101526,
+          "force_total_ns": 91090958,
+          "postings_sha256": "13ffe0fa9398069cee0033972f4d5df17da726300d7d0f30ed0131f6b27390b6",
+          "ending_book_sha256": "fbbf247b8e6a1e001180be33dcf0b8e22fc06b4a4003d51c8d7f2812333e76b5",
+          "journal_flush_ns": 91982002,
+          "timed_ns": 117220625,
+          "commit_batch_p99_ns": 15248250,
+          "status": "PASS",
+          "journal_bytes": 2923789,
+          "journal_append_ns": 13383300,
+          "force_p99_ns": 3964625,
+          "force_count": 27
+        },
+        {
+          "journal_append_ns": 13387347,
+          "journal_bytes": 2923789,
+          "status": "PASS",
+          "commit_batch_p99_ns": 15862833,
+          "timed_ns": 125820125,
+          "journal_flush_ns": 99268624,
+          "ending_book_sha256": "fbbf247b8e6a1e001180be33dcf0b8e22fc06b4a4003d51c8d7f2812333e76b5",
+          "postings_sha256": "13ffe0fa9398069cee0033972f4d5df17da726300d7d0f30ed0131f6b27390b6",
+          "force_total_ns": 98229626,
+          "new_journal_bytes": 101526,
+          "recovered_prefix_records": 39158,
+          "applied_records": 1691,
+          "recovery_ns": 314567250,
+          "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+          "journal_records": 40849,
+          "ledger_postings": 96,
+          "symbol": "AAPL",
+          "outside_journal_ns": 13164154,
+          "accounts": [
+            {
+              "account": "itch-maker",
+              "frozen_shares": 1540041,
+              "available_cash_x10000": 115951880300,
+              "available_shares": 29448,
+              "frozen_cash_x10000": 1906014919276
+            },
+            {
+              "account": "shadow-taker",
+              "frozen_shares": 0,
+              "available_cash_x10000": 16263165800,
+              "available_shares": 157,
+              "frozen_cash_x10000": 0
+            }
+          ],
+          "discarded_tail_lines": 0,
+          "policy": "GROUP",
+          "batch_max": 64,
+          "force_count": 27,
+          "force_p99_ns": 5785666
+        }
+      ],
+      "median": {
+        "applied_records": 1691,
+        "new_journal_bytes": 101526,
+        "timed_ns": 120554916,
+        "recovery_ns": 312263709,
+        "outside_journal_ns": 13164154,
+        "journal_append_ns": 13387347,
+        "journal_flush_ns": 91982002,
+        "force_count": 27,
+        "force_total_ns": 91090958,
+        "force_p99_ns": 3964625,
+        "commit_batch_p99_ns": 15572834
+      }
+    }
+  },
+  "crash_recovery": {
+    "before": {
+      "target": {
+        "journal_sequence": "39167",
+        "phase": "WINDOW",
+        "stock_locate": "25",
+        "file_ordinal": "59778205",
+        "time_ns_et": "34800016201509",
+        "source_message": "E",
+        "order_reference": "76388001"
+      },
+      "batch_end": 39222,
+      "prefix_before_restart_sha256": "35a9cacb6e9a8c5c9ee16203b33b0fae1634201465d305160df34a1271128e0e",
+      "ending_book_sha256": "fbbf247b8e6a1e001180be33dcf0b8e22fc06b4a4003d51c8d7f2812333e76b5",
+      "journal_flush_ns": 95896627,
+      "timed_ns": 125186292,
+      "commit_batch_p99_ns": 18209500,
+      "status": "PASS",
+      "journal_bytes": 2923789,
+      "journal_append_ns": 15009274,
+      "force_p99_ns": 4002208,
+      "force_count": 27,
+      "batch_max": 64,
+      "policy": "GROUP",
+      "discarded_tail_lines": 0,
+      "accounts": [
+        {
+          "account": "itch-maker",
+          "frozen_cash_x10000": 1906014919276,
+          "available_shares": 29448,
+          "available_cash_x10000": 115951880300,
+          "frozen_shares": 1540041
+        },
+        {
+          "account": "shadow-taker",
+          "frozen_cash_x10000": 0,
+          "available_shares": 157,
+          "available_cash_x10000": 16263165800,
+          "frozen_shares": 0
+        }
+      ],
+      "outside_journal_ns": 14280391,
+      "symbol": "AAPL",
+      "ledger_postings": 96,
+      "journal_records": 40849,
+      "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+      "recovery_ns": 318220417,
+      "applied_records": 1691,
+      "recovered_prefix_records": 39158,
+      "new_journal_bytes": 101526,
+      "force_total_ns": 94970665,
+      "postings_sha256": "13ffe0fa9398069cee0033972f4d5df17da726300d7d0f30ed0131f6b27390b6"
+    },
+    "after": {
+      "target": {
+        "journal_sequence": "39167",
+        "phase": "WINDOW",
+        "stock_locate": "25",
+        "file_ordinal": "59778205",
+        "time_ns_et": "34800016201509",
+        "source_message": "E",
+        "order_reference": "76388001"
+      },
+      "batch_end": 39222,
+      "prefix_before_restart_sha256": "dc140ca976a1efedef67d44a9d579b7d4a8acaa418a43e626727a38a27be95cb",
+      "ledger_postings": 96,
+      "journal_records": 40849,
+      "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+      "recovery_ns": 321174542,
+      "applied_records": 1627,
+      "recovered_prefix_records": 39222,
+      "new_journal_bytes": 97281,
+      "force_total_ns": 92464915,
+      "postings_sha256": "13ffe0fa9398069cee0033972f4d5df17da726300d7d0f30ed0131f6b27390b6",
+      "ending_book_sha256": "fbbf247b8e6a1e001180be33dcf0b8e22fc06b4a4003d51c8d7f2812333e76b5",
+      "journal_flush_ns": 93313626,
+      "timed_ns": 115207541,
+      "commit_batch_p99_ns": 11238750,
+      "status": "PASS",
+      "journal_bytes": 2923789,
+      "journal_append_ns": 13126479,
+      "force_p99_ns": 3850833,
+      "force_count": 26,
+      "batch_max": 64,
+      "policy": "GROUP",
+      "discarded_tail_lines": 0,
+      "accounts": [
+        {
+          "frozen_shares": 1540041,
+          "account": "itch-maker",
+          "frozen_cash_x10000": 1906014919276,
+          "available_shares": 29448,
+          "available_cash_x10000": 115951880300
+        },
+        {
+          "frozen_shares": 0,
+          "account": "shadow-taker",
+          "frozen_cash_x10000": 0,
+          "available_shares": 157,
+          "available_cash_x10000": 16263165800
+        }
+      ],
+      "outside_journal_ns": 8767436,
+      "symbol": "AAPL"
+    }
+  },
+  "risk": {
+    "plan_sha256": "70f7177357b6dc274b8e6757a8c233c3fec18a8eb3cebacb6d32eec08ed291bb",
+    "status": "PASS",
+    "rejections": [
+      {
+        "price_x10000": 2775100,
+        "shares": 42,
+        "side": "BUY",
+        "sample_sequence": 3,
+        "reason": "可用资金不足"
+      },
+      {
+        "price_x10000": 2775300,
+        "shares": 2,
+        "side": "SELL",
+        "sample_sequence": 24879,
+        "reason": "可用持仓不足"
+      }
+    ]
+  },
+  "lab_revision": "f088685e1fd05016b11fe98d396d1bcc8d8f73c9"
+}
