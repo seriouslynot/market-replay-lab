@@ -1,0 +1,63 @@
+frames=20000000 source_time_et=08:49:42.985911545 updates=0 elapsed_s=0.78 sampled_heap_mib=1235
+frames=40000000 source_time_et=09:32:58.896323944 updates=0 elapsed_s=1.72 sampled_heap_mib=1235
+frames=60000000 source_time_et=09:40:02.016364890 updates=0 elapsed_s=2.62 sampled_heap_mib=1284
+frames=80000000 source_time_et=09:48:10.174022086 updates=0 elapsed_s=3.50 sampled_heap_mib=1284
+frames=100000000 source_time_et=09:56:09.468188068 updates=0 elapsed_s=4.36 sampled_heap_mib=3193
+frames=120000000 source_time_et=10:04:11.207707303 updates=0 elapsed_s=5.25 sampled_heap_mib=3193
+frames=140000000 source_time_et=10:13:57.997171712 updates=0 elapsed_s=6.10 sampled_heap_mib=3193
+frames=160000000 source_time_et=10:24:20.966797311 updates=0 elapsed_s=6.94 sampled_heap_mib=3193
+frames=180000000 source_time_et=10:36:07.684744107 updates=0 elapsed_s=7.79 sampled_heap_mib=3372
+frames=200000000 source_time_et=10:47:42.893517499 updates=0 elapsed_s=8.65 sampled_heap_mib=3372
+frames=220000000 source_time_et=10:59:16.360759367 updates=0 elapsed_s=9.53 sampled_heap_mib=3372
+frames=240000000 source_time_et=11:11:10.808385042 updates=0 elapsed_s=10.40 sampled_heap_mib=3372
+frames=260000000 source_time_et=11:25:18.608824364 updates=0 elapsed_s=11.25 sampled_heap_mib=3776
+frames=280000000 source_time_et=11:40:52.187054763 updates=0 elapsed_s=12.11 sampled_heap_mib=3776
+frames=300000000 source_time_et=11:58:37.529203135 updates=0 elapsed_s=13.12 sampled_heap_mib=3776
+frames=320000000 source_time_et=12:17:34.721915937 updates=0 elapsed_s=14.14 sampled_heap_mib=3776
+frames=340000000 source_time_et=12:37:48.003437182 updates=0 elapsed_s=15.13 sampled_heap_mib=3776
+frames=360000000 source_time_et=12:58:23.850466132 updates=0 elapsed_s=16.05 sampled_heap_mib=3776
+frames=380000000 source_time_et=13:19:12.265516931 updates=0 elapsed_s=16.97 sampled_heap_mib=3776
+frames=400000000 source_time_et=13:37:33.976614522 updates=0 elapsed_s=17.88 sampled_heap_mib=3776
+frames=420000000 source_time_et=13:54:25.618057389 updates=0 elapsed_s=18.79 sampled_heap_mib=3776
+frames=440000000 source_time_et=14:02:50.248575500 updates=0 elapsed_s=19.71 sampled_heap_mib=3776
+frames=460000000 source_time_et=14:08:14.191394414 updates=0 elapsed_s=20.59 sampled_heap_mib=3776
+frames=480000000 source_time_et=14:14:11.922677482 updates=0 elapsed_s=21.51 sampled_heap_mib=3776
+frames=500000000 source_time_et=14:22:33.539619288 updates=0 elapsed_s=22.43 sampled_heap_mib=3776
+frames=520000000 source_time_et=14:30:05.435335584 updates=0 elapsed_s=23.34 sampled_heap_mib=3776
+frames=540000000 source_time_et=14:35:17.432384307 updates=0 elapsed_s=24.30 sampled_heap_mib=3776
+frames=560000000 source_time_et=14:37:30.855448350 updates=0 elapsed_s=25.24 sampled_heap_mib=3776
+frames=580000000 source_time_et=14:40:47.199562598 updates=0 elapsed_s=26.23 sampled_heap_mib=3776
+frames=600000000 source_time_et=14:44:27.775532037 updates=0 elapsed_s=27.41 sampled_heap_mib=3776
+frames=620000000 source_time_et=14:49:54.544892468 updates=0 elapsed_s=28.61 sampled_heap_mib=3776
+frames=640000000 source_time_et=14:55:39.921376697 updates=0 elapsed_s=29.70 sampled_heap_mib=3776
+frames=660000000 source_time_et=15:01:31.504027458 updates=0 elapsed_s=30.64 sampled_heap_mib=3921
+frames=680000000 source_time_et=15:08:03.518365836 updates=0 elapsed_s=31.64 sampled_heap_mib=3921
+frames=700000000 source_time_et=15:15:35.715301317 updates=0 elapsed_s=32.60 sampled_heap_mib=3921
+frames=720000000 source_time_et=15:22:45.506840642 updates=0 elapsed_s=33.53 sampled_heap_mib=3921
+frames=740000000 source_time_et=15:30:51.499092688 updates=0 elapsed_s=34.47 sampled_heap_mib=3921
+Starting 1x window 15:35–16:05 ET with 3,860,136 initial visible orders.
+frames=760000000 source_time_et=15:39:53.379029493 updates=11109669 elapsed_s=329.25 sampled_heap_mib=4944
+frames=780000000 source_time_et=15:48:40.692531686 updates=30844931 elapsed_s=856.56 sampled_heap_mib=5108
+frames=800000000 source_time_et=15:54:42.398484418 updates=50161585 elapsed_s=1218.27 sampled_heap_mib=5460
+frames=820000000 source_time_et=15:58:33.032132499 updates=67110747 elapsed_s=1448.90 sampled_heap_mib=6514
+PASS outputs/itch-shadow-validation/paced-terminal-eviction/report.json
+real 1843.55
+user 967.22
+sys 671.89
+          5494882304  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+           114588107  page reclaims
+                 415  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                 224  signals received
+              598173  voluntary context switches
+            20858798  involuntary context switches
+       5140074013175  instructions retired
+       4315199599265  cycles elapsed
+          9071140064  peak memory footprint

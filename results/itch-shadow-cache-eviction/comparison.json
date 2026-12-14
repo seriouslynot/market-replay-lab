@@ -1,0 +1,193 @@
+{
+  "baseline_code": "e91bceae9e0d8722291e0f8bc70438af28bcdb73",
+  "baseline_engine": "2ae1ee0",
+  "after_engine": "43f99ea",
+  "window_et": [
+    "15:35",
+    "16:05"
+  ],
+  "archive": "S121025-v50.txt.gz",
+  "expected_archive_sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741",
+  "partition_weights_sha256": "97b352b243e2a0d0db8778a827099b122f0d688aebba28db230d253922209a9d",
+  "scheduled_updates_verified_second_by_second": 1800,
+  "concordant_comparisons": 3012685,
+  "ending_books_matched": 12100,
+  "gc_boundary_method": "JVM uptime approximated by preparation time plus the measured window",
+  "metrics": {
+    "peak_backlog_at_ms_boundaries": {
+      "before": 5256124,
+      "after": 3888899,
+      "change": -1367225,
+      "reduction_percent": 26.01203852877139
+    },
+    "peak_source_second_end_backlog": {
+      "before": 5124191,
+      "after": 3777538,
+      "change": -1346653,
+      "reduction_percent": 26.280304539780037
+    },
+    "backlog_at_window_end": {
+      "before": 1,
+      "after": 1,
+      "change": 0,
+      "reduction_percent": 0.0
+    },
+    "drain_after_window_ns": {
+      "before": 51654333,
+      "after": 53043459,
+      "change": 1389126,
+      "reduction_percent": -2.689272940568219
+    },
+    "p99_lag_upper_ns": {
+      "before": 30064771071,
+      "after": 17179869183,
+      "change": -12884901888,
+      "reduction_percent": 42.85714285856835
+    },
+    "peak_source_second_p99_upper_ns": {
+      "before": 30064771071,
+      "after": 21474836479,
+      "change": -8589934592,
+      "reduction_percent": 28.5714285723789
+    },
+    "max_lag_ns": {
+      "before": 28979973722,
+      "after": 17614599155,
+      "change": -11365374567,
+      "reduction_percent": 39.218029236417266
+    },
+    "preparation_ns": {
+      "before": 42041827875,
+      "after": 35866554292,
+      "change": -6175273583,
+      "reduction_percent": 14.68840413257127
+    },
+    "rebuilds": {
+      "before": 16186,
+      "after": 11,
+      "change": -16175,
+      "reduction_percent": 99.9320400345978
+    },
+    "priority_level_repairs": {
+      "before": 0,
+      "after": 0,
+      "change": 0,
+      "reduction_percent": null
+    },
+    "place_commands": {
+      "before": 78405856,
+      "after": 48416120,
+      "change": -29989736,
+      "reduction_percent": 38.24935729290424
+    },
+    "cancel_commands": {
+      "before": 49583634,
+      "after": 49583634,
+      "change": 0,
+      "reduction_percent": 0.0
+    },
+    "modify_commands": {
+      "before": 960507,
+      "after": 960507,
+      "change": 0,
+      "reduction_percent": 0.0
+    },
+    "terminal_cache_reseeds": {
+      "before": 16175,
+      "after": 0,
+      "change": -16175,
+      "reduction_percent": 100.0
+    },
+    "terminal_cache_evictions": {
+      "before": 0,
+      "after": 16175,
+      "change": 16175,
+      "reduction_percent": null
+    },
+    "reader_buffer_wait_s": {
+      "before": 100.266083972,
+      "after": 53.944227941,
+      "change": -46.321856031,
+      "reduction_percent": 46.198928088121704
+    },
+    "java_cpu_s_including_preparation": {
+      "before": 1659.860477,
+      "after": 1513.541716,
+      "change": -146.318761,
+      "reduction_percent": 8.815124103952021
+    },
+    "gc_pauses": {
+      "before": 263,
+      "after": 203,
+      "change": -60,
+      "reduction_percent": 22.813688212927758
+    },
+    "gc_total_pause_ms": {
+      "before": 78778.35699999997,
+      "after": 56613.07999999999,
+      "change": -22165.276999999987,
+      "reduction_percent": 28.136251940364783
+    },
+    "gc_longest_pause_ms": {
+      "before": 10967.833,
+      "after": 1291.662,
+      "change": -9676.171,
+      "reduction_percent": 88.22317954695335
+    },
+    "gc_full_gc_pauses": {
+      "before": 1,
+      "after": 0,
+      "change": -1,
+      "reduction_percent": 100.0
+    },
+    "gc_full_gc_pause_ms": {
+      "before": 10967.833,
+      "after": 0,
+      "change": -10967.833,
+      "reduction_percent": 100.0
+    }
+  },
+  "peak_seconds": {
+    "15:50:00": {
+      "before": {
+        "scheduled": 576451,
+        "completed": 238309,
+        "end_backlog": 355973,
+        "peak_at_ms_boundaries": 415823,
+        "p99_upper_ns": 2684354559,
+        "time_et": "15:50:00",
+        "first_second_end_at_or_below_100_et": "15:50:06"
+      },
+      "after": {
+        "scheduled": 576451,
+        "completed": 521552,
+        "end_backlog": 56955,
+        "peak_at_ms_boundaries": 342490,
+        "p99_upper_ns": 469762047,
+        "time_et": "15:50:00",
+        "first_second_end_at_or_below_100_et": "15:50:03"
+      }
+    },
+    "16:00:02": {
+      "before": {
+        "scheduled": 1752467,
+        "completed": 142950,
+        "end_backlog": 5124191,
+        "peak_at_ms_boundaries": 5124191,
+        "p99_upper_ns": 30064771071,
+        "time_et": "16:00:02",
+        "first_second_end_at_or_below_100_et": "16:00:32"
+      },
+      "after": {
+        "scheduled": 1752467,
+        "completed": 200839,
+        "end_backlog": 3777538,
+        "peak_at_ms_boundaries": 3777538,
+        "p99_upper_ns": 21474836479,
+        "time_et": "16:00:02",
+        "first_second_end_at_or_below_100_et": "16:00:22"
+      }
+    }
+  },
+  "computed_archive_sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741"
+}
