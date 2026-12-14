@@ -4,14 +4,18 @@ import com.fredlin.trading.engine.MatchingEngine;
 import com.fredlin.trading.engine.ModifyStatus;
 import com.fredlin.trading.engine.NewOrder;
 import com.fredlin.trading.engine.OrderStatus;
+import com.fredlin.trading.engine.OrderView;
+import com.fredlin.trading.engine.PlaceResult;
 import com.fredlin.trading.engine.Side;
 import com.fredlin.trading.engine.Trade;
+import com.fredlin.trading.journal.JournalRecord;
 
 import java.io.EOFException;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalTime;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -25,8 +29,8 @@ import java.util.stream.Collectors;
 
 /** Runs observable Nasdaq maker-selection probes against MatchingEngine. */
 public final class ItchShadow {
-    private static final String MAKER = "itch-maker";
-    private static final String TAKER = "shadow-taker";
+    static final String MAKER = "itch-maker";
+    static final String TAKER = "shadow-taker";
 
     private enum Priority { FEED, REFERENCE }
     private enum Counter {
@@ -163,7 +167,10 @@ public final class ItchShadow {
             }
             var order = new Resting(ref, price, quantity, config.priority == Priority.REFERENCE ? ref : frames, direction);
             open.put(ref, order);
-            if (preparing) return;
+            if (preparing) {
+                if (trace != null) seedSources.put(ref, new Source(frames, time, message));
+                return;
+            }
             var levels = side(direction);
             levels.all.add(order);
             if (!order.supported) {
@@ -172,6 +179,7 @@ public final class ItchShadow {
             }
             if (engine == null) return;
             if (crossed()) {
+                if (trace != null) throw new DataGap("Ledger replay window entered a crossed book");
                 engine = null;
                 return;
             }
@@ -183,7 +191,10 @@ public final class ItchShadow {
 
         void forget(Resting order) {
             open.remove(order.ref);
-            if (preparing) return;
+            if (preparing) {
+                if (trace != null) seedSources.remove(order.ref);
+                return;
+            }
             var levels = side(order.side);
             levels.all.remove(order);
             if (!order.supported) levels.unsupported.remove(order);
@@ -197,7 +208,9 @@ public final class ItchShadow {
         void cancel(Resting order) {
             increment(Counter.CANCEL_COMMANDS);
             finished++;
-            if (engine.cancel(order.engineId, MAKER).status() != CancelStatus.CANCELLED) {
+            var result = engine.cancel(order.engineId, MAKER);
+            if (trace != null) record(order.ref, new JournalRecord.Cancel(traceSequence(), order.engineId, MAKER, result.status()));
+            if (result.status() != CancelStatus.CANCELLED) {
                 throw new IllegalStateException("Engine could not cancel " + order.reference());
             }
         }
@@ -211,6 +224,8 @@ public final class ItchShadow {
                 order.engineTotal -= quantity;
                 increment(Counter.MODIFY_COMMANDS);
                 var result = engine.modify(order.engineId, MAKER, order.price, order.engineTotal);
+                if (trace != null) record(order.ref, new JournalRecord.Modify(traceSequence(), order.engineId,
+                        MAKER, order.price, order.engineTotal, result.status(), result.trades()));
                 if (result.status() != ModifyStatus.MODIFIED || !result.trades().isEmpty()
                         || result.order().remainingQuantity() != order.remaining - quantity) {
                     throw new IllegalStateException("Engine could not reduce " + order.reference());
@@ -222,8 +237,9 @@ public final class ItchShadow {
 
         void place(Resting order) {
             increment(Counter.PLACE_COMMANDS);
-            var result = engine.place(new NewOrder(MAKER, symbol, order.side, order.price, order.remaining,
-                    order.reference()));
+            var command = new NewOrder(MAKER, symbol, order.side, order.price, order.remaining, order.reference());
+            var result = engine.place(command);
+            if (trace != null) recordPlace(order.ref, command, result);
             if (result.order().status() != OrderStatus.NEW || !result.trades().isEmpty()
                     || result.order().remainingQuantity() != order.remaining) {
                 throw new IllegalStateException("Engine could not insert " + order.reference());
@@ -300,7 +316,9 @@ public final class ItchShadow {
             // Deliberately hold out the observed maker price from the inferred IOC.
             long limit = takerSide == Side.BUY ? EngineLimits.MAX_PRICE : 1;
             increment(Counter.IOC_COMMANDS);
-            var result = engine.place(NewOrder.ioc(TAKER, symbol, takerSide, limit, quantity));
+            var command = NewOrder.ioc(TAKER, symbol, takerSide, limit, quantity);
+            var result = engine.place(command);
+            if (trace != null) recordPlace(expected.ref, command, result);
             increment(Counter.COMPARED);
             finished++;
             var trades = result.trades();
@@ -434,6 +452,66 @@ public final class ItchShadow {
     private long frames, time = -1;
     private String message = "", symbol = "";
     private Map<String, Object> firstDifference, failure;
+    private List<TraceCommand> trace;
+    private Map<Long, Source> seedSources;
+    private String tracePhase;
+    private int stockLocate, traceSeedCount, excludedSeedOrders;
+    private long traceFirstSeq;
+
+    private record Source(long ordinal, long time, String message) {}
+    record TraceCommand(String phase, long ordinal, long time, String message, String reference, JournalRecord expected) {}
+    record TraceResult(int locate, int seedCommands, int excludedSeedOrders, long frames, Map<String, Long> counts,
+                       List<TraceCommand> commands, List<OrderView> bids, List<OrderView> asks) {}
+
+    static TraceResult traceFundedWindow(Path archive, String ticker, long start, long end, long firstSequence)
+            throws IOException {
+        var shadow = new ItchShadow(new Config(archive, ticker, start, end, null, 1, "", Priority.REFERENCE));
+        shadow.trace = new ArrayList<>();
+        shadow.seedSources = new HashMap<>();
+        shadow.traceFirstSeq = firstSequence;
+        shadow.tracePhase = "SEED";
+        var book = shadow.selected.get(ticker);
+        book.preparing = true;
+        try {
+            shadow.scan();
+            if (book.engine == null || book.crossed()) throw new DataGap("No uncrossed funded window to validate");
+            shadow.tracePhase = "ENDING_BOOK";
+            book.compareBook();
+            if (shadow.firstDifference != null) throw new IllegalStateException(json(shadow.firstDifference));
+            if (shadow.count(Counter.COMPARED) == 0 || shadow.count(Counter.COMPARED) != shadow.count(Counter.VISIBLE_E)) {
+                throw new DataGap("Window requires at least one E execution and coverage of every E execution");
+            }
+        } catch (IOException | IllegalStateException error) {
+            throw new IOException("ITCH frame " + shadow.frames + " (" + shadow.message + ") at source ns "
+                    + shadow.time + ": " + error.getMessage(), error);
+        }
+        return new TraceResult(shadow.stockLocate, shadow.traceSeedCount, shadow.excludedSeedOrders,
+                shadow.frames, shadow.namedCounts(),
+                List.copyOf(shadow.trace), book.engine.openOrders(Side.BUY), book.engine.openOrders(Side.SELL));
+    }
+
+    private long traceSequence() { return traceFirstSeq + trace.size(); }
+
+    private void record(long ref, JournalRecord expected) {
+        var source = tracePhase.equals("SEED") ? seedSources.get(ref) : new Source(frames, time, message);
+        trace.add(new TraceCommand(tracePhase, source.ordinal, source.time, source.message, Long.toUnsignedString(ref), expected));
+    }
+
+    private void recordPlace(long ref, NewOrder command, PlaceResult result) {
+        record(ref, new JournalRecord.Place(traceSequence(), command, result.order().orderId(),
+                result.order().status(), result.reason(), result.trades()));
+    }
+
+    private void startTraceWindow(Book book) throws DataGap {
+        if (!book.seen || book.tradingState != 'T') throw new DataGap("Opening book is outside continuous trading");
+        prepareDayWindow();
+        if (book.crossed()) throw new DataGap("Opening book is crossed");
+        excludedSeedOrders = book.bids.unsupported.size() + book.asks.unsupported.size();
+        if (book.engine == null) book.rebuild();
+        seedSources.clear();
+        traceSeedCount = trace.size();
+        tracePhase = "WINDOW";
+    }
 
     private ItchShadow(Config config) throws IOException {
         this.config = config;
@@ -616,6 +694,9 @@ public final class ItchShadow {
                 time = feed.time();
                 if (time >= config.end) return;
                 boolean inWindow = time >= config.start;
+                if (trace != null && inWindow && tracePhase.equals("SEED")) {
+                    startTraceWindow(selected.get(config.selection));
+                }
                 if (type == 'R') {
                     var directory = selected.get(feed.symbol());
                     if ((book != null && book != directory)
@@ -627,6 +708,7 @@ public final class ItchShadow {
                             throw new DataGap("Cohort locate disagrees for " + directory.symbol);
                         }
                         directory.seen = true;
+                        if (trace != null) stockLocate = locate;
                         byLocate[locate] = directory;
                     }
                     continue;
@@ -635,7 +717,13 @@ public final class ItchShadow {
                 if (!book.seen) throw new DataGap("Selected stock event preceded its directory");
                 if (type == 'H') {
                     book.tradingState = (char) feed.bytes[19];
+                    if (trace != null && inWindow && book.tradingState != 'T') {
+                        throw new DataGap("Funded comparison requires uninterrupted continuous trading");
+                    }
                 } else {
+                    if (trace != null && inWindow && (type == 'B' || type == 'Q' || type == 'C')) {
+                        throw new DataGap("Funded comparison excludes auctions, trade breaks and price-override executions");
+                    }
                     if (inWindow) accountTrade(feed, type);
                     if (ItchHistory.isBookUpdate(type)) book.apply(feed, type, inWindow);
                 }
