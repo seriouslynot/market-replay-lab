@@ -18,7 +18,7 @@ The [maker-validation report](itch-shadow/README.md) shows the same history prod
 | --- | --- | --- |
 | [Trade export](nasdaq-itch-export/README.md) | Decode, maintain pricing state, and write CSV | Export throughput and worker tuning |
 | [Original-speed book replay](nasdaq-itch-close/README.md) | Mutate a public visible-book reconstruction | Feed-side reconstruction lag |
-| [Offline Java matching](itch-shadow-day/README.md) | Decode and replay into the matching core without pacing | Full-archive processing cost |
+| [Offline Java matching](itch-shadow-full-eviction/README.md) | Decode and replay into the matching core without pacing, before and after terminal-cache eviction | Full-archive processing cost and CPU, memory and GC observations |
 | [Original-speed Java matching](itch-shadow-1x/README.md) | Schedule by source timestamps and replay into the matching core | Pending updates and latency during the burst |
 | [Terminal cache change](itch-shadow-cache-eviction/README.md) | Same 30-minute 1× scenario with one cache policy change | The effect of removing cache-triggered order-book reloads |
 | [Application and HTTP](local-validation/README.md) | Generated client requests through the normal application path | Admission, journal, acknowledgements and recovery |

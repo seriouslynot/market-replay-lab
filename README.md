@@ -15,6 +15,6 @@ Replay recorded market data and check a trading engine against it. This reposito
 | When does the feed get busiest? | [Session view and peak chart](results/nasdaq-itch-day/README.md) | Volume, trade prints and book updates peak at different times. |
 | Does the engine pick the expected resting order? | [Matcher validation](results/itch-shadow/README.md) | Changing the order priority changes which maker trades, even at the same price. |
 | Can the matcher stay close to the source clock? | [Closing-peak analysis](results/itch-shadow-1x/bottleneck-analysis.md) | Backlog rises during the burst, and a GC pause delays the catch-up. |
-| How quickly can it drain an archive? | [Full-session matching benchmark](results/itch-shadow-day/README.md) | Offline elapsed time measures total work. The paced window measures backlog and delay. |
+| How quickly can it drain an archive? | [Full-speed archive comparison](results/itch-shadow-full-eviction/README.md) | The same archive and worker settings isolate the measured before-and-after wall time and resource use. |
 
 The [benchmark guide](results/README.md) maps each report to its timed path and explains how to read the plots. See [reproduction recipes](docs/replay-recipes.md) for Windows, fixed HTTP load, and the IEX and Coinbase experiments. [ITCH file walkthrough](docs/nasdaq-itch-file.md)

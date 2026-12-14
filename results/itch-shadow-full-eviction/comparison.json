@@ -1,0 +1,147 @@
+{
+  "baseline_code": "6ed5e1dcc3f1d7cfde570476da18a94f86a3064e",
+  "after_replay_code": "5a9fa03e1d0b43f71807fed1a3d6e431a1cbfe4a",
+  "baseline_engine": "2ae1ee0",
+  "after_engine": "43f99ea",
+  "archive_sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741",
+  "partition_weights_sha256": "97b352b243e2a0d0db8778a827099b122f0d688aebba28db230d253922209a9d",
+  "input_updates_by_source_second_match": true,
+  "comparable_executions": 15953991,
+  "ending_books_matched": 12114,
+  "same_archive_config": {
+    "workers": 8,
+    "decoder_workers": 6,
+    "max_heap_bytes": 8589934592,
+    "pacing": "none"
+  },
+  "wall_speedup": 1.3527929732682589,
+  "metrics": {
+    "wall_s": {
+      "before": 3036.063849958,
+      "after": 2244.293036667,
+      "delta": -791.7708132910002,
+      "reduction_percent": 26.07885908927618
+    },
+    "throughput_book_updates_per_s": {
+      "before": 274472.87052659574,
+      "after": 371304.97060114733,
+      "delta": 96832.10007455159,
+      "reduction_percent": -35.2792973268259
+    },
+    "process_tree_busy_cores": {
+      "before": 4.640910557754493,
+      "after": 4.933322642862552,
+      "delta": 0.29241208510805894,
+      "reduction_percent": -6.300748128391913
+    },
+    "process_tree_cpu_s": {
+      "before": 14093.61,
+      "after": 11075.26,
+      "delta": -3018.3500000000004,
+      "reduction_percent": 21.416443338505893
+    },
+    "java_cpu_s": {
+      "before": 13831.851372,
+      "after": 10826.85619,
+      "delta": -3004.9951819999987,
+      "reduction_percent": 21.725184150568957
+    },
+    "peak_footprint_bytes": {
+      "before": 8947866752,
+      "after": 8978881712,
+      "delta": 31014960,
+      "reduction_percent": -0.3466184830375087
+    },
+    "max_resident_bytes": {
+      "before": 5204328448,
+      "after": 5176770560,
+      "delta": -27557888,
+      "reduction_percent": 0.5295186165775216
+    },
+    "jvm_max_sampled_heap_bytes": {
+      "before": 8299304808,
+      "after": 8396675064,
+      "delta": 97370256,
+      "reduction_percent": -1.1732338822661543
+    },
+    "reader_backpressure_s": {
+      "before": 2628.850202636,
+      "after": 1926.840200987,
+      "delta": -702.0100016490003,
+      "reduction_percent": 26.704070127125572
+    },
+    "rebuilds": {
+      "before": 189490,
+      "after": 245,
+      "delta": -189245,
+      "reduction_percent": 99.87070557813077
+    },
+    "place_commands": {
+      "before": 805348333,
+      "after": 519422081,
+      "delta": -285926252,
+      "reduction_percent": 35.50342631677118
+    },
+    "cancel_commands": {
+      "before": 506268994,
+      "after": 506338060,
+      "delta": 69066,
+      "reduction_percent": -0.013642154826491311
+    },
+    "modify_commands": {
+      "before": 13249352,
+      "after": 13249352,
+      "delta": 0,
+      "reduction_percent": 0.0
+    },
+    "priority_level_repairs": {
+      "before": 987,
+      "after": 2709,
+      "delta": 1722,
+      "reduction_percent": -174.468085106383
+    },
+    "reader_backpressure_wall_share": {
+      "before": 0.865874478454189,
+      "after": 0.8585510757759828,
+      "delta": -0.007323402678206192,
+      "reduction_percent": 0.8457810988124249
+    },
+    "cache_triggered_book_rebuilds": {
+      "before": 189245,
+      "after": 0,
+      "delta": -189245,
+      "reduction_percent": 100.0
+    }
+  },
+  "close_peak_frame_mix": {
+    "time_et": "16:00:02",
+    "A": 29430,
+    "F": 7936,
+    "D": 1714266,
+    "U": 356,
+    "X": 278,
+    "E": 201,
+    "C": 0,
+    "Q": 0,
+    "P": 108,
+    "book_updates": 1752467
+  },
+  "optimized_gc": {
+    "pause_count": 1665,
+    "pause_total_ms": 718251.368,
+    "longest_pause_ms": 16764.371,
+    "full_gc_count": 49,
+    "max_heap_before_logged_gc_mib": 8192
+  },
+  "optimized_resources": {
+    "valid_samples": 213,
+    "approx_sample_spacing_s": 10,
+    "peak_java_cpu_pct": 652.5,
+    "peak_process_tree_cpu_pct": 692.0,
+    "peak_sampled_rss_kib": 4775072,
+    "system_swap_at_first_sample_mib": 1503.94,
+    "system_swap_at_last_sample_mib": 1056.12,
+    "system_swap_highest_sample_mib": 1559.44
+  },
+  "source_seconds_csv_sha256": "11fb9684cd264fc92067e7510b99645626617277f45e1b44bbd7cdb9ecaa0d02"
+}

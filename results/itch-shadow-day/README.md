@@ -2,6 +2,8 @@
 
 The input is the complete Nasdaq TotalView-ITCH session for December 10, 2025. The runner reads all directory entries and delivers each symbol's ordered visible book updates to its own `MatchingEngine`. The reference-order probe compares locally selected makers with the exchange's observable records. The engine build is `2ae1ee0`. Decompression and matching use CPU threads. [Benchmark environment](../README.md)
 
+The [full-speed terminal-cache comparison](../itch-shadow-full-eviction/README.md) uses this weighted run as its baseline.
+
 ## Completed full-session run
 
 The weighted run reached the Nasdaq end-of-messages frame and validated the gzip decoder's exit. An independent audit agreed on the complete number of source frames, stock locates and book updates, including the book-update count for every source second.

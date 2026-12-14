@@ -38,7 +38,7 @@ java -Xms3g -Xmx8g -XX:+UseG1GC -cp ".build;$EngineJar" ItchShadowDay $Archive d
 
 Use a fresh output directory. Set the revision argument to the actual engine build. Append an exclusive time after the decoder and thread count to preview the prefix. For a native preview, use `native 1 09:35:00` in those three argument positions. A preview can pass comparisons and will report that the complete file was not consumed.
 
-Outputs are `report.json` and `source-seconds.csv`. The source file is a dependency of the run and stays outside Git. The weight profile is generated separately and its scan time is outside the matching run. See the [M5 experiment and improvement plan](../results/itch-shadow-day/README.md). Use the [Nasdaq archive](https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/) to obtain it, then compare the SHA-256 digest with the [sample manifest](../results/itch-shadow/manifest.json).
+Outputs are `report.json` and `source-seconds.csv`. The source file is a dependency of the run and stays outside Git. The weight profile is generated separately and its scan time is outside the matching run. See the [full-speed comparison](../results/itch-shadow-full-eviction/README.md) for the GC flags and macOS resource sampler used in the repeat run. Use the [Nasdaq archive](https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/) to obtain it, then compare the SHA-256 digest with the [sample manifest](../results/itch-shadow/manifest.json).
 
 ## Measure a peak at 1×
 
