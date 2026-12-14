@@ -1,6 +1,6 @@
-# 500-stock opening replay on Apple M5
+# 500-stock synthetic durability replay
 
-The December 10, 2026 run replayed the December 9 regular-session open from 09:30 through 09:35 Eastern Time at 1×. The historical SIP tape contained 1,087,998 reported trades across 500 Nasdaq-listed symbols. The run used an Apple M5 with 16 GB RAM, Temurin 21.0.2, and a 3 GiB Java heap.
+The December 10, 2026 run replayed the December 9 regular-session open from 09:30 through 09:35 Eastern Time at 1×. The historical SIP tape contained 1,087,998 reported trades across 500 Nasdaq-listed symbols. The run used Temurin 21.0.2 and a 3 GiB Java heap on the [default benchmark machine](../README.md).
 
 Each timestamp scheduled two synthetic Java commands for that symbol, one fixed-price, one-unit maker order and one IOC taker. Eight writers owned the 500 books and their individual GROUP journals. Group size was capped at 256 source scenarios per book. The flush target was 50 ms. The measured path started at scheduled dispatch and ended when the journal group finished flushing. The driver called TradingCore in process.
 
@@ -22,9 +22,11 @@ The busiest second was 09:30:02 ET. All 50,370 scenarios from that second were a
 
 ![Admitted scenarios, durable completions and backlog](arrival-and-backlog.png)
 
+**How to read the chart.** Source arrivals peak before durable completions. The difference accumulates as pending work while the per-symbol journals flush. The dispatch P99 is under 1 ms, but durable completion P99 reaches 9.12 seconds, which places the long wait after dispatch in this configuration.
+
 ## Reproduce
 
-Build the `engine-core` JAR from [java-trading-system at 722649f](https://github.com/seriouslynot/java-trading-system/commit/722649f) using Java 21. With authorized access, capture the historical window locally with [nasdaq_batch.py](../../src/nasdaq_batch.py), using the Nasdaq listing snapshot, feed SIP, date 2026-12-09, 500 symbols, and five minutes. The original archive and schedule SHA-256 digests are in the environment record.
+Build the `engine-core` JAR from [java-trading-system at 2ae1ee0](https://github.com/seriouslynot/java-trading-system/commit/2ae1ee096a1073740194ef7aa26370f9fcace903) using Java 21. This revision has the same tree as the original recorded hash. With authorized access, capture the historical window locally with [nasdaq_batch.py](../../src/nasdaq_batch.py), using the Nasdaq listing snapshot, feed SIP, date 2026-12-09, 500 symbols, and five minutes. The original archive and schedule SHA-256 digests are in the environment record.
 
 ```sh
 python3 src/prepare_nasdaq_timing.py --tape "$CAPTURE/events.jsonl.gz" \

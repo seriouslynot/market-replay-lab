@@ -1,6 +1,6 @@
-# M5 full-session matching performance
+# Full-session matching performance
 
-The input is the complete Nasdaq TotalView-ITCH session for December 10, 2025. The runner reads all directory entries and delivers each symbol's ordered visible book updates to its own `MatchingEngine`. The reference-order probe compares locally selected makers with the exchange's observable records. The engine build is `2ae1ee0`. The host is an Apple M5 with four performance cores, six efficiency cores and 16 GiB of memory. Decompression and matching use CPU threads.
+The input is the complete Nasdaq TotalView-ITCH session for December 10, 2025. The runner reads all directory entries and delivers each symbol's ordered visible book updates to its own `MatchingEngine`. The reference-order probe compares locally selected makers with the exchange's observable records. The engine build is `2ae1ee0`. Decompression and matching use CPU threads. [Benchmark environment](../README.md)
 
 ## Completed full-session run
 
@@ -28,6 +28,8 @@ The report status is **PASS**. 7,139,570 non-displayed P prints and 24,350 aucti
 Skipped E probes include 39 crossed books, 0 non-trading states and 0 affected by engine limits. The adapter performed 189,245 terminal-cache reseeds and quarantined 0 symbols.
 
 ![Market-session book peaks from 08:30 to 17:00 ET and wall-clock matching progress](m5-full-session.png)
+
+**How to read the chart.** The upper panel follows the exchange clock. The lower panel follows elapsed time on the replay machine. A flatter section in the lower panel means fewer frames were processed per wall-clock second. Both runs reached 160 million frames, so their elapsed times can be compared there. The fixed-partition run was stopped early.
 
 In the completed run, the reader spent 2,628.85 seconds waiting for workers to recycle input batches, about 86.6% of the matching wall time. The busiest worker by update count processed 120.14 million updates and the lightest processed 96.23 million, a 1.25× ratio. The reader still spent roughly 823.30 seconds waiting on its most constrained worker. The matching path averaged 4.64 busy CPU cores across the process tree, including decompression. These observations motivate measuring the cost of each symbol and moving from fixed worker ownership to more virtual shards.
 

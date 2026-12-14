@@ -1,8 +1,10 @@
 # Nasdaq Closing Bell Book Replay
 
-This replay covers **15:57:32–16:02:32 Eastern** on December 10, 2025, centered on the full-archive maximum of **1,752,467 visible-book updates** in the second starting **16:00:02**. The input was `S121025-v50.txt.gz`, SHA-256 `5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741`. The test used an Apple M5 with 16 GB of memory, JDK 21 and a 5 GiB maximum Java heap.
+This replay covers **15:57:32–16:02:32 Eastern** on December 10, 2025, centered on the full-archive maximum of **1,752,467 visible-book updates** in the second starting **16:00:02**. The input was `S121025-v50.txt.gz`, SHA-256 `5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741`. It used a 5 GiB maximum Java heap on the [default benchmark machine](../README.md).
 
 ![Closing replay and trade-peak comparison](itch-close-peaks.png)
+
+**How to read the chart.** The most updates arrived at 16:00:02. The largest instantaneous pending count occurred earlier, at 15:59:50, and cleared within that second. The volume and backlog peaks measure different things. A second can carry more updates overall and still give the book worker time to absorb them between bursts.
 
 ## Full-book replay
 

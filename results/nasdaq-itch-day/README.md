@@ -1,8 +1,10 @@
 # Nasdaq ITCH Full Day and Timed Peak
 
-The benchmark used the official [December 10, 2025 Nasdaq TotalView-ITCH sample](https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/) on an Apple M5 with 16 GB of RAM and JDK 21. The source was 11,557,662,295 compressed bytes, with SHA-256 `5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741`. The benchmark streamed the gzip file from local storage.
+The benchmark streamed the official [December 10, 2025 Nasdaq TotalView-ITCH sample](https://emi.nasdaq.com/ITCH/Nasdaq%20ITCH/) from local storage. The source was 11,557,662,295 compressed bytes, with SHA-256 `5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741`. [Benchmark environment and measurement guide](../README.md)
 
 ![Market-session peaks with one hour before open and after close, plus five-minute replay](itch-day-peaks.png)
+
+**How to read the chart.** The left column shows three distinct peaks. More trades were printed at 15:50, the auction dominated the share-volume spike at 16:00, and the book-update peak came at 16:00:02. The right column zooms into the five-minute trade-count peak. Its lag is for the aggregation step. For the cost of mutating order-book state near the close, see the [separate closing replay](../nasdaq-itch-close/README.md).
 
 | Measurement | Observed result |
 | --- | ---: |

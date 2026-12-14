@@ -1,6 +1,6 @@
 # Nasdaq closing peaks through Java MatchingEngine at 1×
 
-The Apple M5 with 16 GiB replayed the December 10, 2025 Nasdaq ITCH archive from 15:35 to 16:05 ET with eight matching workers and six rapidgzip threads. The prefix restored 3,860,136 visible orders in 42.04 seconds before the clock started. The complete command took 30 minutes and 42.89 seconds.
+This run replayed the December 10, 2025 Nasdaq ITCH archive from 15:35 to 16:05 ET with eight matching workers and six rapidgzip threads. The prefix restored 3,860,136 visible orders in 42.04 seconds before the clock started. The complete command took 30 minutes and 42.89 seconds. [Benchmark environment](../README.md)
 
 **Correctness passed. Peak-time lag is still measurable in seconds.** The independent input scan agreed on all 1,800 seconds. The engine applied all 81,976,477 scheduled book updates and all 3,012,685 comparable executions matched. Ending comparison covered 12,100 books. The other 14 were crossed at the selected end time. One update was pending at the 16:05 deadline and completed 51.65 ms later.
 
@@ -14,6 +14,8 @@ Completions in a clock second can include updates scheduled during an earlier se
 The 15:50 wave returned to fewer than 100 pending updates by the end of 15:50:06. The closing wave reached 5,256,124 pending updates at a millisecond boundary in 16:00:03. It returned to fewer than 100 by the end of 16:00:32. New live arrivals can leave a small residual at a second boundary even after a large wave has drained.
 
 ![Scheduled and completed updates, backlog, and latency around both peaks](performance.png)
+
+**How to read the chart.** The 15:50 arrival spike leaves a small backlog compared with the closing burst. At the close, completed work falls behind arrivals and the gap accumulates in the middle plot. The later completion spike is the engine catching up after arrivals drop. Read the lag panel by source due time to see how long the updates caught in that backlog waited.
 
 ## What to optimize
 

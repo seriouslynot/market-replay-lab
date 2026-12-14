@@ -1,6 +1,6 @@
 # Terminal cache eviction at the Nasdaq close
 
-Both runs covered the same Nasdaq TotalView-ITCH window on December 10, 2025 from **15:35 to 16:05 ET at 1×**. They used the same Apple M5 with 16 GiB RAM, Temurin 21.0.2, 3 GiB initial and 8 GiB maximum Java heap, G1, six rapidgzip threads, eight Java workers, and the same symbol weights and adaptive terminal budget. The comparison reuses the previously recorded baseline. Each run covered the same 1,800 market seconds. [Baseline](../itch-shadow-1x/README.md)
+Both runs covered the same Nasdaq TotalView-ITCH window on December 10, 2025 from **15:35 to 16:05 ET at 1×**. They used the [default benchmark machine](../README.md), Temurin 21.0.2, 3 GiB initial and 8 GiB maximum Java heap, G1, six rapidgzip threads, eight Java workers, and the same symbol weights and adaptive terminal budget. The comparison reuses the previously recorded baseline. Each run covered the same 1,800 market seconds. [Baseline](../itch-shadow-1x/README.md)
 
 The only processing change was how the replay handles the terminal-order threshold. The baseline replaced the symbol's engine and reinserted its live orders. The revised runner clears the terminal lookup map on the owning thread. It retains the live order book, quantities, queue order and sequence IDs. This comparison keeps the threshold policy, pacing and per-symbol routing unchanged. [Engine change](https://github.com/seriouslynot/java-trading-system/commit/43f99ea44fd916f7f25cbece5afa67b209e0a291) · [Replay change](https://github.com/seriouslynot/market-replay-lab/commit/5a9fa03e1d0b43f71807fed1a3d6e431a1cbfe4a)
 
@@ -28,6 +28,8 @@ The closing backlog returned to at most 100 updates by the end of **16:00:22 ET*
 **Correctness matched.** The independently scanned input and both runs agreed on every one of the **1,800** per-second order-book counts. Both runs applied **81,976,477** book updates, passed all **3,012,685** comparable maker executions with zero mismatches, and matched **12,100** ending books. The same **14** crossed ending books were outside comparison. The measured input archive SHA-256 matched the baseline manifest.
 
 ![Before and after near the close and total GC pause time](comparison.png)
+
+**How to read the chart.** The baseline's backlog curve flattens around the long GC stop. With terminal eviction, the queue drains sooner and the lag crest is lower. The remaining crest shows that the traffic burst still exceeds the matcher’s instantaneous processing rate.
 
 - [Measured output](report.json)
 - [Machine-readable comparison and 15:50 / 16:00:02 breakdown](comparison.json)
