@@ -1,0 +1,2054 @@
+{
+  "source_sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741",
+  "routes_sha256": "0ae97db0cf18fa5a8bf4bda2da6e441e525133b495a4b51b546529b34b9aaf57",
+  "results": {
+    "open-ORIGINAL": {
+      "first": {
+        "seed_orders": 871271,
+        "warm_updates": 478197,
+        "policy": "ORIGINAL",
+        "window": "open",
+        "first_timed_ordinal": 27730433,
+        "preparation_ns": 1794574792,
+        "wall_ns": 36081666541,
+        "cpu_ns": 186105407000,
+        "gc_ms": 8065,
+        "updates_per_s": 880294.8157593528,
+        "timed_journal": {
+          "force_ns": 23523288677,
+          "forces": 4568,
+          "postings": 2152456,
+          "records": 37361689
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 31762504,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 16664657,
+          "closing_cross": 0,
+          "compared": 538094,
+          "cross_q": 12117,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 538094,
+          "mismatch": 0,
+          "modify_commands": 404517,
+          "non_displayed_p": 254967,
+          "non_printable_c": 1011,
+          "non_trading_state": 0,
+          "opening_cross": 12114,
+          "pass": 538094,
+          "place_commands": 19750921,
+          "priority_level_repairs": 1458,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 7,
+          "terminal_cache_evictions": 64869,
+          "unsupported_orders": 98,
+          "visible_c": 16810,
+          "visible_e": 538094
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "wait_ns": 2464571509,
+            "frames": 4049356
+          },
+          {
+            "wait_ns": 3161291,
+            "frames": 3725831
+          },
+          {
+            "wait_ns": 404195707,
+            "frames": 4058099
+          },
+          {
+            "wait_ns": 4183116763,
+            "frames": 4397411
+          },
+          {
+            "wait_ns": 178659291,
+            "frames": 3619550
+          },
+          {
+            "wait_ns": 3101250,
+            "frames": 3797313
+          },
+          {
+            "wait_ns": 150123792,
+            "frames": 3759414
+          },
+          {
+            "wait_ns": 26662106536,
+            "frames": 4622635
+          }
+        ],
+        "ending_checked": 12086,
+        "ending_excluded": 28,
+        "lane_records": [
+          5094886,
+          4816790,
+          5426837,
+          5430700,
+          4829905,
+          5061780,
+          5045723,
+          5252598,
+          74029,
+          167111,
+          387292,
+          190925,
+          113105,
+          87603,
+          174166,
+          107825
+        ],
+        "status": "PASS"
+      },
+      "first_process_s": 46.58
+    },
+    "open-STATIC": {
+      "first": {
+        "seed_orders": 871271,
+        "warm_updates": 478197,
+        "policy": "STATIC",
+        "window": "open",
+        "first_timed_ordinal": 27730433,
+        "preparation_ns": 1802057083,
+        "wall_ns": 49005950500,
+        "cpu_ns": 228095689000,
+        "gc_ms": 12305,
+        "updates_per_s": 648135.6585462004,
+        "timed_journal": {
+          "force_ns": 25805324349,
+          "forces": 4568,
+          "postings": 2152456,
+          "records": 37361689
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 31762504,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 16664657,
+          "closing_cross": 0,
+          "compared": 538094,
+          "cross_q": 12117,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 538094,
+          "mismatch": 0,
+          "modify_commands": 404517,
+          "non_displayed_p": 254967,
+          "non_printable_c": 1011,
+          "non_trading_state": 0,
+          "opening_cross": 12114,
+          "pass": 538094,
+          "place_commands": 19750921,
+          "priority_level_repairs": 1458,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 7,
+          "terminal_cache_evictions": 64869,
+          "unsupported_orders": 98,
+          "visible_c": 16810,
+          "visible_e": 538094
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "frames": 3788414,
+            "wait_ns": 633170918
+          },
+          {
+            "frames": 3895633,
+            "wait_ns": 950772164
+          },
+          {
+            "frames": 4058099,
+            "wait_ns": 2741306299
+          },
+          {
+            "frames": 4455829,
+            "wait_ns": 33840360404
+          },
+          {
+            "frames": 3952261,
+            "wait_ns": 1532401047
+          },
+          {
+            "frames": 3999165,
+            "wait_ns": 2526158041
+          },
+          {
+            "frames": 3802588,
+            "wait_ns": 2432523785
+          },
+          {
+            "frames": 4077620,
+            "wait_ns": 1718265249
+          }
+        ],
+        "ending_checked": 12086,
+        "ending_excluded": 28,
+        "lane_records": [
+          5094886,
+          4816790,
+          5426837,
+          5430700,
+          4829905,
+          5061780,
+          5045723,
+          5252598,
+          74029,
+          167111,
+          387292,
+          190925,
+          113105,
+          87603,
+          174166,
+          107825
+        ],
+        "status": "PASS"
+      },
+      "first_process_s": 59.7
+    },
+    "open-RESERVE": {
+      "first": {
+        "seed_orders": 871271,
+        "warm_updates": 478197,
+        "policy": "RESERVE",
+        "window": "open",
+        "first_timed_ordinal": 27730433,
+        "preparation_ns": 1889319667,
+        "wall_ns": 78805461583,
+        "cpu_ns": 314826039000,
+        "gc_ms": 17821,
+        "updates_per_s": 403049.5267963996,
+        "timed_journal": {
+          "force_ns": 27472767872,
+          "forces": 4573,
+          "postings": 2152456,
+          "records": 37361689
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 31762504,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 16664657,
+          "closing_cross": 0,
+          "compared": 538094,
+          "cross_q": 12117,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 538094,
+          "mismatch": 0,
+          "modify_commands": 404517,
+          "non_displayed_p": 254967,
+          "non_printable_c": 1011,
+          "non_trading_state": 0,
+          "opening_cross": 12114,
+          "pass": 538094,
+          "place_commands": 19750921,
+          "priority_level_repairs": 1458,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 7,
+          "terminal_cache_evictions": 64869,
+          "unsupported_orders": 98,
+          "visible_c": 16810,
+          "visible_e": 538094
+        },
+        "transfers": [
+          {
+            "next_source_ordinal": 27730433,
+            "enabled": "true",
+            "barrier_ns": 114625
+          },
+          {
+            "next_source_ordinal": 44894027,
+            "enabled": "false",
+            "barrier_ns": 286289458
+          }
+        ],
+        "workers": [
+          {
+            "frames": 3858409,
+            "wait_ns": 1002354754
+          },
+          {
+            "frames": 3725831,
+            "wait_ns": 110274581
+          },
+          {
+            "frames": 4058099,
+            "wait_ns": 7831089174
+          },
+          {
+            "frames": 4328164,
+            "wait_ns": 3647767619
+          },
+          {
+            "frames": 3619550,
+            "wait_ns": 1298582251
+          },
+          {
+            "frames": 3797313,
+            "wait_ns": 537332870
+          },
+          {
+            "frames": 3759414,
+            "wait_ns": 221302376
+          },
+          {
+            "frames": 4338936,
+            "wait_ns": 59271503096
+          },
+          {
+            "frames": 543893,
+            "wait_ns": 0
+          }
+        ],
+        "ending_checked": 12086,
+        "ending_excluded": 28,
+        "lane_records": [
+          5094886,
+          4816790,
+          5426837,
+          5430700,
+          4829905,
+          5061780,
+          5045723,
+          5252598,
+          74029,
+          167111,
+          387292,
+          190925,
+          113105,
+          87603,
+          174166,
+          107825
+        ],
+        "status": "PASS"
+      },
+      "first_process_s": 94.67
+    },
+    "middle-ORIGINAL": {
+      "first": {
+        "seed_orders": 3829308,
+        "warm_updates": 1652215,
+        "policy": "ORIGINAL",
+        "window": "middle",
+        "first_timed_ordinal": 530778480,
+        "preparation_ns": 10814877959,
+        "wall_ns": 125498397625,
+        "cpu_ns": 597042320000,
+        "gc_ms": 20759,
+        "updates_per_s": 494677.1924969428,
+        "timed_journal": {
+          "force_ns": 64842219170,
+          "forces": 10000,
+          "postings": 3256784,
+          "records": 81864081
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 62081195,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 39736538,
+          "closing_cross": 0,
+          "compared": 814190,
+          "cross_q": 2,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 814190,
+          "mismatch": 0,
+          "modify_commands": 929649,
+          "non_displayed_p": 310269,
+          "non_printable_c": 61,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 814190,
+          "place_commands": 40380766,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 3,
+          "terminal_cache_evictions": 158241,
+          "unsupported_orders": 0,
+          "visible_c": 32897,
+          "visible_e": 814190
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "wait_ns": 288569123,
+            "frames": 7986739
+          },
+          {
+            "wait_ns": 0,
+            "frames": 7438751
+          },
+          {
+            "wait_ns": 161645500,
+            "frames": 7866168
+          },
+          {
+            "wait_ns": 320662624,
+            "frames": 8095219
+          },
+          {
+            "wait_ns": 23078001,
+            "frames": 7006149
+          },
+          {
+            "wait_ns": 235919126,
+            "frames": 7049925
+          },
+          {
+            "wait_ns": 141576957,
+            "frames": 7770688
+          },
+          {
+            "wait_ns": 117607758832,
+            "frames": 9177837
+          }
+        ],
+        "ending_checked": 12092,
+        "ending_excluded": 22,
+        "lane_records": [
+          10978128,
+          10384812,
+          11083707,
+          10734477,
+          9863962,
+          10012383,
+          11123394,
+          11047192,
+          52555,
+          636511,
+          1262067,
+          111683,
+          75798,
+          130620,
+          251512,
+          113438
+        ],
+        "status": "PASS"
+      },
+      "first_process_s": 9268.79,
+      "retry": {
+        "seed_orders": 3829308,
+        "warm_updates": 1652215,
+        "policy": "ORIGINAL",
+        "window": "middle",
+        "first_timed_ordinal": 530778480,
+        "preparation_ns": 10505696667,
+        "wall_ns": 142340048916,
+        "cpu_ns": 718892288000,
+        "gc_ms": 29357,
+        "updates_per_s": 436147.06804433063,
+        "timed_journal": {
+          "force_ns": 51229169702,
+          "forces": 10000,
+          "postings": 3256784,
+          "records": 81864081
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 62081195,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 39736538,
+          "closing_cross": 0,
+          "compared": 814190,
+          "cross_q": 2,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 814190,
+          "mismatch": 0,
+          "modify_commands": 929649,
+          "non_displayed_p": 310269,
+          "non_printable_c": 61,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 814190,
+          "place_commands": 40380766,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 3,
+          "terminal_cache_evictions": 158241,
+          "unsupported_orders": 0,
+          "visible_c": 32897,
+          "visible_e": 814190
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "wait_ns": 113993251,
+            "frames": 7986739
+          },
+          {
+            "wait_ns": 0,
+            "frames": 7438751
+          },
+          {
+            "wait_ns": 332328167,
+            "frames": 7866168
+          },
+          {
+            "wait_ns": 80279084,
+            "frames": 8095219
+          },
+          {
+            "wait_ns": 0,
+            "frames": 7006149
+          },
+          {
+            "wait_ns": 0,
+            "frames": 7049925
+          },
+          {
+            "wait_ns": 72515751,
+            "frames": 7770688
+          },
+          {
+            "wait_ns": 135159264814,
+            "frames": 9177837
+          }
+        ],
+        "ending_checked": 12092,
+        "ending_excluded": 22,
+        "lane_records": [
+          10978128,
+          10384812,
+          11083707,
+          10734477,
+          9863962,
+          10012383,
+          11123394,
+          11047192,
+          52555,
+          636511,
+          1262067,
+          111683,
+          75798,
+          130620,
+          251512,
+          113438
+        ],
+        "status": "PASS"
+      },
+      "retry_process_s": 156.29,
+      "retry_verification": {
+        "started": 1797299915.886236,
+        "process_s": 156.3040418624878,
+        "monotonic_s": 156.30460154099273,
+        "sha256": [
+          "43fc969337dd31c255a10b304610f85488229c5a1badb5c08083c28c09a61da9",
+          "f68daa47b21c62b25d9540021d80f3450159bb56c0c1a667cff394419e4e0ed5",
+          "661e7d618d883f556eab9f56c074cfbd5f6d55d1f9329de75a3ff9f5fdff524d",
+          "6dd1420a99bc669452b4a937be5e0b0098759e351a179867181f4239f1ee70b6",
+          "98258237735a429465186ae4882cafa4dae46a6f72f59e7394e8052b43274d69",
+          "d50a008c3ab8830ab9d94ad1d9384c22b5bbf0c09292432c13495a09032829ae",
+          "c7b1bb64b3a074ce3b345390c74ddd85b6bf5e2cd7301062c790fb9204886a58",
+          "c41994eebdab273c76192dac6d4e3f0e1237736b234796c86799a38391c2df07",
+          "ccb095061ab825b801fb08712b7782d3116403f1933b9d8da4ce5a309bb890f1",
+          "2a89c5ce2376417a97240967e29692fd5b7865759013d5561a0a72742b7dfd2e",
+          "d6df34ce1086a552e3cd2d4324906351bafc941813026b4edb748f2ee4c457c5",
+          "f983bf96b13bac838de2bb23a57c7d76b3b495dea3ef5527b67cf47b3d78f46a",
+          "2cb9c48357450e9c2eacf3718b7e7cfd92f6d322f3c3749b12477804df132841",
+          "6a4f81d4575b27d2fdaf9367b83447a144cfe3b97ab95ff8f3bd289735e783c4",
+          "6dd6b7b6bd069cda424817a45e01134693877272d58ff81b195327a38822f69c",
+          "400d2f6515ed4d91acd263a7cefde568e43fa651de845d8cc4a823e75397d51a"
+        ],
+        "matched_reference": true
+      }
+    },
+    "middle-STATIC": {
+      "first": {
+        "seed_orders": 3829308,
+        "warm_updates": 1652215,
+        "policy": "STATIC",
+        "window": "middle",
+        "first_timed_ordinal": 530778480,
+        "preparation_ns": 8452823417,
+        "wall_ns": 136052956083,
+        "cpu_ns": 625343923000,
+        "gc_ms": 31463,
+        "updates_per_s": 456301.698892356,
+        "timed_journal": {
+          "force_ns": 68666256633,
+          "forces": 10000,
+          "postings": 3256784,
+          "records": 81864081
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 62081195,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 39736538,
+          "closing_cross": 0,
+          "compared": 814190,
+          "cross_q": 2,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 814190,
+          "mismatch": 0,
+          "modify_commands": 929649,
+          "non_displayed_p": 310269,
+          "non_printable_c": 61,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 814190,
+          "place_commands": 40380766,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 3,
+          "terminal_cache_evictions": 158241,
+          "unsupported_orders": 0,
+          "visible_c": 32897,
+          "visible_e": 814190
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "frames": 7772718,
+            "wait_ns": 8619634874
+          },
+          {
+            "frames": 7523700,
+            "wait_ns": 2980795541
+          },
+          {
+            "frames": 7866168,
+            "wait_ns": 35838911345
+          },
+          {
+            "frames": 7923829,
+            "wait_ns": 16768729668
+          },
+          {
+            "frames": 7968952,
+            "wait_ns": 17816395885
+          },
+          {
+            "frames": 7560284,
+            "wait_ns": 4860017744
+          },
+          {
+            "frames": 7796077,
+            "wait_ns": 23549581529
+          },
+          {
+            "frames": 7979748,
+            "wait_ns": 16360867831
+          }
+        ],
+        "ending_checked": 12092,
+        "ending_excluded": 22,
+        "lane_records": [
+          10978128,
+          10384812,
+          11083707,
+          10734477,
+          9863962,
+          10012383,
+          11123394,
+          11047192,
+          52555,
+          636511,
+          1262067,
+          111683,
+          75798,
+          130620,
+          251512,
+          113438
+        ],
+        "status": "PASS"
+      },
+      "first_process_s": 4324.94,
+      "retry": {
+        "seed_orders": 3829308,
+        "warm_updates": 1652215,
+        "policy": "STATIC",
+        "window": "middle",
+        "first_timed_ordinal": 530778480,
+        "preparation_ns": 11433260041,
+        "wall_ns": 177800390750,
+        "cpu_ns": 808610747000,
+        "gc_ms": 36419,
+        "updates_per_s": 349162.3091385135,
+        "timed_journal": {
+          "force_ns": 62791127992,
+          "forces": 10000,
+          "postings": 3256784,
+          "records": 81864081
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 62081195,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 39736538,
+          "closing_cross": 0,
+          "compared": 814190,
+          "cross_q": 2,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 814190,
+          "mismatch": 0,
+          "modify_commands": 929649,
+          "non_displayed_p": 310269,
+          "non_printable_c": 61,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 814190,
+          "place_commands": 40380766,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 3,
+          "terminal_cache_evictions": 158241,
+          "unsupported_orders": 0,
+          "visible_c": 32897,
+          "visible_e": 814190
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "frames": 7772718,
+            "wait_ns": 11036062379
+          },
+          {
+            "frames": 7523700,
+            "wait_ns": 3900810002
+          },
+          {
+            "frames": 7866168,
+            "wait_ns": 55963537130
+          },
+          {
+            "frames": 7923829,
+            "wait_ns": 17782920501
+          },
+          {
+            "frames": 7968952,
+            "wait_ns": 11286670714
+          },
+          {
+            "frames": 7560284,
+            "wait_ns": 868461370
+          },
+          {
+            "frames": 7796077,
+            "wait_ns": 43716040834
+          },
+          {
+            "frames": 7979748,
+            "wait_ns": 25343436530
+          }
+        ],
+        "ending_checked": 12092,
+        "ending_excluded": 22,
+        "lane_records": [
+          10978128,
+          10384812,
+          11083707,
+          10734477,
+          9863962,
+          10012383,
+          11123394,
+          11047192,
+          52555,
+          636511,
+          1262067,
+          111683,
+          75798,
+          130620,
+          251512,
+          113438
+        ],
+        "status": "PASS"
+      },
+      "retry_process_s": 192.6,
+      "retry_verification": {
+        "started": 1797299580.127688,
+        "process_s": 192.62101817131042,
+        "monotonic_s": 192.6213999169995,
+        "sha256": [
+          "43fc969337dd31c255a10b304610f85488229c5a1badb5c08083c28c09a61da9",
+          "f68daa47b21c62b25d9540021d80f3450159bb56c0c1a667cff394419e4e0ed5",
+          "661e7d618d883f556eab9f56c074cfbd5f6d55d1f9329de75a3ff9f5fdff524d",
+          "6dd1420a99bc669452b4a937be5e0b0098759e351a179867181f4239f1ee70b6",
+          "98258237735a429465186ae4882cafa4dae46a6f72f59e7394e8052b43274d69",
+          "d50a008c3ab8830ab9d94ad1d9384c22b5bbf0c09292432c13495a09032829ae",
+          "c7b1bb64b3a074ce3b345390c74ddd85b6bf5e2cd7301062c790fb9204886a58",
+          "c41994eebdab273c76192dac6d4e3f0e1237736b234796c86799a38391c2df07",
+          "ccb095061ab825b801fb08712b7782d3116403f1933b9d8da4ce5a309bb890f1",
+          "2a89c5ce2376417a97240967e29692fd5b7865759013d5561a0a72742b7dfd2e",
+          "d6df34ce1086a552e3cd2d4324906351bafc941813026b4edb748f2ee4c457c5",
+          "f983bf96b13bac838de2bb23a57c7d76b3b495dea3ef5527b67cf47b3d78f46a",
+          "2cb9c48357450e9c2eacf3718b7e7cfd92f6d322f3c3749b12477804df132841",
+          "6a4f81d4575b27d2fdaf9367b83447a144cfe3b97ab95ff8f3bd289735e783c4",
+          "6dd6b7b6bd069cda424817a45e01134693877272d58ff81b195327a38822f69c",
+          "400d2f6515ed4d91acd263a7cefde568e43fa651de845d8cc4a823e75397d51a"
+        ],
+        "matched_reference": true
+      }
+    },
+    "middle-RESERVE": {
+      "first": {
+        "seed_orders": 3829308,
+        "warm_updates": 1652215,
+        "policy": "RESERVE",
+        "window": "middle",
+        "first_timed_ordinal": 530778480,
+        "preparation_ns": 10351167167,
+        "wall_ns": 139388204666,
+        "cpu_ns": 633274527000,
+        "gc_ms": 25603,
+        "updates_per_s": 445383.4178348022,
+        "timed_journal": {
+          "force_ns": 72890895349,
+          "forces": 10010,
+          "postings": 3256784,
+          "records": 81864081
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 62081195,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 39736538,
+          "closing_cross": 0,
+          "compared": 814190,
+          "cross_q": 2,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 814190,
+          "mismatch": 0,
+          "modify_commands": 929649,
+          "non_displayed_p": 310269,
+          "non_printable_c": 61,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 814190,
+          "place_commands": 40380766,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 3,
+          "terminal_cache_evictions": 158241,
+          "unsupported_orders": 0,
+          "visible_c": 32897,
+          "visible_e": 814190
+        },
+        "transfers": [
+          {
+            "barrier_ns": 87233417,
+            "next_source_ordinal": 534517175,
+            "enabled": "true"
+          },
+          {
+            "barrier_ns": 462187792,
+            "next_source_ordinal": 588260031,
+            "enabled": "false"
+          }
+        ],
+        "workers": [
+          {
+            "wait_ns": 23460791255,
+            "frames": 7804460
+          },
+          {
+            "wait_ns": 2654912331,
+            "frames": 7438751
+          },
+          {
+            "wait_ns": 25774325622,
+            "frames": 7866168
+          },
+          {
+            "wait_ns": 5270220710,
+            "frames": 7736903
+          },
+          {
+            "wait_ns": 55881916,
+            "frames": 7006149
+          },
+          {
+            "wait_ns": 1506646042,
+            "frames": 7049925
+          },
+          {
+            "wait_ns": 27025547954,
+            "frames": 7770688
+          },
+          {
+            "wait_ns": 40454345531,
+            "frames": 8144295
+          },
+          {
+            "wait_ns": 0,
+            "frames": 1574137
+          }
+        ],
+        "ending_checked": 12092,
+        "ending_excluded": 22,
+        "lane_records": [
+          10978128,
+          10384812,
+          11083707,
+          10734477,
+          9863962,
+          10012383,
+          11123394,
+          11047192,
+          52555,
+          636511,
+          1262067,
+          111683,
+          75798,
+          130620,
+          251512,
+          113438
+        ],
+        "status": "PASS"
+      },
+      "first_process_s": 8297.52,
+      "retry": {
+        "seed_orders": 3829308,
+        "warm_updates": 1652215,
+        "policy": "RESERVE",
+        "window": "middle",
+        "first_timed_ordinal": 530778480,
+        "preparation_ns": 10493435500,
+        "wall_ns": 118711045375,
+        "cpu_ns": 654082355000,
+        "gc_ms": 22844,
+        "updates_per_s": 522960.56195857585,
+        "timed_journal": {
+          "force_ns": 53304068454,
+          "forces": 10010,
+          "postings": 3256784,
+          "records": 81864081
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 62081195,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 39736538,
+          "closing_cross": 0,
+          "compared": 814190,
+          "cross_q": 2,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 814190,
+          "mismatch": 0,
+          "modify_commands": 929649,
+          "non_displayed_p": 310269,
+          "non_printable_c": 61,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 814190,
+          "place_commands": 40380766,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 3,
+          "terminal_cache_evictions": 158241,
+          "unsupported_orders": 0,
+          "visible_c": 32897,
+          "visible_e": 814190
+        },
+        "transfers": [
+          {
+            "enabled": "true",
+            "next_source_ordinal": 534517175,
+            "barrier_ns": 106522250
+          },
+          {
+            "enabled": "false",
+            "next_source_ordinal": 588260031,
+            "barrier_ns": 143987458
+          }
+        ],
+        "workers": [
+          {
+            "frames": 7804460,
+            "wait_ns": 16868081678
+          },
+          {
+            "frames": 7438751,
+            "wait_ns": 59417748
+          },
+          {
+            "frames": 7866168,
+            "wait_ns": 31696961302
+          },
+          {
+            "frames": 7736903,
+            "wait_ns": 2184082291
+          },
+          {
+            "frames": 7006149,
+            "wait_ns": 53821875
+          },
+          {
+            "frames": 7049925,
+            "wait_ns": 0
+          },
+          {
+            "frames": 7770688,
+            "wait_ns": 18604590181
+          },
+          {
+            "frames": 8144295,
+            "wait_ns": 41178344349
+          },
+          {
+            "frames": 1574137,
+            "wait_ns": 0
+          }
+        ],
+        "ending_checked": 12092,
+        "ending_excluded": 22,
+        "lane_records": [
+          10978128,
+          10384812,
+          11083707,
+          10734477,
+          9863962,
+          10012383,
+          11123394,
+          11047192,
+          52555,
+          636511,
+          1262067,
+          111683,
+          75798,
+          130620,
+          251512,
+          113438
+        ],
+        "status": "PASS"
+      },
+      "retry_process_s": 132.63,
+      "retry_verification": {
+        "started": 1797299777.990051,
+        "process_s": 132.654865026474,
+        "monotonic_s": 132.6553327080037,
+        "sha256": [
+          "43fc969337dd31c255a10b304610f85488229c5a1badb5c08083c28c09a61da9",
+          "f68daa47b21c62b25d9540021d80f3450159bb56c0c1a667cff394419e4e0ed5",
+          "661e7d618d883f556eab9f56c074cfbd5f6d55d1f9329de75a3ff9f5fdff524d",
+          "6dd1420a99bc669452b4a937be5e0b0098759e351a179867181f4239f1ee70b6",
+          "98258237735a429465186ae4882cafa4dae46a6f72f59e7394e8052b43274d69",
+          "d50a008c3ab8830ab9d94ad1d9384c22b5bbf0c09292432c13495a09032829ae",
+          "c7b1bb64b3a074ce3b345390c74ddd85b6bf5e2cd7301062c790fb9204886a58",
+          "c41994eebdab273c76192dac6d4e3f0e1237736b234796c86799a38391c2df07",
+          "ccb095061ab825b801fb08712b7782d3116403f1933b9d8da4ce5a309bb890f1",
+          "2a89c5ce2376417a97240967e29692fd5b7865759013d5561a0a72742b7dfd2e",
+          "d6df34ce1086a552e3cd2d4324906351bafc941813026b4edb748f2ee4c457c5",
+          "f983bf96b13bac838de2bb23a57c7d76b3b495dea3ef5527b67cf47b3d78f46a",
+          "2cb9c48357450e9c2eacf3718b7e7cfd92f6d322f3c3749b12477804df132841",
+          "6a4f81d4575b27d2fdaf9367b83447a144cfe3b97ab95ff8f3bd289735e783c4",
+          "6dd6b7b6bd069cda424817a45e01134693877272d58ff81b195327a38822f69c",
+          "400d2f6515ed4d91acd263a7cefde568e43fa651de845d8cc4a823e75397d51a"
+        ],
+        "matched_reference": true
+      }
+    },
+    "close-ORIGINAL": {
+      "first": {
+        "seed_orders": 4215869,
+        "warm_updates": 2865515,
+        "policy": "ORIGINAL",
+        "window": "close",
+        "first_timed_ordinal": 801624176,
+        "preparation_ns": 14094903958,
+        "wall_ns": 124278790000,
+        "cpu_ns": 615632874000,
+        "gc_ms": 24792,
+        "updates_per_s": 243234.07879976946,
+        "timed_journal": {
+          "force_ns": 31381743586,
+          "forces": 4447,
+          "postings": 5589624,
+          "records": 36361099
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 30228837,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 18748526,
+          "closing_cross": 12114,
+          "compared": 1397390,
+          "cross_q": 12114,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 1397390,
+          "mismatch": 0,
+          "modify_commands": 296136,
+          "non_displayed_p": 870956,
+          "non_printable_c": 6698,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 1397390,
+          "place_commands": 15918818,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 8,
+          "terminal_cache_evictions": 79559,
+          "unsupported_orders": 35,
+          "visible_c": 48385,
+          "visible_e": 1397390
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "wait_ns": 10134263199,
+            "frames": 3963633
+          },
+          {
+            "wait_ns": 184291542,
+            "frames": 3669515
+          },
+          {
+            "wait_ns": 12666174588,
+            "frames": 3922489
+          },
+          {
+            "wait_ns": 6735841088,
+            "frames": 3892480
+          },
+          {
+            "wait_ns": 0,
+            "frames": 3703874
+          },
+          {
+            "wait_ns": 219010124,
+            "frames": 3768509
+          },
+          {
+            "wait_ns": 30166709472,
+            "frames": 4023593
+          },
+          {
+            "wait_ns": 58441667486,
+            "frames": 4167817
+          }
+        ],
+        "ending_checked": 12100,
+        "ending_excluded": 14,
+        "lane_records": [
+          5223920,
+          5195521,
+          5567381,
+          5379461,
+          5313278,
+          5354135,
+          5775246,
+          5418300,
+          77350,
+          125858,
+          215683,
+          194451,
+          127192,
+          78632,
+          82233,
+          94044
+        ],
+        "status": "PASS"
+      },
+      "first_process_s": 1744.25,
+      "retry": {
+        "seed_orders": 4215869,
+        "warm_updates": 2865515,
+        "policy": "ORIGINAL",
+        "window": "close",
+        "first_timed_ordinal": 801624176,
+        "preparation_ns": 8532682000,
+        "wall_ns": 120036998500,
+        "cpu_ns": 498208679000,
+        "gc_ms": 23162,
+        "updates_per_s": 251829.33077087894,
+        "timed_journal": {
+          "force_ns": 22448969717,
+          "forces": 4447,
+          "postings": 5589624,
+          "records": 36361099
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 30228837,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 18748526,
+          "closing_cross": 12114,
+          "compared": 1397390,
+          "cross_q": 12114,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 1397390,
+          "mismatch": 0,
+          "modify_commands": 296136,
+          "non_displayed_p": 870956,
+          "non_printable_c": 6698,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 1397390,
+          "place_commands": 15918818,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 8,
+          "terminal_cache_evictions": 79559,
+          "unsupported_orders": 35,
+          "visible_c": 48385,
+          "visible_e": 1397390
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "wait_ns": 33190953153,
+            "frames": 3963633
+          },
+          {
+            "wait_ns": 105408917,
+            "frames": 3669515
+          },
+          {
+            "wait_ns": 6831684748,
+            "frames": 3922489
+          },
+          {
+            "wait_ns": 2441352502,
+            "frames": 3892480
+          },
+          {
+            "wait_ns": 0,
+            "frames": 3703874
+          },
+          {
+            "wait_ns": 4217342793,
+            "frames": 3768509
+          },
+          {
+            "wait_ns": 40975311211,
+            "frames": 4023593
+          },
+          {
+            "wait_ns": 28807949660,
+            "frames": 4167817
+          }
+        ],
+        "ending_checked": 12100,
+        "ending_excluded": 14,
+        "lane_records": [
+          5223920,
+          5195521,
+          5567381,
+          5379461,
+          5313278,
+          5354135,
+          5775246,
+          5418300,
+          77350,
+          125858,
+          215683,
+          194451,
+          127192,
+          78632,
+          82233,
+          94044
+        ],
+        "status": "PASS"
+      },
+      "retry_process_s": 130.22,
+      "retry_verification": {
+        "started": 1797300216.406604,
+        "process_s": 130.23210382461548,
+        "monotonic_s": 130.23256354100886,
+        "sha256": [
+          "3a17a0385b1ac44f96f6df177554d7ec354867b0df331c8b81ab6f7511d34c03",
+          "8b8fb762a1628c047347595a0e619e741ef1ced56e2d28433e3451a3f0be8771",
+          "362baea08e646775945551a2731cd0149fcbf0f609663c2fb520d7d0c81a25cf",
+          "8183c10926546ee350e14c55c00dcf96e4f73189f4cf6d9467371d806ff28d62",
+          "29acddf4c5ca887e6d1dc09c61c09d0fde719bc63ffb8db024c38404d2f02bdf",
+          "1bff8fd17fa963e684f96f3ee6e0b8720a511b8398fc06d95b3b0e67ff308221",
+          "16cfea40cbffdc050243344f17ce4d07cd3590be419bf2b32439258322c22f10",
+          "2d4df9707935c6265bef4779015d859c9e20f38d10bf415ba0b00a9d540ff5cd",
+          "9267b2e41e330de69cf91ec3ad8c31b963d661092ac6528601180326801e2869",
+          "f0ee1b6e01cf706bdd0631870cb1bb83fc5ed2a87abbae84af2409a07d138a91",
+          "165167b914cbd72713486c17d4137a8b324f8252276b80eca65805d9f862b398",
+          "ce9cd74c0647a1ae1048770364afa4b479da155db338e313f62b0f64c25c063b",
+          "dcd655964fdb394266e3fda6b5e92b47a3864f177890182e22e8b0919f88e600",
+          "79d2cb2f48fa73f62d514b4183b37b4b2bb2f3edcd237296dc89b21cd89f142b",
+          "6c3efa5cb4641f73ec985774881e610e7e9115f59ca7e06c1c2ecb89b5519ab6",
+          "3ba91ce71d131c47ae76af718093951a5325b60ed15570ff200f679e8e22cfab"
+        ],
+        "matched_reference": true
+      }
+    },
+    "close-STATIC": {
+      "first": {
+        "seed_orders": 4215869,
+        "warm_updates": 2865515,
+        "policy": "STATIC",
+        "window": "close",
+        "first_timed_ordinal": 801624176,
+        "preparation_ns": 13275764584,
+        "wall_ns": 136379812541,
+        "cpu_ns": 654005191000,
+        "gc_ms": 28739,
+        "updates_per_s": 221651.84448330486,
+        "timed_journal": {
+          "force_ns": 36239932885,
+          "forces": 4447,
+          "postings": 5589624,
+          "records": 36361099
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 30228837,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 18748526,
+          "closing_cross": 12114,
+          "compared": 1397390,
+          "cross_q": 12114,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 1397390,
+          "mismatch": 0,
+          "modify_commands": 296136,
+          "non_displayed_p": 870956,
+          "non_printable_c": 6698,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 1397390,
+          "place_commands": 15918818,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 8,
+          "terminal_cache_evictions": 79559,
+          "unsupported_orders": 35,
+          "visible_c": 48385,
+          "visible_e": 1397390
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "frames": 3677365,
+            "wait_ns": 1994477462
+          },
+          {
+            "frames": 3873710,
+            "wait_ns": 10241613915
+          },
+          {
+            "frames": 3922489,
+            "wait_ns": 10056778664
+          },
+          {
+            "frames": 3926734,
+            "wait_ns": 3833826582
+          },
+          {
+            "frames": 3876385,
+            "wait_ns": 251039959
+          },
+          {
+            "frames": 3908994,
+            "wait_ns": 1745102584
+          },
+          {
+            "frames": 4073153,
+            "wait_ns": 82548259796
+          },
+          {
+            "frames": 3853080,
+            "wait_ns": 20241385130
+          }
+        ],
+        "ending_checked": 12100,
+        "ending_excluded": 14,
+        "lane_records": [
+          5223920,
+          5195521,
+          5567381,
+          5379461,
+          5313278,
+          5354135,
+          5775246,
+          5418300,
+          77350,
+          125858,
+          215683,
+          194451,
+          127192,
+          78632,
+          82233,
+          94044
+        ],
+        "status": "PASS"
+      },
+      "first_process_s": 3652.88,
+      "retry": {
+        "seed_orders": 4215869,
+        "warm_updates": 2865515,
+        "policy": "STATIC",
+        "window": "close",
+        "first_timed_ordinal": 801624176,
+        "preparation_ns": 9545786458,
+        "wall_ns": 115193603250,
+        "cpu_ns": 489823526000,
+        "gc_ms": 22148,
+        "updates_per_s": 262417.67031451897,
+        "timed_journal": {
+          "force_ns": 21802201692,
+          "forces": 4447,
+          "postings": 5589624,
+          "records": 36361099
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 30228837,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 18748526,
+          "closing_cross": 12114,
+          "compared": 1397390,
+          "cross_q": 12114,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 1397390,
+          "mismatch": 0,
+          "modify_commands": 296136,
+          "non_displayed_p": 870956,
+          "non_printable_c": 6698,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 1397390,
+          "place_commands": 15918818,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 8,
+          "terminal_cache_evictions": 79559,
+          "unsupported_orders": 35,
+          "visible_c": 48385,
+          "visible_e": 1397390
+        },
+        "transfers": [],
+        "workers": [
+          {
+            "frames": 3677365,
+            "wait_ns": 919378794
+          },
+          {
+            "frames": 3873710,
+            "wait_ns": 14471314504
+          },
+          {
+            "frames": 3922489,
+            "wait_ns": 25647985458
+          },
+          {
+            "frames": 3926734,
+            "wait_ns": 10190068663
+          },
+          {
+            "frames": 3876385,
+            "wait_ns": 1143725795
+          },
+          {
+            "frames": 3908994,
+            "wait_ns": 3599480627
+          },
+          {
+            "frames": 4073153,
+            "wait_ns": 44633425579
+          },
+          {
+            "frames": 3853080,
+            "wait_ns": 10678140004
+          }
+        ],
+        "ending_checked": 12100,
+        "ending_excluded": 14,
+        "lane_records": [
+          5223920,
+          5195521,
+          5567381,
+          5379461,
+          5313278,
+          5354135,
+          5775246,
+          5418300,
+          77350,
+          125858,
+          215683,
+          194451,
+          127192,
+          78632,
+          82233,
+          94044
+        ],
+        "status": "PASS"
+      },
+      "retry_process_s": 126.55,
+      "retry_verification": {
+        "started": 1797300348.138863,
+        "process_s": 126.56160092353821,
+        "monotonic_s": 126.55811275000451,
+        "sha256": [
+          "3a17a0385b1ac44f96f6df177554d7ec354867b0df331c8b81ab6f7511d34c03",
+          "8b8fb762a1628c047347595a0e619e741ef1ced56e2d28433e3451a3f0be8771",
+          "362baea08e646775945551a2731cd0149fcbf0f609663c2fb520d7d0c81a25cf",
+          "8183c10926546ee350e14c55c00dcf96e4f73189f4cf6d9467371d806ff28d62",
+          "29acddf4c5ca887e6d1dc09c61c09d0fde719bc63ffb8db024c38404d2f02bdf",
+          "1bff8fd17fa963e684f96f3ee6e0b8720a511b8398fc06d95b3b0e67ff308221",
+          "16cfea40cbffdc050243344f17ce4d07cd3590be419bf2b32439258322c22f10",
+          "2d4df9707935c6265bef4779015d859c9e20f38d10bf415ba0b00a9d540ff5cd",
+          "9267b2e41e330de69cf91ec3ad8c31b963d661092ac6528601180326801e2869",
+          "f0ee1b6e01cf706bdd0631870cb1bb83fc5ed2a87abbae84af2409a07d138a91",
+          "165167b914cbd72713486c17d4137a8b324f8252276b80eca65805d9f862b398",
+          "ce9cd74c0647a1ae1048770364afa4b479da155db338e313f62b0f64c25c063b",
+          "dcd655964fdb394266e3fda6b5e92b47a3864f177890182e22e8b0919f88e600",
+          "79d2cb2f48fa73f62d514b4183b37b4b2bb2f3edcd237296dc89b21cd89f142b",
+          "6c3efa5cb4641f73ec985774881e610e7e9115f59ca7e06c1c2ecb89b5519ab6",
+          "3ba91ce71d131c47ae76af718093951a5325b60ed15570ff200f679e8e22cfab"
+        ],
+        "matched_reference": true
+      }
+    },
+    "close-RESERVE": {
+      "first": {
+        "seed_orders": 4215869,
+        "warm_updates": 2865515,
+        "policy": "RESERVE",
+        "window": "close",
+        "first_timed_ordinal": 801624176,
+        "preparation_ns": 15888223625,
+        "wall_ns": 113608784125,
+        "cpu_ns": 551066000000,
+        "gc_ms": 23131,
+        "updates_per_s": 266078.34273395804,
+        "timed_journal": {
+          "force_ns": 34607215988,
+          "forces": 4460,
+          "postings": 5589624,
+          "records": 36361099
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 30228837,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 18748526,
+          "closing_cross": 12114,
+          "compared": 1397390,
+          "cross_q": 12114,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 1397390,
+          "mismatch": 0,
+          "modify_commands": 296136,
+          "non_displayed_p": 870956,
+          "non_printable_c": 6698,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 1397390,
+          "place_commands": 15918818,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 8,
+          "terminal_cache_evictions": 79559,
+          "unsupported_orders": 35,
+          "visible_c": 48385,
+          "visible_e": 1397390
+        },
+        "transfers": [
+          {
+            "next_source_ordinal": 816954313,
+            "enabled": "true",
+            "barrier_ns": 579303916
+          },
+          {
+            "next_source_ordinal": 836502577,
+            "enabled": "false",
+            "barrier_ns": 144902500
+          }
+        ],
+        "workers": [
+          {
+            "frames": 3745524,
+            "wait_ns": 12119488712
+          },
+          {
+            "frames": 3669515,
+            "wait_ns": 1516863707
+          },
+          {
+            "frames": 3922489,
+            "wait_ns": 8984423665
+          },
+          {
+            "frames": 3839108,
+            "wait_ns": 7830859786
+          },
+          {
+            "frames": 3703874,
+            "wait_ns": 1405763004
+          },
+          {
+            "frames": 3768509,
+            "wait_ns": 877273129
+          },
+          {
+            "frames": 4023593,
+            "wait_ns": 50169296916
+          },
+          {
+            "frames": 4002380,
+            "wait_ns": 23463380092
+          },
+          {
+            "frames": 436918,
+            "wait_ns": 0
+          }
+        ],
+        "ending_checked": 12100,
+        "ending_excluded": 14,
+        "lane_records": [
+          5223920,
+          5195521,
+          5567381,
+          5379461,
+          5313278,
+          5354135,
+          5775246,
+          5418300,
+          77350,
+          125858,
+          215683,
+          194451,
+          127192,
+          78632,
+          82233,
+          94044
+        ],
+        "status": "PASS"
+      },
+      "first_process_s": 3774.38,
+      "retry": {
+        "seed_orders": 4215869,
+        "warm_updates": 2865515,
+        "policy": "RESERVE",
+        "window": "close",
+        "first_timed_ordinal": 801624176,
+        "preparation_ns": 8751109292,
+        "wall_ns": 130376192750,
+        "cpu_ns": 536615081000,
+        "gc_ms": 26561,
+        "updates_per_s": 231858.56529776598,
+        "timed_journal": {
+          "force_ns": 22567947220,
+          "forces": 4460,
+          "postings": 5589624,
+          "records": 36361099
+        },
+        "timed": {
+          "book_mismatch": 0,
+          "book_updates": 30228837,
+          "books_matched": 0,
+          "books_uncomparable": 0,
+          "broken_b": 0,
+          "cancel_commands": 18748526,
+          "closing_cross": 12114,
+          "compared": 1397390,
+          "cross_q": 12114,
+          "crossed_book": 0,
+          "data_gap_books": 0,
+          "engine_failure_books": 0,
+          "engine_limit": 0,
+          "ioc_commands": 1397390,
+          "mismatch": 0,
+          "modify_commands": 296136,
+          "non_displayed_p": 870956,
+          "non_printable_c": 6698,
+          "non_trading_state": 0,
+          "opening_cross": 0,
+          "pass": 1397390,
+          "place_commands": 15918818,
+          "priority_level_repairs": 0,
+          "quarantined_books": 0,
+          "quarantined_updates": 0,
+          "rebuilds": 8,
+          "terminal_cache_evictions": 79559,
+          "unsupported_orders": 35,
+          "visible_c": 48385,
+          "visible_e": 1397390
+        },
+        "transfers": [
+          {
+            "next_source_ordinal": 816954313,
+            "enabled": "true",
+            "barrier_ns": 758623458
+          },
+          {
+            "next_source_ordinal": 836502577,
+            "enabled": "false",
+            "barrier_ns": 71931666
+          }
+        ],
+        "workers": [
+          {
+            "frames": 3745524,
+            "wait_ns": 12993536914
+          },
+          {
+            "frames": 3669515,
+            "wait_ns": 3316524502
+          },
+          {
+            "frames": 3922489,
+            "wait_ns": 24716320051
+          },
+          {
+            "frames": 3839108,
+            "wait_ns": 6358875912
+          },
+          {
+            "frames": 3703874,
+            "wait_ns": 5031171373
+          },
+          {
+            "frames": 3768509,
+            "wait_ns": 2795930749
+          },
+          {
+            "frames": 4023593,
+            "wait_ns": 47129992843
+          },
+          {
+            "frames": 4002380,
+            "wait_ns": 23006208835
+          },
+          {
+            "frames": 436918,
+            "wait_ns": 0
+          }
+        ],
+        "ending_checked": 12100,
+        "ending_excluded": 14,
+        "lane_records": [
+          5223920,
+          5195521,
+          5567381,
+          5379461,
+          5313278,
+          5354135,
+          5775246,
+          5418300,
+          77350,
+          125858,
+          215683,
+          194451,
+          127192,
+          78632,
+          82233,
+          94044
+        ],
+        "status": "PASS"
+      },
+      "retry_process_s": 140.2,
+      "retry_verification": {
+        "started": 1797300074.8117561,
+        "process_s": 140.21591091156006,
+        "monotonic_s": 140.21641487500165,
+        "sha256": [
+          "3a17a0385b1ac44f96f6df177554d7ec354867b0df331c8b81ab6f7511d34c03",
+          "8b8fb762a1628c047347595a0e619e741ef1ced56e2d28433e3451a3f0be8771",
+          "362baea08e646775945551a2731cd0149fcbf0f609663c2fb520d7d0c81a25cf",
+          "8183c10926546ee350e14c55c00dcf96e4f73189f4cf6d9467371d806ff28d62",
+          "29acddf4c5ca887e6d1dc09c61c09d0fde719bc63ffb8db024c38404d2f02bdf",
+          "1bff8fd17fa963e684f96f3ee6e0b8720a511b8398fc06d95b3b0e67ff308221",
+          "16cfea40cbffdc050243344f17ce4d07cd3590be419bf2b32439258322c22f10",
+          "2d4df9707935c6265bef4779015d859c9e20f38d10bf415ba0b00a9d540ff5cd",
+          "9267b2e41e330de69cf91ec3ad8c31b963d661092ac6528601180326801e2869",
+          "f0ee1b6e01cf706bdd0631870cb1bb83fc5ed2a87abbae84af2409a07d138a91",
+          "165167b914cbd72713486c17d4137a8b324f8252276b80eca65805d9f862b398",
+          "ce9cd74c0647a1ae1048770364afa4b479da155db338e313f62b0f64c25c063b",
+          "dcd655964fdb394266e3fda6b5e92b47a3864f177890182e22e8b0919f88e600",
+          "79d2cb2f48fa73f62d514b4183b37b4b2bb2f3edcd237296dc89b21cd89f142b",
+          "6c3efa5cb4641f73ec985774881e610e7e9115f59ca7e06c1c2ecb89b5519ab6",
+          "3ba91ce71d131c47ae76af718093951a5325b60ed15570ff200f679e8e22cfab"
+        ],
+        "matched_reference": true
+      }
+    }
+  },
+  "checks": {
+    "open": {
+      "source_updates": 31762504,
+      "sha256": {
+        "ORIGINAL": [
+          "19b7d5d58ce033b9989d2da1a6ae2004b21c4714f9b1f4f8d7b61552c06c07fd",
+          "a45fafdcf6af5953ed5e41667a5feadd20900a66e794122be623015f622602da",
+          "97665b1343b0d9fff4be0824a0c2bcd7a3fa99f89018c80b9aeabb7d7187e91a",
+          "f1919c069d0ff09a74080be63315565fb21cb3307efd02de8581ad24ffc682bc",
+          "e831aaca02d0224e18cd885872123c4c4b07be05cecfe3f688915941a408fdd0",
+          "7900af57b765c8600cbb345713c4799d8522feb58288d98927f738f8a08b9a67",
+          "50891c671faa519755770605133269211115ff93a89db00e86810738e6e522e4",
+          "f4eabf4b35e5df852decb6d165479b4f787b3f0bcbf2800679d8cada5b59d9ee",
+          "6d288c676aa9202ae54b66223dea2131cc2cfe0c085c301b83b21a4b52041d79",
+          "398976287126b98c8c8410321ce99767fd8f3a8d35321cd982344d205514dd9c",
+          "5c2a7f0bc4a953c9738a4f2593d777340f1a3d3831dbd2e5fe73c63038bb9f21",
+          "866957c6c7ac671fcfcce26c61f566c9d5000700da5a11cf710665b6a6d6921b",
+          "f3705a91f16f35404eabea9c9708ee4f2c2609302d4a9ec57e8f3d1331b64244",
+          "cccc7771c377dd7c9bd44c2cb407d7a8e236ba3b25f22d33cf110addf3e52497",
+          "84fbca4669962ffe9e1da3129d6b5cca5dad9037c1fd45cd93b6ad681524e5e2",
+          "6eb8ec11fff092ff474fc9bf9f3808ee3fb6ad13712811721e96a7e18f4cd71c"
+        ],
+        "STATIC": [
+          "19b7d5d58ce033b9989d2da1a6ae2004b21c4714f9b1f4f8d7b61552c06c07fd",
+          "a45fafdcf6af5953ed5e41667a5feadd20900a66e794122be623015f622602da",
+          "97665b1343b0d9fff4be0824a0c2bcd7a3fa99f89018c80b9aeabb7d7187e91a",
+          "f1919c069d0ff09a74080be63315565fb21cb3307efd02de8581ad24ffc682bc",
+          "e831aaca02d0224e18cd885872123c4c4b07be05cecfe3f688915941a408fdd0",
+          "7900af57b765c8600cbb345713c4799d8522feb58288d98927f738f8a08b9a67",
+          "50891c671faa519755770605133269211115ff93a89db00e86810738e6e522e4",
+          "f4eabf4b35e5df852decb6d165479b4f787b3f0bcbf2800679d8cada5b59d9ee",
+          "6d288c676aa9202ae54b66223dea2131cc2cfe0c085c301b83b21a4b52041d79",
+          "398976287126b98c8c8410321ce99767fd8f3a8d35321cd982344d205514dd9c",
+          "5c2a7f0bc4a953c9738a4f2593d777340f1a3d3831dbd2e5fe73c63038bb9f21",
+          "866957c6c7ac671fcfcce26c61f566c9d5000700da5a11cf710665b6a6d6921b",
+          "f3705a91f16f35404eabea9c9708ee4f2c2609302d4a9ec57e8f3d1331b64244",
+          "cccc7771c377dd7c9bd44c2cb407d7a8e236ba3b25f22d33cf110addf3e52497",
+          "84fbca4669962ffe9e1da3129d6b5cca5dad9037c1fd45cd93b6ad681524e5e2",
+          "6eb8ec11fff092ff474fc9bf9f3808ee3fb6ad13712811721e96a7e18f4cd71c"
+        ],
+        "RESERVE": [
+          "19b7d5d58ce033b9989d2da1a6ae2004b21c4714f9b1f4f8d7b61552c06c07fd",
+          "a45fafdcf6af5953ed5e41667a5feadd20900a66e794122be623015f622602da",
+          "97665b1343b0d9fff4be0824a0c2bcd7a3fa99f89018c80b9aeabb7d7187e91a",
+          "f1919c069d0ff09a74080be63315565fb21cb3307efd02de8581ad24ffc682bc",
+          "e831aaca02d0224e18cd885872123c4c4b07be05cecfe3f688915941a408fdd0",
+          "7900af57b765c8600cbb345713c4799d8522feb58288d98927f738f8a08b9a67",
+          "50891c671faa519755770605133269211115ff93a89db00e86810738e6e522e4",
+          "f4eabf4b35e5df852decb6d165479b4f787b3f0bcbf2800679d8cada5b59d9ee",
+          "6d288c676aa9202ae54b66223dea2131cc2cfe0c085c301b83b21a4b52041d79",
+          "398976287126b98c8c8410321ce99767fd8f3a8d35321cd982344d205514dd9c",
+          "5c2a7f0bc4a953c9738a4f2593d777340f1a3d3831dbd2e5fe73c63038bb9f21",
+          "866957c6c7ac671fcfcce26c61f566c9d5000700da5a11cf710665b6a6d6921b",
+          "f3705a91f16f35404eabea9c9708ee4f2c2609302d4a9ec57e8f3d1331b64244",
+          "cccc7771c377dd7c9bd44c2cb407d7a8e236ba3b25f22d33cf110addf3e52497",
+          "84fbca4669962ffe9e1da3129d6b5cca5dad9037c1fd45cd93b6ad681524e5e2",
+          "6eb8ec11fff092ff474fc9bf9f3808ee3fb6ad13712811721e96a7e18f4cd71c"
+        ]
+      },
+      "audit_including_seed_and_tail": {
+        "records": 42261275,
+        "deposits": 24212,
+        "fills": 541336,
+        "symbols": 12099,
+        "iwm_replayed": 387292,
+        "iwm_postings": 20548,
+        "bytes": 3178140027
+      }
+    },
+    "middle": {
+      "source_updates": 62081195,
+      "sha256": {
+        "ORIGINAL": [
+          "43fc969337dd31c255a10b304610f85488229c5a1badb5c08083c28c09a61da9",
+          "f68daa47b21c62b25d9540021d80f3450159bb56c0c1a667cff394419e4e0ed5",
+          "661e7d618d883f556eab9f56c074cfbd5f6d55d1f9329de75a3ff9f5fdff524d",
+          "6dd1420a99bc669452b4a937be5e0b0098759e351a179867181f4239f1ee70b6",
+          "98258237735a429465186ae4882cafa4dae46a6f72f59e7394e8052b43274d69",
+          "d50a008c3ab8830ab9d94ad1d9384c22b5bbf0c09292432c13495a09032829ae",
+          "c7b1bb64b3a074ce3b345390c74ddd85b6bf5e2cd7301062c790fb9204886a58",
+          "c41994eebdab273c76192dac6d4e3f0e1237736b234796c86799a38391c2df07",
+          "ccb095061ab825b801fb08712b7782d3116403f1933b9d8da4ce5a309bb890f1",
+          "2a89c5ce2376417a97240967e29692fd5b7865759013d5561a0a72742b7dfd2e",
+          "d6df34ce1086a552e3cd2d4324906351bafc941813026b4edb748f2ee4c457c5",
+          "f983bf96b13bac838de2bb23a57c7d76b3b495dea3ef5527b67cf47b3d78f46a",
+          "2cb9c48357450e9c2eacf3718b7e7cfd92f6d322f3c3749b12477804df132841",
+          "6a4f81d4575b27d2fdaf9367b83447a144cfe3b97ab95ff8f3bd289735e783c4",
+          "6dd6b7b6bd069cda424817a45e01134693877272d58ff81b195327a38822f69c",
+          "400d2f6515ed4d91acd263a7cefde568e43fa651de845d8cc4a823e75397d51a"
+        ],
+        "STATIC": [
+          "43fc969337dd31c255a10b304610f85488229c5a1badb5c08083c28c09a61da9",
+          "f68daa47b21c62b25d9540021d80f3450159bb56c0c1a667cff394419e4e0ed5",
+          "661e7d618d883f556eab9f56c074cfbd5f6d55d1f9329de75a3ff9f5fdff524d",
+          "6dd1420a99bc669452b4a937be5e0b0098759e351a179867181f4239f1ee70b6",
+          "98258237735a429465186ae4882cafa4dae46a6f72f59e7394e8052b43274d69",
+          "d50a008c3ab8830ab9d94ad1d9384c22b5bbf0c09292432c13495a09032829ae",
+          "c7b1bb64b3a074ce3b345390c74ddd85b6bf5e2cd7301062c790fb9204886a58",
+          "c41994eebdab273c76192dac6d4e3f0e1237736b234796c86799a38391c2df07",
+          "ccb095061ab825b801fb08712b7782d3116403f1933b9d8da4ce5a309bb890f1",
+          "2a89c5ce2376417a97240967e29692fd5b7865759013d5561a0a72742b7dfd2e",
+          "d6df34ce1086a552e3cd2d4324906351bafc941813026b4edb748f2ee4c457c5",
+          "f983bf96b13bac838de2bb23a57c7d76b3b495dea3ef5527b67cf47b3d78f46a",
+          "2cb9c48357450e9c2eacf3718b7e7cfd92f6d322f3c3749b12477804df132841",
+          "6a4f81d4575b27d2fdaf9367b83447a144cfe3b97ab95ff8f3bd289735e783c4",
+          "6dd6b7b6bd069cda424817a45e01134693877272d58ff81b195327a38822f69c",
+          "400d2f6515ed4d91acd263a7cefde568e43fa651de845d8cc4a823e75397d51a"
+        ],
+        "RESERVE": [
+          "43fc969337dd31c255a10b304610f85488229c5a1badb5c08083c28c09a61da9",
+          "f68daa47b21c62b25d9540021d80f3450159bb56c0c1a667cff394419e4e0ed5",
+          "661e7d618d883f556eab9f56c074cfbd5f6d55d1f9329de75a3ff9f5fdff524d",
+          "6dd1420a99bc669452b4a937be5e0b0098759e351a179867181f4239f1ee70b6",
+          "98258237735a429465186ae4882cafa4dae46a6f72f59e7394e8052b43274d69",
+          "d50a008c3ab8830ab9d94ad1d9384c22b5bbf0c09292432c13495a09032829ae",
+          "c7b1bb64b3a074ce3b345390c74ddd85b6bf5e2cd7301062c790fb9204886a58",
+          "c41994eebdab273c76192dac6d4e3f0e1237736b234796c86799a38391c2df07",
+          "ccb095061ab825b801fb08712b7782d3116403f1933b9d8da4ce5a309bb890f1",
+          "2a89c5ce2376417a97240967e29692fd5b7865759013d5561a0a72742b7dfd2e",
+          "d6df34ce1086a552e3cd2d4324906351bafc941813026b4edb748f2ee4c457c5",
+          "f983bf96b13bac838de2bb23a57c7d76b3b495dea3ef5527b67cf47b3d78f46a",
+          "2cb9c48357450e9c2eacf3718b7e7cfd92f6d322f3c3749b12477804df132841",
+          "6a4f81d4575b27d2fdaf9367b83447a144cfe3b97ab95ff8f3bd289735e783c4",
+          "6dd6b7b6bd069cda424817a45e01134693877272d58ff81b195327a38822f69c",
+          "400d2f6515ed4d91acd263a7cefde568e43fa651de845d8cc4a823e75397d51a"
+        ]
+      },
+      "audit_including_seed_and_tail": {
+        "records": 87862239,
+        "deposits": 24196,
+        "fills": 840428,
+        "symbols": 12095,
+        "iwm_replayed": 1262067,
+        "iwm_postings": 74268,
+        "bytes": 6728795675
+      }
+    },
+    "close": {
+      "source_updates": 30228837,
+      "sha256": {
+        "ORIGINAL": [
+          "3a17a0385b1ac44f96f6df177554d7ec354867b0df331c8b81ab6f7511d34c03",
+          "8b8fb762a1628c047347595a0e619e741ef1ced56e2d28433e3451a3f0be8771",
+          "362baea08e646775945551a2731cd0149fcbf0f609663c2fb520d7d0c81a25cf",
+          "8183c10926546ee350e14c55c00dcf96e4f73189f4cf6d9467371d806ff28d62",
+          "29acddf4c5ca887e6d1dc09c61c09d0fde719bc63ffb8db024c38404d2f02bdf",
+          "1bff8fd17fa963e684f96f3ee6e0b8720a511b8398fc06d95b3b0e67ff308221",
+          "16cfea40cbffdc050243344f17ce4d07cd3590be419bf2b32439258322c22f10",
+          "2d4df9707935c6265bef4779015d859c9e20f38d10bf415ba0b00a9d540ff5cd",
+          "9267b2e41e330de69cf91ec3ad8c31b963d661092ac6528601180326801e2869",
+          "f0ee1b6e01cf706bdd0631870cb1bb83fc5ed2a87abbae84af2409a07d138a91",
+          "165167b914cbd72713486c17d4137a8b324f8252276b80eca65805d9f862b398",
+          "ce9cd74c0647a1ae1048770364afa4b479da155db338e313f62b0f64c25c063b",
+          "dcd655964fdb394266e3fda6b5e92b47a3864f177890182e22e8b0919f88e600",
+          "79d2cb2f48fa73f62d514b4183b37b4b2bb2f3edcd237296dc89b21cd89f142b",
+          "6c3efa5cb4641f73ec985774881e610e7e9115f59ca7e06c1c2ecb89b5519ab6",
+          "3ba91ce71d131c47ae76af718093951a5325b60ed15570ff200f679e8e22cfab"
+        ],
+        "STATIC": [
+          "3a17a0385b1ac44f96f6df177554d7ec354867b0df331c8b81ab6f7511d34c03",
+          "8b8fb762a1628c047347595a0e619e741ef1ced56e2d28433e3451a3f0be8771",
+          "362baea08e646775945551a2731cd0149fcbf0f609663c2fb520d7d0c81a25cf",
+          "8183c10926546ee350e14c55c00dcf96e4f73189f4cf6d9467371d806ff28d62",
+          "29acddf4c5ca887e6d1dc09c61c09d0fde719bc63ffb8db024c38404d2f02bdf",
+          "1bff8fd17fa963e684f96f3ee6e0b8720a511b8398fc06d95b3b0e67ff308221",
+          "16cfea40cbffdc050243344f17ce4d07cd3590be419bf2b32439258322c22f10",
+          "2d4df9707935c6265bef4779015d859c9e20f38d10bf415ba0b00a9d540ff5cd",
+          "9267b2e41e330de69cf91ec3ad8c31b963d661092ac6528601180326801e2869",
+          "f0ee1b6e01cf706bdd0631870cb1bb83fc5ed2a87abbae84af2409a07d138a91",
+          "165167b914cbd72713486c17d4137a8b324f8252276b80eca65805d9f862b398",
+          "ce9cd74c0647a1ae1048770364afa4b479da155db338e313f62b0f64c25c063b",
+          "dcd655964fdb394266e3fda6b5e92b47a3864f177890182e22e8b0919f88e600",
+          "79d2cb2f48fa73f62d514b4183b37b4b2bb2f3edcd237296dc89b21cd89f142b",
+          "6c3efa5cb4641f73ec985774881e610e7e9115f59ca7e06c1c2ecb89b5519ab6",
+          "3ba91ce71d131c47ae76af718093951a5325b60ed15570ff200f679e8e22cfab"
+        ],
+        "RESERVE": [
+          "3a17a0385b1ac44f96f6df177554d7ec354867b0df331c8b81ab6f7511d34c03",
+          "8b8fb762a1628c047347595a0e619e741ef1ced56e2d28433e3451a3f0be8771",
+          "362baea08e646775945551a2731cd0149fcbf0f609663c2fb520d7d0c81a25cf",
+          "8183c10926546ee350e14c55c00dcf96e4f73189f4cf6d9467371d806ff28d62",
+          "29acddf4c5ca887e6d1dc09c61c09d0fde719bc63ffb8db024c38404d2f02bdf",
+          "1bff8fd17fa963e684f96f3ee6e0b8720a511b8398fc06d95b3b0e67ff308221",
+          "16cfea40cbffdc050243344f17ce4d07cd3590be419bf2b32439258322c22f10",
+          "2d4df9707935c6265bef4779015d859c9e20f38d10bf415ba0b00a9d540ff5cd",
+          "9267b2e41e330de69cf91ec3ad8c31b963d661092ac6528601180326801e2869",
+          "f0ee1b6e01cf706bdd0631870cb1bb83fc5ed2a87abbae84af2409a07d138a91",
+          "165167b914cbd72713486c17d4137a8b324f8252276b80eca65805d9f862b398",
+          "ce9cd74c0647a1ae1048770364afa4b479da155db338e313f62b0f64c25c063b",
+          "dcd655964fdb394266e3fda6b5e92b47a3864f177890182e22e8b0919f88e600",
+          "79d2cb2f48fa73f62d514b4183b37b4b2bb2f3edcd237296dc89b21cd89f142b",
+          "6c3efa5cb4641f73ec985774881e610e7e9115f59ca7e06c1c2ecb89b5519ab6",
+          "3ba91ce71d131c47ae76af718093951a5325b60ed15570ff200f679e8e22cfab"
+        ]
+      },
+      "audit_including_seed_and_tail": {
+        "records": 44222685,
+        "deposits": 24208,
+        "fills": 1517604,
+        "symbols": 12104,
+        "iwm_replayed": 215683,
+        "iwm_postings": 27792,
+        "bytes": 3407870376
+      }
+    }
+  }
+}

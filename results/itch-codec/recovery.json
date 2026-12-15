@@ -1,0 +1,12 @@
+{
+  "records": 87862239,
+  "deposits": 24196,
+  "fills": 840428,
+  "symbols": 12095,
+  "iwm_replayed": 1262067,
+  "iwm_postings": 74268,
+  "bytes": 6728795675,
+  "identical_streams": 16,
+  "reader": "optimized",
+  "writer": "baseline"
+}

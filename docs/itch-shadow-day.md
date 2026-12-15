@@ -4,9 +4,17 @@
 
 For a displayed execution `E`, the worker submits an inferred IOC and compares the actual maker reference, price, shares, side and remaining quantity. `C` changes the visible quantity and remains outside the IOC comparison. Auction `Q`, undisplayed `P`, crossed books, non-trading states and engine limit exclusions have separate counters. A semantic data gap quarantines the affected symbol for the rest of the file. Counts of input messages still include its subsequent records. The status distinguishes a data gap from a maker mismatch.
 
-The decoder and matching workers run on the CPU. The bounded queue contains at most four 4,096-record blocks per worker, including one under assembly or processing. The reader waits when workers fall behind. A stock locate always routes to the same worker, so price-time state stays consistent. On reaching the terminal-order threshold, the runner clears terminal lookup records through the engine API. Live orders and price-time queues keep their state. The adaptive option gives larger books extra terminal-history room. The optional weight file uses trade counts to distribute symbols across workers. All stock locates remain eligible for processing. Reconstruction still handles a crossed source book returning to an uncrossed state.
+The decoder and matching workers run on the CPU. By default each worker has four private 4,096-record blocks, including any under assembly or processing. The reader waits when workers fall behind. A stock locate always routes to the same worker, so price-time state stays consistent. On reaching the terminal-order threshold, the runner clears terminal lookup records through the engine API. Live orders and price-time queues keep their state. The adaptive option gives larger books extra terminal-history room. The optional weight file uses trade counts to distribute symbols across workers. All stock locates remain eligible for processing. Reconstruction still handles a crossed source book returning to an uncrossed state.
 
 The wall time includes decompression, dispatch, core processing and the ending book check. The report records Java CPU time, sampled heap, reader backpressure and source-time peak updates. The process runs as fast as it can consume the archive. Source updates per second describe the market clock. Replay throughput describes wall-clock processing. This run covers the matching core. Ledger, journaling, HTTP and exchange queue delay require separate measurements.
+
+## Optional shared buffers
+
+Set `-Ditch.shadow.sharedBatches=64` on the Java invocation to let busy workers borrow up to 64 additional blocks across the whole process. The default is zero. A free private block always goes first. A borrowed block enters the same worker FIFO. On completion the worker returns outstanding credits to the shared pool before refilling its private allocation. The reader waits if its destination has no private credits and all shared credits are in use. Workers keep exclusive ownership of their symbols.
+
+A day-run block contains 4,096 payloads of 44 bytes and eight-byte ordinals. The additional payload arrays for 64 blocks total 13 MiB. The funded trial runner also stores a four-byte logical lane per entry, for 14 MiB. Queue references and object headers are extra. The maximum configurable count is 512. The limit applies to the whole run regardless of worker count.
+
+Check `shared_batch_peak` against `shared_batch_capacity`. The per-worker `borrowed_batches` is cumulative, `buffer_stalls` counts waits after exhausting available credits and `reader_backpressure_ns` measures reader time waiting. A larger backlog can delay final drain. See the [controlled dispatch comparison](../results/itch-dispatch/README.md).
 
 ## Reproduce
 
@@ -17,7 +25,7 @@ ENGINE_JAR=../java-trading-system/engine-core/build/libs/engine-core.jar
 ITCH_ARCHIVE="$HOME/Downloads/S121025-v50.txt.gz"
 mkdir -p .build data
 javac -cp "$ENGINE_JAR" -d .build src/ItchHistory.java src/ItchTradeExport.java \
-  src/ItchTradeShards.java src/ItchShadow.java src/ItchShadowDay.java src/ItchReplayTiming.java src/ItchDay.java
+  src/ItchTradeShards.java src/ItchShadow.java src/ItchBatchPool.java src/ItchShadowDay.java src/ItchReplayTiming.java src/ItchDay.java
 java -Xms128m -Xmx512m -cp .build ItchDay "$ITCH_ARCHIVE" data/day-profile --scan-only
 /usr/bin/time -lp java -Ditch.shadow.adaptiveCache=true \
   -Ditch.shadow.weightFile=data/day-profile/day-symbols.csv \
@@ -31,7 +39,7 @@ On Windows, use the native Java decoder, PowerShell and the Windows classpath se
 $EngineJar = (Resolve-Path '..\java-trading-system\engine-core\build\libs\engine-core.jar').Path
 $Archive = Join-Path $HOME 'Downloads\S121025-v50.txt.gz'
 New-Item -ItemType Directory -Force .build, data | Out-Null
-javac -cp $EngineJar -d .build src/ItchHistory.java src/ItchTradeExport.java src/ItchTradeShards.java src/ItchShadow.java src/ItchShadowDay.java src/ItchReplayTiming.java
+javac -cp $EngineJar -d .build src/ItchHistory.java src/ItchTradeExport.java src/ItchTradeShards.java src/ItchShadow.java src/ItchBatchPool.java src/ItchShadowDay.java src/ItchReplayTiming.java
 if ($LASTEXITCODE -ne 0) { throw 'ItchShadowDay compile failed' }
 java -Xms3g -Xmx8g -XX:+UseG1GC -cp ".build;$EngineJar" ItchShadowDay $Archive data/full-day-itch 43f99ea 8 2000
 ```

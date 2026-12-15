@@ -23,6 +23,9 @@ The [maker-validation report](itch-shadow/README.md) shows the same history prod
 | [Terminal cache change](itch-shadow-cache-eviction/README.md) | Same 30-minute 1× scenario with one cache policy change | The effect of removing cache-triggered order-book reloads |
 | [Full funded session](itch-funded-day/README.md) | All stock locates through the ledger and eight worker journals | Bulk throughput, durable writes and independent journal read-back |
 | [Journal analysis](itch-load-study/README.md) | Join the eight journals to source frames by ordinal | Cancellation causes, displayed liquidity, simulated failover, recovery windows and storage costs |
+| [Worker routing trials](itch-worker-trials/README.md) | Three full-speed windows with funded matching, durable journals and scheduled ownership handoffs | Compare original placement, static reassignment and a ninth worker |
+| [Shared dispatch buffers](itch-dispatch/README.md) | Same eight workers and journal outputs with fixed or shared buffer credits | Measure how much reader blocking shifts into final drain |
+| [Text journal encoding](itch-codec/README.md) | Same funded input with baseline and reusable text encoders | Allocation, GC, throughput, byte compatibility and recovery |
 | [Funded AAPL replay](itch-ledger-aapl/README.md) | ITCH-derived orders through the Java ledger and durable journal | Same-input journal cost and recovery at the commit boundary |
 | [Application and HTTP](local-validation/README.md) | Generated client requests through the normal application path | Admission, journal, acknowledgements and recovery |
 

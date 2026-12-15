@@ -42,8 +42,8 @@ class ItchShadowTest(unittest.TestCase):
         jar = Path(os.environ["ENGINE_JAR"]).resolve()
         subprocess.run([os.environ.get("JAVAC", "javac"), "-cp", str(jar), "-d", temp.name,
                         "src/ItchHistory.java", "src/ItchShadow.java", "src/ItchTradeExport.java",
-                        "src/ItchTradeShards.java", "src/ItchShadowDay.java", "src/ItchReplayTiming.java",
-                        "src/ItchJournalAudit.java"],
+                        "src/ItchTradeShards.java", "src/ItchBatchPool.java", "src/ItchShadowDay.java", "src/ItchReplayTiming.java",
+                        "src/ItchJournalAudit.java", "tests/ItchBatchPoolTest.java"],
                        cwd=ROOT, check=True, capture_output=True, text=True, encoding="utf-8")
         cls.classpath = os.pathsep.join([temp.name, str(jar)])
 
@@ -131,7 +131,7 @@ class ItchShadowTest(unittest.TestCase):
         self.assertIn("exclusive boundary", truncated["failure"]["reason"])
 
 
-    def run_day(self, rows, workers, expected_exit=0, end=True, optimized=False, paced=False, funded=False):
+    def run_day(self, rows, workers, expected_exit=0, end=True, optimized=False, paced=False, funded=False, shared=0):
         with tempfile.TemporaryDirectory() as name:
             archive = Path(name) / "day.gz"
             output = Path(name) / "output"
@@ -150,6 +150,7 @@ class ItchShadowTest(unittest.TestCase):
                                    "1,FIRST,C,false,false,300,1000\n2,SECOND,C,false,false,200,500\n",
                                    encoding="utf-8")
                 options = ["-Ditch.shadow.adaptiveCache=true", "-Ditch.shadow.weightFile=" + str(weights)]
+            options.append(f"-Ditch.shadow.sharedBatches={shared}")
             command = [self.java, *options, "-cp", self.classpath, "ItchShadowDay", str(archive), str(output),
                        "fixture-engine", str(workers), "3"]
             if paced:
@@ -196,6 +197,22 @@ class ItchShadowTest(unittest.TestCase):
         self.assertEqual(timing["completed_book_updates"], 2)
         self.assertEqual(timing["backlog_at_window_end"], 0)
         self.assertEqual(timing["drain_after_window_ns"], 0)
+
+    def test_quota_backpressure_and_cross_worker_release(self):
+        subprocess.run([self.java, "-cp", self.classpath, "ItchBatchPoolTest"], check=True, timeout=10)
+
+    def test_shared_batches_preserve_order_and_final_drain(self):
+        rows = [add(2, 0, locate=2)]
+        for n in range(12400):
+            rows.append(add(n + 100, 2*n+1))
+            rows.append(frame("D", 19, 2*n+2, [(11, 8, n + 100)]))
+        rows.extend([add(4, 25000), execute(4, 25001, 10, 111), execute(2, 25002, 10, 112, locate=2)])
+        original = self.run_day(rows, 2)
+        shared = self.run_day(rows, 2, shared=2)
+        self.assertEqual(original["counts"], shared["counts"])
+        self.assertEqual(shared["shared_batch_capacity"], 2)
+        self.assertLessEqual(shared["shared_batch_peak"], 2)
+        self.assertEqual(shared["counts"]["pass"], 2)
 
     def test_all_symbols_run_agrees_across_workers_and_batch_boundaries(self):
         rows = [add(2, 0, locate=2)]

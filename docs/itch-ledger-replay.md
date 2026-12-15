@@ -68,7 +68,7 @@ Use the [full-day setup](itch-shadow-day.md) to generate the weights and set `EN
 ```sh
 ENGINE_REVISION=$(git -C ../java-trading-system rev-parse --short HEAD)
 javac -encoding UTF-8 -cp "$ENGINE_JAR" -d .build src/ItchHistory.java src/ItchTradeExport.java \
-  src/ItchTradeShards.java src/ItchShadow.java src/ItchShadowDay.java src/ItchReplayTiming.java src/ItchJournalAudit.java
+  src/ItchTradeShards.java src/ItchShadow.java src/ItchBatchPool.java src/ItchShadowDay.java src/ItchReplayTiming.java src/ItchJournalAudit.java
 java -Xms3g -Xmx9g -XX:+UseG1GC -Xlog:gc:file=data/funded-gc.log \
   -Ditch.shadow.journalBatch=8192 -Ditch.shadow.weightFile=data/day-profile/day-symbols.csv \
   -cp ".build:$ENGINE_JAR" ItchShadowDay "$ITCH_ARCHIVE" data/funded-day "$ENGINE_REVISION" 8 256 rapidgzip 6

@@ -34,6 +34,7 @@ public final class ItchHistory {
         private final InputStream decoded;
         private final byte[] block;
         private int offset, limit;
+        int frameLength;
         final byte[] bytes = new byte[256];
         final ByteBuffer fields = ByteBuffer.wrap(bytes);
 
@@ -83,6 +84,7 @@ public final class ItchHistory {
             }
             char type = (char) bytes[0];
             validateLength(type, length);
+            frameLength = length;
             return type;
         }
 

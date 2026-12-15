@@ -1,0 +1,3 @@
+window,policy,updates,compared,prep_s,elapsed_s,updates_s,change_pct,cpu_cores,gc_s,wait_s,worst_wait_worker,worst_wait_s,switch_ms,journal_rows,postings,forces,force_mean_ms,tail_s,peak_shared,loans,stalls,mean_input_wait_s
+middle,fixed,62081195,814190,6.8381,122.7938,505573,0.0,4.746,28.16,115.8891,7,114.5158,0.0,81864081,3256784,10000,5.057,0.2008,0,0,2320,10.6668
+middle,shared,62081195,814190,9.2172,156.6686,396258,-21.62,4.51,33.402,147.9732,7,105.1973,0.0,81864081,3256784,10000,5.176,0.747,64,4748,4495,12.7902

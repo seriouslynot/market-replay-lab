@@ -65,23 +65,22 @@ public final class ItchShadowDay {
         final ItchReplayTiming timing;
         final ItchReplayTiming.Completions completions;
         final CountDownLatch seeded = new CountDownLatch(1);
-        final ArrayBlockingQueue<Batch> ready = new ArrayBlockingQueue<>(BATCHES_PER_WORKER);
-        final ArrayBlockingQueue<Batch> free = new ArrayBlockingQueue<>(BATCHES_PER_WORKER);
+        final ArrayBlockingQueue<Batch> ready;
+        final ItchBatchPool<Batch>.Port buffers;
         final Thread thread;
         Batch active;
         volatile Throwable error;
         int maxQueued;
-        long backpressureNs;
         long initialLiveOrders;
 
         Worker(int id, int terminalBudget, boolean adaptiveCache, ItchReplayTiming timing,
-               Path journalPath, int journalBatch) throws IOException {
+               Path journalPath, int journalBatch, ItchBatchPool<Batch> pool) throws IOException {
+            ready = new ArrayBlockingQueue<>(BATCHES_PER_WORKER + pool.capacity);
+            buffers = pool.new Port(BATCHES_PER_WORKER, Batch::new);
             shadow = new ItchShadow(terminalBudget, adaptiveCache, MatchingEngine::clearTerminalOrderHistory);
             if (journalPath != null) shadow.attachJournal(journalPath, journalBatch);
             this.timing = timing;
             this.completions = timing == null ? null : timing.workers[id];
-            for (int index = 0; index < BATCHES_PER_WORKER; index++) free.add(new Batch());
-            active = free.remove();
             thread = Thread.ofPlatform().daemon().name("itch-shadow-" + id).start(this);
         }
 
@@ -105,7 +104,7 @@ public final class ItchShadowDay {
                         }
                     }
                     batch.size = 0;
-                    free.add(batch);
+                    buffers.release(batch);
                 }
                 shadow.finishDayBooks();
                 shadow.commitJournal();
@@ -127,15 +126,7 @@ public final class ItchShadowDay {
         }
 
         private Batch acquire() throws IOException, InterruptedException {
-            Batch available = free.poll();
-            if (available != null) return available;
-            long start = System.nanoTime();
-            do {
-                check();
-                available = free.poll(100, TimeUnit.MILLISECONDS);
-            } while (available == null);
-            backpressureNs += System.nanoTime() - start;
-            return available;
+            return buffers.acquire(this::check);
         }
 
         private void sendActive() {
@@ -159,6 +150,7 @@ public final class ItchShadowDay {
     }
 
     private final Config config;
+    private final ItchBatchPool<Batch> pool = new ItchBatchPool<>(ItchBatchPool.configured(), Batch::new);
     private final int journalBatch = Integer.getInteger("itch.shadow.journalBatch", 0);
     private final ItchReplayTiming timing;
     private final List<Worker> workers = new ArrayList<>();
@@ -194,7 +186,7 @@ public final class ItchShadowDay {
         assignWorkers();
         for (int id = 0; id < config.workers; id++) {
             Path journal = journalBatch == 0 ? null : config.output.resolve("worker-" + id + ".journal");
-            workers.add(new Worker(id, config.terminalBudget, config.adaptiveCache, timing, journal, journalBatch));
+            workers.add(new Worker(id, config.terminalBudget, config.adaptiveCache, timing, journal, journalBatch, pool));
         }
         long start = System.nanoTime();
         var process = (com.sun.management.OperatingSystemMXBean) ManagementFactory.getOperatingSystemMXBean();
@@ -319,9 +311,10 @@ public final class ItchShadowDay {
         for (var worker : workers) {
             while (!worker.seeded.await(100, TimeUnit.MILLISECONDS)) worker.check();
             timing.liveOrders += worker.initialLiveOrders;
-            worker.backpressureNs = 0;
+            worker.buffers.resetMetrics();
             worker.maxQueued = 0;
         }
+        pool.resetPeak();
         timing.preparationNs = System.nanoTime() - start;
         timing.epoch = System.nanoTime();
         System.err.printf("Starting 1x window %s–%s ET with %,d initial visible orders.%n",
@@ -356,7 +349,8 @@ public final class ItchShadowDay {
                 symbols += worker.shadow.symbolCount();
                 shards.add(Map.of("worker", worker.thread.getName(), "symbols", worker.shadow.symbolCount(),
                         "book_updates", counts.get("book_updates"), "max_queued_batches", worker.maxQueued,
-                        "reader_backpressure_ns", worker.backpressureNs, "journal", worker.shadow.journalMetrics()));
+                        "reader_backpressure_ns", worker.buffers.waitNs,
+                        "buffer_stalls", worker.buffers.stalls, "borrowed_batches", worker.buffers.loans, "journal", worker.shadow.journalMetrics()));
             }
         }
         long compared = totals.getOrDefault("compared", 0L);
@@ -387,6 +381,8 @@ public final class ItchShadowDay {
         report.put("source_message_counts", messageCounts);
         report.put("symbols", symbols);
         report.put("matching_workers", config.workers);
+        report.put("shared_batch_capacity", pool.capacity);
+        report.put("shared_batch_peak", pool.peak());
         report.put("external_decoder_threads", config.decoder == null ? 0 : config.decoderThreads);
         report.put("terminal_order_evict_threshold", config.terminalBudget);
         report.put("adaptive_terminal_eviction", config.adaptiveCache ? 1 : 0);

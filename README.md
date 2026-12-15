@@ -18,6 +18,9 @@ Replay recorded market data and check a trading engine against it. This reposito
 | Does the engine pick the expected resting order? | [Matcher validation](results/itch-shadow/README.md) | Changing the order priority changes which maker trades, even at the same price. |
 | Can the matcher stay close to the source clock? | [Closing-peak analysis](results/itch-shadow-1x/bottleneck-analysis.md) | Backlog rises during the burst, and a GC pause delays the catch-up. |
 | What do the 76.85 GiB of journals add? | [Order lifetimes, worker load and recovery](results/itch-load-study/README.md) | Trace one quote across 23,983 price changes and compare the closing burst with sustained load. |
+| When does a ninth worker help? | [Three windows and three routing policies](results/itch-worker-trials/README.md) | Compare the open, the sustained afternoon burst and the closing spike. |
+| Can extra buffering relieve a busy worker? | [Shared buffer experiment](results/itch-dispatch/README.md) | W7 blocked the reader less, but total wait increased. |
+| Can faster encoding preserve recovery? | [Text journal comparison](results/itch-codec/README.md) | Throughput rose 13.63% in one full-speed pair. All 16 journal streams matched byte for byte. |
 | How quickly can it drain an archive? | [Full-speed archive comparison](results/itch-shadow-full-eviction/README.md) | The same archive and worker settings isolate the measured before-and-after wall time and resource use. |
 
 The [benchmark guide](results/README.md) maps each report to its timed path and explains how to read the plots. See [reproduction recipes](docs/replay-recipes.md) for Windows, fixed HTTP load, and the IEX and Coinbase experiments. [ITCH file walkthrough](docs/nasdaq-itch-file.md)
