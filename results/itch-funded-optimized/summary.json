@@ -1,0 +1,81 @@
+{
+  "baseline": {
+    "elapsed_s": 3438.261117709,
+    "external_s": 8210.68,
+    "frames_per_s": 246282.04810815307,
+    "updates_per_s": 242365.87375750573,
+    "records_per_s": 306874.7314058131,
+    "java_cpu_s": 15510.124585,
+    "mean_jvm_cores": 4.511037426771934,
+    "peak_footprint_GiB": 9.475578278303146,
+    "sampled_heap_GiB": 8.074471145868301,
+    "gc_pauses_s": 609.317942,
+    "gc_pause_count": 3244,
+    "full_gc_count": 0,
+    "longest_gc_ms": 3285.641,
+    "mean_force_ms": 5.072450478280448,
+    "force_sum_s": 653.336694053,
+    "backpressure_s": 3140.2930225960004,
+    "reader_wait_pct": 91.33375607866736,
+    "worker_wait_s": [
+      100.881062872,
+      3.665800705,
+      93.540888466,
+      40.162247091,
+      10.359141243,
+      13.298549663,
+      232.456222183,
+      2645.929110373
+    ],
+    "heaviest_worker": 7,
+    "heaviest_share_pct": 84.25739545113143
+  },
+  "optimized": {
+    "elapsed_s": 2874.418590292,
+    "external_s": 2875.28,
+    "frames_per_s": 294592.44135836844,
+    "updates_per_s": 289908.0749110194,
+    "records_per_s": 367070.913249561,
+    "java_cpu_s": 12826.513962,
+    "mean_jvm_cores": 4.462298568941906,
+    "peak_footprint_GiB": 9.465202368795872,
+    "sampled_heap_GiB": 7.412256665527821,
+    "gc_pauses_s": 452.45601500000004,
+    "gc_pause_count": 2201,
+    "full_gc_count": 0,
+    "longest_gc_ms": 1262.994,
+    "mean_force_ms": 4.941698089052103,
+    "force_sum_s": 636.495655568,
+    "backpressure_s": 2618.955416324,
+    "reader_wait_pct": 91.11252707483887,
+    "worker_wait_s": [
+      116.649288725,
+      3.698196421,
+      107.784465402,
+      48.908168451,
+      16.42746375,
+      22.20457738,
+      170.651865892,
+      2132.631390303
+    ],
+    "heaviest_worker": 7,
+    "heaviest_share_pct": 81.43061073167824
+  },
+  "change_pct": {
+    "elapsed_s": -16.399060691257283,
+    "updates_per_s": 19.615880906187755,
+    "java_cpu_s": -17.302315067122965,
+    "gc_pauses_s": -25.743854921639574,
+    "mean_force_ms": -2.577696712628519,
+    "backpressure_s": -16.601559234145093,
+    "peak_footprint_GiB": -0.10950159665751302
+  },
+  "host_samples": {
+    "host_compression_mib": 7610.828125,
+    "host_swap_used_mib": 5568.12,
+    "sample_start_s_after_replay_launch": 162.7739999294281,
+    "peak_sampled_java_decoder_cores": 6.803999999999999
+  },
+  "audit_s": 62.41,
+  "checkpoints_equal": 43
+}

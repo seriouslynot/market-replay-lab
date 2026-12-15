@@ -1,0 +1,61 @@
+frames=20000000 source_time_et=08:49:42.985911545 updates=19589315 elapsed_s=9.34 sampled_heap_mib=1867
+frames=40000000 source_time_et=09:32:58.896323944 updates=37753571 elapsed_s=27.92 sampled_heap_mib=3934
+frames=60000000 source_time_et=09:40:02.016364890 updates=57592966 elapsed_s=70.53 sampled_heap_mib=4598
+frames=80000000 source_time_et=09:48:10.174022086 updates=77431788 elapsed_s=113.47 sampled_heap_mib=5223
+frames=100000000 source_time_et=09:56:09.468188068 updates=97281155 elapsed_s=177.63 sampled_heap_mib=7378
+frames=120000000 source_time_et=10:04:11.207707303 updates=117133735 elapsed_s=222.06 sampled_heap_mib=7378
+frames=140000000 source_time_et=10:13:57.997171712 updates=136969991 elapsed_s=309.81 sampled_heap_mib=7378
+frames=160000000 source_time_et=10:24:20.966797311 updates=156812447 elapsed_s=370.82 sampled_heap_mib=7378
+frames=180000000 source_time_et=10:36:07.684744107 updates=176641395 elapsed_s=434.86 sampled_heap_mib=7378
+frames=200000000 source_time_et=10:47:42.893517499 updates=196483105 elapsed_s=488.57 sampled_heap_mib=7378
+frames=220000000 source_time_et=10:59:16.360759367 updates=216332713 elapsed_s=538.74 sampled_heap_mib=7378
+frames=240000000 source_time_et=11:11:10.808385042 updates=236180395 elapsed_s=591.22 sampled_heap_mib=7378
+frames=260000000 source_time_et=11:25:18.608824364 updates=256013074 elapsed_s=651.07 sampled_heap_mib=7378
+frames=280000000 source_time_et=11:40:52.187054763 updates=275833129 elapsed_s=715.14 sampled_heap_mib=7378
+frames=300000000 source_time_et=11:58:37.529203135 updates=295650697 elapsed_s=775.56 sampled_heap_mib=7378
+frames=320000000 source_time_et=12:17:34.721915937 updates=315458066 elapsed_s=828.07 sampled_heap_mib=7378
+frames=340000000 source_time_et=12:37:48.003437182 updates=335267860 elapsed_s=886.02 sampled_heap_mib=7378
+frames=360000000 source_time_et=12:58:23.850466132 updates=355078082 elapsed_s=950.70 sampled_heap_mib=7378
+frames=380000000 source_time_et=13:19:12.265516931 updates=374882228 elapsed_s=1016.06 sampled_heap_mib=7378
+frames=400000000 source_time_et=13:37:33.976614522 updates=394699302 elapsed_s=1075.34 sampled_heap_mib=7378
+frames=420000000 source_time_et=13:54:25.618057389 updates=414527237 elapsed_s=1140.58 sampled_heap_mib=7378
+frames=440000000 source_time_et=14:02:50.248575500 updates=434388295 elapsed_s=1210.88 sampled_heap_mib=7378
+frames=460000000 source_time_et=14:08:14.191394414 updates=454294734 elapsed_s=1268.60 sampled_heap_mib=7378
+frames=480000000 source_time_et=14:14:11.922677482 updates=474194170 elapsed_s=1321.05 sampled_heap_mib=7378
+frames=500000000 source_time_et=14:22:33.539619288 updates=494073803 elapsed_s=1388.03 sampled_heap_mib=7378
+frames=520000000 source_time_et=14:30:05.435335584 updates=513956755 elapsed_s=1435.03 sampled_heap_mib=7378
+frames=540000000 source_time_et=14:35:17.432384307 updates=533839946 elapsed_s=1486.96 sampled_heap_mib=7378
+frames=560000000 source_time_et=14:37:30.855448350 updates=553736441 elapsed_s=1541.12 sampled_heap_mib=7378
+frames=580000000 source_time_et=14:40:47.199562598 updates=573642226 elapsed_s=1602.23 sampled_heap_mib=7378
+frames=600000000 source_time_et=14:44:27.775532037 updates=593552857 elapsed_s=1656.51 sampled_heap_mib=7378
+frames=620000000 source_time_et=14:49:54.544892468 updates=613459935 elapsed_s=1720.58 sampled_heap_mib=7378
+frames=640000000 source_time_et=14:55:39.921376697 updates=633343271 elapsed_s=1780.68 sampled_heap_mib=7378
+frames=660000000 source_time_et=15:01:31.504027458 updates=653217070 elapsed_s=1847.16 sampled_heap_mib=7378
+frames=680000000 source_time_et=15:08:03.518365836 updates=673092022 elapsed_s=1923.34 sampled_heap_mib=7378
+frames=700000000 source_time_et=15:15:35.715301317 updates=692942551 elapsed_s=2017.95 sampled_heap_mib=7378
+frames=720000000 source_time_et=15:22:45.506840642 updates=712777223 elapsed_s=2112.65 sampled_heap_mib=7378
+frames=740000000 source_time_et=15:30:51.499092688 updates=732603948 elapsed_s=2212.16 sampled_heap_mib=7378
+frames=760000000 source_time_et=15:39:53.379029493 updates=752389140 elapsed_s=2321.29 sampled_heap_mib=7378
+frames=780000000 source_time_et=15:48:40.692531686 updates=772124402 elapsed_s=2453.30 sampled_heap_mib=7378
+frames=800000000 source_time_et=15:54:42.398484418 updates=791441056 elapsed_s=2567.32 sampled_heap_mib=7378
+frames=820000000 source_time_et=15:58:33.032132499 updates=808390218 elapsed_s=2734.96 sampled_heap_mib=7378
+frames=840000000 source_time_et=16:57:14.764306538 updates=826574798 elapsed_s=2864.57 sampled_heap_mib=7590
+PASS report.json
+     2875.28 real      5936.14 user      7145.72 sys
+          4231069696  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+          1002164369  page reclaims
+               27059  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                4425  signals received
+             1719713  voluntary context switches
+           178485544  involuntary context switches
+      34372853774952  instructions retired
+      34517641301607  cycles elapsed
+         10163183656  peak memory footprint

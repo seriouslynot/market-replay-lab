@@ -18,7 +18,7 @@ The source identifies visible orders. The adapter supplies test balances for mak
 
 ## Interpreting the clocks
 
-The JVM monotonic timer measured **57 min 18.26 s** for decoding, matching, ledger operations, journal writes, final forces and ending-book checks. That works out to **242,366 source updates/s** and **306,875 journal records/s**. The external macOS timer reported **2 h 16 min 50.68 s**. The last process sample was at 3,430.11 seconds. The evidence leaves the difference between the external and monotonic clocks unexplained. [Process log](full.log) · [Sample history](resources.csv)
+The JVM monotonic timer measured **57 min 18.26 s** for decoding, matching, ledger operations, journal writes, final forces and ending-book checks. That works out to **242,366 source updates/s** and **306,875 journal records/s**. The external macOS timer reported **2 h 16 min 50.68 s**. The last process sample was at 3,430.11 seconds. A later [clock check](../itch-funded-optimized/README.md#clocks-and-limits) found about 80 minutes of host sleep during the baseline. The JVM timer is used for the [full-session comparison](../itch-funded-optimized/README.md). [Process log](full.log) · [Sample history](resources.csv)
 
 The [earlier matching-only run](../itch-shadow-full-eviction/README.md) measured 37 min 24.29 s on the JVM clock. Here the heap limit was 9 GiB and the terminal history threshold was fixed at 256 per symbol. The earlier run used 8 GiB and adaptive eviction starting at 2,000. These configuration changes and concurrent host activity limit attribution of the timing difference to disk. The [paired AAPL run](../itch-ledger-aapl/README.md) isolates the force policy on identical commands.
 

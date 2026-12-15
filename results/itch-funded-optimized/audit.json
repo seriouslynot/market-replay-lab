@@ -1,0 +1,114 @@
+{
+  "status": "PASS",
+  "sample_symbol": "AAPL",
+  "totals": {
+    "records": 1055115457,
+    "deposits": 24718,
+    "trades": 15953991,
+    "symbols": 12114,
+    "sample_commands": 4149816,
+    "sample_postings": 323324,
+    "bytes": 82521424051,
+    "forces": 128801,
+    "postings": 63914836,
+    "force_ns": 636495655568
+  },
+  "workers": [
+    {
+      "records": 129078356,
+      "deposits": 3028,
+      "trades": 2000361,
+      "symbols": 1504,
+      "sample_commands": 0,
+      "sample_postings": 0,
+      "bytes": 10078860978,
+      "forces": 15757,
+      "postings": 8013556,
+      "force_ns": 79800881483
+    },
+    {
+      "records": 123445044,
+      "deposits": 3108,
+      "trades": 1997430,
+      "symbols": 1522,
+      "sample_commands": 0,
+      "sample_postings": 0,
+      "bytes": 9638056819,
+      "forces": 15069,
+      "postings": 8002152,
+      "force_ns": 72837392343
+    },
+    {
+      "records": 128923221,
+      "deposits": 3136,
+      "trades": 1958932,
+      "symbols": 1537,
+      "sample_commands": 0,
+      "sample_postings": 0,
+      "bytes": 10089694681,
+      "forces": 15738,
+      "postings": 7848272,
+      "force_ns": 75909011726
+    },
+    {
+      "records": 139998444,
+      "deposits": 3074,
+      "trades": 2030618,
+      "symbols": 1496,
+      "sample_commands": 0,
+      "sample_postings": 0,
+      "bytes": 10941612818,
+      "forces": 17090,
+      "postings": 8134768,
+      "force_ns": 84859871016
+    },
+    {
+      "records": 121613631,
+      "deposits": 3152,
+      "trades": 1993625,
+      "symbols": 1522,
+      "sample_commands": 4149816,
+      "sample_postings": 323324,
+      "bytes": 9505360772,
+      "forces": 14846,
+      "postings": 7987108,
+      "force_ns": 76077309818
+    },
+    {
+      "records": 125344468,
+      "deposits": 3036,
+      "trades": 2005656,
+      "symbols": 1514,
+      "sample_commands": 0,
+      "sample_postings": 0,
+      "bytes": 9798928088,
+      "forces": 15301,
+      "postings": 8034768,
+      "force_ns": 77258016510
+    },
+    {
+      "records": 136564654,
+      "deposits": 3020,
+      "trades": 1948896,
+      "symbols": 1506,
+      "sample_commands": 0,
+      "sample_postings": 0,
+      "bytes": 10721776009,
+      "forces": 16671,
+      "postings": 7807664,
+      "force_ns": 79552287157
+    },
+    {
+      "records": 150147639,
+      "deposits": 3164,
+      "trades": 2018473,
+      "symbols": 1513,
+      "sample_commands": 0,
+      "sample_postings": 0,
+      "bytes": 11747133886,
+      "forces": 18329,
+      "postings": 8086548,
+      "force_ns": 90200885515
+    }
+  ]
+}

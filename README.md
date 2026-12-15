@@ -21,6 +21,7 @@ Replay recorded market data and check a trading engine against it. This reposito
 | When does a ninth worker help? | [Three windows and three routing policies](results/itch-worker-trials/README.md) | Compare the open, the sustained afternoon burst and the closing spike. |
 | Can extra buffering relieve a busy worker? | [Shared buffer experiment](results/itch-dispatch/README.md) | W7 blocked the reader less, but total wait increased. |
 | Can faster encoding preserve recovery? | [Text journal comparison](results/itch-codec/README.md) | Throughput rose 13.63% in one full-speed pair. All 16 journal streams matched byte for byte. |
+| Did the full day get faster everywhere? | [Full-day journal comparison](results/itch-funded-optimized/README.md) | Throughput rose 19.6% overall. The same 40 million frames near 15:30 took 143 seconds longer. |
 | How quickly can it drain an archive? | [Full-speed archive comparison](results/itch-shadow-full-eviction/README.md) | The same archive and worker settings isolate the measured before-and-after wall time and resource use. |
 
 The [benchmark guide](results/README.md) maps each report to its timed path and explains how to read the plots. See [reproduction recipes](docs/replay-recipes.md) for Windows, fixed HTTP load, and the IEX and Coinbase experiments. [ITCH file walkthrough](docs/nasdaq-itch-file.md)

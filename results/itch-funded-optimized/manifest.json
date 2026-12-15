@@ -1,0 +1,15 @@
+{
+  "session": "2025-12-10",
+  "zone": "America/New_York",
+  "input": "S121025-v50.txt.gz",
+  "archive_sha256": "5a64714a79df1b5ea987b66e12d70005beeefe1cf6cea8c151d1adc842275741",
+  "weights_sha256": "97b352b243e2a0d0db8778a827099b122f0d688aebba28db230d253922209a9d",
+  "source_seconds_sha256": "11fb9684cd264fc92067e7510b99645626617277f45e1b44bbd7cdb9ecaa0d02",
+  "engine_commit": "33e546e4f01cdaa93aed92d3bc9b239f60df12da",
+  "lab_commit": "2be563e8a62144708f2f08a2cd6b507b73386872",
+  "start_utc": "Tue Dec 15 06:32:39 UTC 2026",
+  "mode": "unpaced full file with synthetic funding and durable journals",
+  "decoder": "rapidgzip 0.16.2 --verify -P 6",
+  "jvm": "Temurin 21.0.2 -Xms3g -Xmx9g -XX:+UseG1GC",
+  "hardware": "Apple M5, 10 CPU cores, 16 GiB"
+}

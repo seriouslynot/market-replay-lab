@@ -1,0 +1,27 @@
+Verified worker-1.journal with 123,445,044 records
+Verified worker-0.journal with 129,078,356 records
+Verified worker-2.journal with 128,923,221 records
+Verified worker-3.journal with 139,998,444 records
+Verified worker-5.journal with 125,344,468 records
+Verified worker-4.journal with 121,613,631 records
+Verified worker-6.journal with 136,564,654 records
+Verified worker-7.journal with 150,147,639 records
+{'records': 1055115457, 'deposits': 24718, 'trades': 15953991, 'symbols': 12114, 'sample_commands': 4149816, 'sample_postings': 323324, 'bytes': 82521424051, 'forces': 128801, 'postings': 63914836, 'force_ns': 636495655568}
+       62.41 real       223.18 user        21.50 sys
+           281378816  maximum resident set size
+                   0  average shared memory size
+                   0  average unshared data size
+                   0  average unshared stack size
+              120127  page reclaims
+                 922  page faults
+                   0  swaps
+                   0  block input operations
+                   0  block output operations
+                   0  messages sent
+                   0  messages received
+                   1  signals received
+                1217  voluntary context switches
+              544402  involuntary context switches
+           497597081  instructions retired
+           247046779  cycles elapsed
+            14565904  peak memory footprint

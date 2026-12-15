@@ -22,6 +22,7 @@ The [maker-validation report](itch-shadow/README.md) shows the same history prod
 | [Original-speed Java matching](itch-shadow-1x/README.md) | Schedule by source timestamps and replay into the matching core | Pending updates and latency during the burst |
 | [Terminal cache change](itch-shadow-cache-eviction/README.md) | Same 30-minute 1× scenario with one cache policy change | The effect of removing cache-triggered order-book reloads |
 | [Full funded session](itch-funded-day/README.md) | All stock locates through the ledger and eight worker journals | Bulk throughput, durable writes and independent journal read-back |
+| [Full-day journal comparison](itch-funded-optimized/README.md) | Two unpaced funded runs with eight journals | Compare the whole file, the slowdown near 15:30 and host memory samples |
 | [Journal analysis](itch-load-study/README.md) | Join the eight journals to source frames by ordinal | Cancellation causes, displayed liquidity, simulated failover, recovery windows and storage costs |
 | [Worker routing trials](itch-worker-trials/README.md) | Three full-speed windows with funded matching, durable journals and scheduled ownership handoffs | Compare original placement, static reassignment and a ninth worker |
 | [Shared dispatch buffers](itch-dispatch/README.md) | Same eight workers and journal outputs with fixed or shared buffer credits | Measure how much reader blocking shifts into final drain |
