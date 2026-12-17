@@ -1,6 +1,6 @@
 # Bitstamp L3 | Where the Java matcher diverged
 
-The capture stopped early on 17 December 2026. We retained **291 distinct minutes** in 11 segments, with 67,834,162 public order events and 77,733 trade messages. The longest continuous segment was 83 minutes. The 24-hour target remains incomplete. The full retained selection has not been benchmarked.
+The capture stopped early on 17 December 2026. We retained **291 distinct minutes** in 11 segments, with 67,834,162 public order events and 77,733 trade messages. The longest continuous segment was 83 minutes. The 24-hour target remains incomplete. The [219-minute benchmark](bench-219/report.md) covers the earliest 219 of the 291 retained minutes. The experimental build processed 53,969,359 order events in 116.53 seconds and matched 62,015 of 62,135 observed trades. It produced 260 additional fills.
 
 ## What the runs showed
 

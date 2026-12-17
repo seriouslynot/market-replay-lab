@@ -2,7 +2,7 @@
 
 Replay recorded market data and check a trading engine against it. This repository reads Nasdaq TotalView-ITCH, reconstructs the public order book, and uses observable execution records to check the Java matcher. [Java Trading System](https://github.com/seriouslynot/java-trading-system) owns order admission, matching, settlement, and recovery.
 
-[Bitstamp L3 stress test](results/bitstamp-l3/README.md) follows real crypto orders through the same Java matcher, including disconnect recovery, numeric limits and observed fill differences.
+[219-minute Bitstamp L3 stress test](results/bitstamp-l3/bench-219/report.md) follows real crypto orders through the same Java matcher, including disconnect recovery, numeric limits and observed fill differences.
 
 ## Follow a market session
 
