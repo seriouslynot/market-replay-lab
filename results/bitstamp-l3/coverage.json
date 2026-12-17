@@ -1,0 +1,19 @@
+{
+  "updated": "2026-12-17T05:38:06.063000+00:00",
+  "target": 1440,
+  "eligible": 291,
+  "orders": 67834162,
+  "trades": 77733,
+  "bytes": 4418299239,
+  "distinctSegments": 11,
+  "longestSegmentMinutes": 83,
+  "excluded": {
+    "transport": 16,
+    "empty_or_partial": 89,
+    "exchange_age_over_5s": 50
+  },
+  "missingWallMinutes": 808,
+  "first": "2026-12-16T08:44:00+00:00",
+  "lastEnd": "2026-12-17T05:37:00+00:00",
+  "rule": "One closed file, 60 nonempty aggregate order seconds, no detected arrival age above 5s, order chain break or known connection failure in this minute or preceding disconnect minute. Does not prove venue completeness."
+}
